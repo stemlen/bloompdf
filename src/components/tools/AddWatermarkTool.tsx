@@ -1,4 +1,5 @@
 "use client";
+import { UploadDoodle } from "@/components/art/Illustrations";
 
 import { useState, useRef, useEffect } from "react";
 import {
@@ -115,7 +116,8 @@ export function AddWatermarkTool() {
         newThumbs.push({ index: i - 1, dataUrl });
       }
       setThumbnails(newThumbs);
-      setToolState("ready");
+      // Don't clobber a result if the user already stamped while previews loaded.
+      setToolState((prev) => (prev === "processing" || prev === "done" ? prev : "ready"));
     } catch (e) {
       setErrorMessage(e instanceof Error ? e.message : "Failed to load PDF");
       setToolState("error");
@@ -364,7 +366,7 @@ export function AddWatermarkTool() {
             <div className="p-5 flex flex-col gap-6">
               
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-[#F8F8F7] border border-[#E5E5E3] rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
                     <Droplets className="w-4 h-4 text-[#E8607A]" />
@@ -372,17 +374,17 @@ export function AddWatermarkTool() {
                   <div className="min-w-0">
                     <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
                     <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                      {formatFileSize(pdfInfo.size)} <span className="text-[#D1D1CE]">•</span> {pdfInfo.totalPages} pages
+                      {formatFileSize(pdfInfo.size)} <span className="text-muted-foreground/50">•</span> {pdfInfo.totalPages} pages
                     </p>
                   </div>
                 </div>
-                <button onClick={handleReset} className="w-7 h-7 flex items-center justify-center rounded-lg text-[#A1A19D] hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0">
+                <button onClick={handleReset} className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0">
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
 
               {/* Type Switcher */}
-              <div className="flex bg-[#F3F3F2] p-1 rounded-xl">
+              <div className="flex bg-muted p-1 rounded-xl">
                  <button onClick={() => setType("text")} className={cn("flex-1 h-9 rounded-lg text-[13px] font-bold flex items-center justify-center gap-2 transition-all", type === "text" ? "bg-card text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
                    <Type className="w-4 h-4" /> Text
                  </button>
@@ -433,7 +435,7 @@ export function AddWatermarkTool() {
                       </div>
                     ) : (
                       <div onClick={() => imgInputRef.current?.click()} className="border-2 border-dashed border-border hover:border-[#E8607A] rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer transition-colors bg-card">
-                        <ImageIcon className="w-6 h-6 text-[#A1A19D] mb-2" />
+                        <ImageIcon className="w-6 h-6 text-muted-foreground mb-2" />
                         <p className="text-[12px] font-bold text-foreground">Upload Image</p>
                         <p className="text-[11px] text-muted-foreground mt-1">PNG or JPG</p>
                         <input type="file" ref={imgInputRef} accept=".png,.jpg,.jpeg" className="hidden" onChange={e => e.target.files && handleImageUpload(e.target.files[0])} />
@@ -464,11 +466,11 @@ export function AddWatermarkTool() {
                  {/* Position Grid */}
                  <div className="space-y-2">
                     <label className="text-[12px] font-bold text-foreground flex items-center gap-2">
-                      <LayoutGrid className="w-3.5 h-3.5 text-[#A1A19D]" /> Position
+                      <LayoutGrid className="w-3.5 h-3.5 text-muted-foreground" /> Position
                     </label>
                     <div className="w-[150px] aspect-[3/4] mx-auto border-2 border-border rounded-xl bg-card p-1.5 grid grid-cols-3 grid-rows-3 gap-1 shadow-sm">
                        {(["tl", "tc", "tr", "ml", "mc", "mr", "bl", "bc", "br"] as Position[]).map(pos => (
-                         <button key={pos} onClick={() => setPosition(pos)} className={cn("w-full h-full rounded border flex items-center justify-center transition-all", position === pos ? "bg-[#E8607A] border-[#E8607A] shadow-inner" : "bg-[#F8F8F7] border-border hover:bg-[#F3F3F2]")}>
+                         <button key={pos} onClick={() => setPosition(pos)} className={cn("w-full h-full rounded border flex items-center justify-center transition-all", position === pos ? "bg-[#E8607A] border-[#E8607A] shadow-inner" : "bg-muted border-border hover:bg-muted")}>
                            {position === pos && <div className="w-2 h-2 bg-card rounded-full shadow-sm" />}
                          </button>
                        ))}
@@ -484,7 +486,7 @@ export function AddWatermarkTool() {
                     <div className="space-y-1">
                       <div className="flex justify-between items-center"><label className="text-[12px] font-bold text-foreground">Rotation</label><span className="text-[12px] text-muted-foreground">{rotation}°</span></div>
                       <div className="flex items-center gap-3">
-                         <RotateCw className="w-4 h-4 text-[#A1A19D]" />
+                         <RotateCw className="w-4 h-4 text-muted-foreground" />
                          <input type="range" min="-180" max="180" value={rotation} onChange={e => setRotation(parseInt(e.target.value))} className="w-full accent-[#E8607A]" />
                       </div>
                     </div>
@@ -495,11 +497,11 @@ export function AddWatermarkTool() {
                     <label className="text-[12px] font-bold text-foreground">Pages to Watermark</label>
                     <div className="flex gap-2">
                       <div className="flex-1">
-                        <label className="text-[10px] font-bold text-[#A1A19D] uppercase tracking-wider">From</label>
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">From</label>
                         <input type="number" min="1" max={pdfInfo?.totalPages || 1} value={fromPage} onChange={e => setFromPage(parseInt(e.target.value) || 1)} className="w-full h-9 px-3 border border-border rounded-xl text-[13px] font-bold text-center focus:outline-none focus:border-[#E8607A]" />
                       </div>
                       <div className="flex-1">
-                        <label className="text-[10px] font-bold text-[#A1A19D] uppercase tracking-wider">To</label>
+                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">To</label>
                         <input type="number" min="1" max={pdfInfo?.totalPages || 1} value={toPage} onChange={e => setToPage(parseInt(e.target.value) || 1)} className="w-full h-9 px-3 border border-border rounded-xl text-[13px] font-bold text-center focus:outline-none focus:border-[#E8607A]" />
                       </div>
                     </div>
@@ -507,10 +509,10 @@ export function AddWatermarkTool() {
 
                  {/* Layer Order */}
                  <div className="space-y-2">
-                    <label className="text-[12px] font-bold text-foreground flex items-center gap-2"><Layers className="w-3.5 h-3.5 text-[#A1A19D]"/> Layering</label>
+                    <label className="text-[12px] font-bold text-foreground flex items-center gap-2"><Layers className="w-3.5 h-3.5 text-muted-foreground"/> Layering</label>
                     <div className="flex gap-2">
-                       <button onClick={() => setLayer("over")} className={cn("flex-1 h-10 rounded-xl border text-[13px] font-bold transition-all", layer === "over" ? "bg-[#111111] text-white border-[#111111]" : "bg-card text-muted-foreground border-border")}>Over Content</button>
-                       <button onClick={() => setLayer("below")} className={cn("flex-1 h-10 rounded-xl border text-[13px] font-bold transition-all", layer === "below" ? "bg-[#111111] text-white border-[#111111]" : "bg-card text-muted-foreground border-border")}>Under Content</button>
+                       <button onClick={() => setLayer("over")} className={cn("flex-1 h-10 rounded-xl border text-[13px] font-bold transition-all", layer === "over" ? "bg-primary text-white border-foreground" : "bg-card text-muted-foreground border-border")}>Over Content</button>
+                       <button onClick={() => setLayer("below")} className={cn("flex-1 h-10 rounded-xl border text-[13px] font-bold transition-all", layer === "below" ? "bg-primary text-white border-foreground" : "bg-card text-muted-foreground border-border")}>Under Content</button>
                     </div>
                  </div>
 
@@ -529,7 +531,7 @@ export function AddWatermarkTool() {
       >
         {isDragOver && (
           <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-[#FECDD3]">
+            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
               <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
               <p className="text-[15px] font-bold text-foreground">Drop PDF here</p>
             </div>
@@ -541,11 +543,9 @@ export function AddWatermarkTool() {
             <div className="flex-1 flex flex-col items-center justify-center">
               <button 
                 onClick={() => fileInputRef.current?.click()}
-                className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-[#D1D1CE] rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
+                className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
               >
-                <div className="w-16 h-16 rounded-2xl bg-card shadow-sm border border-border flex items-center justify-center mb-4 group-hover:scale-110 group-hover:shadow-md transition-all">
-                   <Droplets className="w-7 h-7 text-[#E8607A]" />
-                </div>
+                <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
                 <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF Document</h3>
                 <p className="text-[14px] text-muted-foreground">Preview watermarks visually in real-time</p>
               </button>
@@ -553,7 +553,7 @@ export function AddWatermarkTool() {
           ) : toolState === "done" && resultBlobUrl ? (
             <div className="flex-1 flex flex-col items-center justify-center max-w-lg mx-auto w-full animate-slide-up">
               <div className="w-full bg-card rounded-3xl p-8 border border-border shadow-sm text-center">
-                <div className="w-20 h-20 bg-[#ECFDF5] rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-[#10B981]/20">
+                <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-[#10B981]/20">
                   <CheckCircle2 className="w-10 h-10 text-[#10B981]" />
                 </div>
                 <h2 className="text-[24px] font-bold text-foreground mb-2">Watermark Added!</h2>
@@ -570,17 +570,17 @@ export function AddWatermarkTool() {
              <div className="flex-1 w-full bg-muted/40 rounded-3xl border border-border shadow-sm overflow-hidden flex flex-col">
                 <div className="px-6 py-4 border-b border-border bg-card flex items-center justify-between sticky top-0 z-20">
                    <h3 className="text-[14px] font-bold text-foreground flex items-center gap-2">
-                      <Droplets className="w-4 h-4 text-[#A1A19D]" /> Live Preview
+                      <Droplets className="w-4 h-4 text-muted-foreground" /> Live Preview
                    </h3>
                    {thumbnails.length > 0 && (
                      <div className="flex items-center gap-4">
-                        <button onClick={() => setCurrentPreviewSlide(Math.max(0, currentPreviewSlide - 1))} disabled={currentPreviewSlide === 0} className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#F3F3F2] hover:bg-[#E8607A] hover:text-white transition-colors disabled:opacity-30 disabled:hover:bg-[#F3F3F2] disabled:hover:text-inherit">
+                        <button onClick={() => setCurrentPreviewSlide(Math.max(0, currentPreviewSlide - 1))} disabled={currentPreviewSlide === 0} className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted hover:bg-[#E8607A] hover:text-white transition-colors disabled:opacity-30 disabled:hover:bg-muted disabled:hover:text-inherit">
                            <ChevronLeft className="w-4 h-4" />
                         </button>
                         <span className="text-[12px] font-bold text-muted-foreground min-w-[50px] text-center">
                            {currentPreviewSlide + 1} / {pdfInfo.totalPages}
                         </span>
-                        <button onClick={() => setCurrentPreviewSlide(Math.min(thumbnails.length - 1, currentPreviewSlide + 1))} disabled={currentPreviewSlide === thumbnails.length - 1} className="w-8 h-8 rounded-lg flex items-center justify-center bg-[#F3F3F2] hover:bg-[#E8607A] hover:text-white transition-colors disabled:opacity-30 disabled:hover:bg-[#F3F3F2] disabled:hover:text-inherit">
+                        <button onClick={() => setCurrentPreviewSlide(Math.min(thumbnails.length - 1, currentPreviewSlide + 1))} disabled={currentPreviewSlide === thumbnails.length - 1} className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted hover:bg-[#E8607A] hover:text-white transition-colors disabled:opacity-30 disabled:hover:bg-muted disabled:hover:text-inherit">
                            <ChevronRight className="w-4 h-4" />
                         </button>
                      </div>
@@ -630,7 +630,7 @@ export function AddWatermarkTool() {
             <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-primary/10 rounded-xl border border-[#E8607A]/20 shadow-lg animate-slide-up">
               <AlertCircle className="w-5 h-5 text-[#E8607A] flex-shrink-0" />
               <p className="text-[12px] font-semibold text-foreground leading-tight max-w-sm">{errorMessage}</p>
-              <button onClick={() => { setErrorMessage(null); setToolState(pdfInfo ? "ready" : "idle"); }} className="p-1 hover:bg-[#FFC5D3] rounded-lg text-[#E8607A]"><X className="w-4 h-4" /></button>
+              <button onClick={() => { setErrorMessage(null); setToolState(pdfInfo ? "ready" : "idle"); }} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]"><X className="w-4 h-4" /></button>
             </div>
           )}
 
@@ -647,7 +647,7 @@ export function AddWatermarkTool() {
                   disabled={!canProcess || toolState === "processing"}
                   className={cn(
                     "flex-1 md:flex-none h-11 px-8 rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98] w-full md:w-auto",
-                    toolState === "processing" ? "bg-[#E8607A]/80 text-white cursor-wait" : !canProcess ? "bg-muted text-[#A1A19D] cursor-not-allowed border border-border" : "bg-[#111111] hover:bg-[#333333] text-white"
+                    toolState === "processing" ? "bg-[#E8607A]/80 text-white cursor-wait" : !canProcess ? "bg-muted text-muted-foreground cursor-not-allowed border border-border" : "bg-primary hover:bg-bloom-600 text-white"
                   )}
                 >
                   {toolState === "processing" ? <><Loader2 className="w-4 h-4 animate-spin" /> Stamping...</> : <><Droplets className="w-4 h-4" /> Add Watermark</>}

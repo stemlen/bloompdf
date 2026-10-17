@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Lotus, Sparkle, Squiggle } from "@/components/art/Doodles";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -250,6 +251,8 @@ export default async function BlogPostPage({ params }: Props) {
   }
 
   function inlineFormat(text: string): string {
+    // Escape first so literal tags in prose (e.g. `<H1>`) stay text.
+    text = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     // Bold
     text = text.replace(
       /\*\*(.+?)\*\*/g,
@@ -260,10 +263,13 @@ export default async function BlogPostPage({ params }: Props) {
       /`(.+?)`/g,
       '<code class="bg-muted px-1.5 py-0.5 rounded text-[13px] font-mono text-foreground">$1</code>'
     );
-    // Links
-    text = text.replace(
-      /\[([^\]]+)\]\(([^)]+)\)/g,
-      '<a href="$2" class="text-primary font-semibold hover:underline" target="_blank" rel="noopener noreferrer">$1</a>'
+    // Italic
+    text = text.replace(/(^|[\s(])[*_]([^*_\s][^*_]*?)[*_](?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
+    // Links (internal links stay in the same tab)
+    text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label: string, href: string) =>
+      href.startsWith("/")
+        ? `<a href="${href}" class="text-primary font-semibold hover:underline">${label}</a>`
+        : `<a href="${href}" class="text-primary font-semibold hover:underline" target="_blank" rel="noopener noreferrer">${label}</a>`
     );
     return text;
   }
@@ -283,15 +289,11 @@ export default async function BlogPostPage({ params }: Props) {
 
       <div className="min-h-screen bg-background text-foreground">
         {/* ═══ HERO ═══ */}
-        <section className="relative overflow-hidden bg-gradient-to-b from-card via-card/70 to-muted/40 border-b border-border pt-8 pb-12 sm:pt-12 sm:pb-16">
-          <div
-            className="absolute inset-0 pointer-events-none opacity-15"
-            style={{
-              backgroundImage:
-                "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-              backgroundSize: "36px 36px",
-            }}
-          />
+        <section className="relative overflow-hidden border-b border-border/70 pt-8 pb-12 sm:pt-12 sm:pb-16">
+          <div aria-hidden className="absolute inset-0 bg-paper opacity-60 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_75%)]" />
+          <div aria-hidden className="absolute -top-40 right-[-10%] w-[480px] h-[480px] rounded-full bg-primary/10 blur-[110px]" />
+          <Sparkle size={24} className="absolute top-12 right-[12%] text-primary/50 hidden md:block animate-wiggle" />
+          <Lotus size={90} className="absolute bottom-4 right-[6%] text-primary/15 hidden md:block" />
 
           <div className="relative max-w-4xl mx-auto px-4 sm:px-6">
             {/* Breadcrumbs */}
@@ -339,6 +341,7 @@ export default async function BlogPostPage({ params }: Props) {
             <h1 className="text-[32px] sm:text-[44px] font-extrabold text-foreground leading-[1.12] tracking-tight mb-5">
               {post.title}
             </h1>
+            <Squiggle width={96} height={12} strokeWidth={2.5} className="text-primary mb-5" />
 
             {/* Description */}
             <p className="text-[17px] text-muted-foreground leading-relaxed max-w-3xl">

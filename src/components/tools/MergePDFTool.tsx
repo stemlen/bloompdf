@@ -1,4 +1,5 @@
 "use client";
+import { UploadDoodle } from "@/components/art/Illustrations";
 
 import { useState, useCallback, useRef } from "react";
 import {
@@ -51,7 +52,7 @@ function PageCountBadge({
 }) {
   if (pageCount === undefined) {
     return (
-      <span className="text-[11px] text-[#A1A19D] flex items-center gap-1">
+      <span className="text-[11px] text-muted-foreground flex items-center gap-1">
         <Loader2 className="w-3 h-3 animate-spin" />
         Reading…
       </span>
@@ -69,7 +70,7 @@ function PageCountBadge({
     );
   }
   return (
-    <span className="text-[11px] text-[#A1A19D]">
+    <span className="text-[11px] text-muted-foreground">
       {pageCount} {pageCount === 1 ? "page" : "pages"}
     </span>
   );
@@ -318,12 +319,12 @@ export function MergePDFTool() {
                 "flex items-center gap-3 bg-card border rounded-xl p-2.5 group transition-all cursor-grab active:cursor-grabbing select-none hover:shadow-sm",
                 f.pageCount === null
                   ? "border-[#E8607A]/40 bg-primary/10"
-                  : "border-border hover:border-[#111111]/20"
+                  : "border-border hover:border-foreground/20"
               )}
             >
               {/* Drag handle */}
               <div className="w-5 h-8 flex items-center justify-center -ml-1">
-                 <GripVertical className="w-4 h-4 text-[#D1D1CE] group-hover:text-[#A1A19D] transition-colors" />
+                 <GripVertical className="w-4 h-4 text-muted-foreground/50 group-hover:text-muted-foreground transition-colors" />
               </div>
 
               {/* Order badge */}
@@ -339,10 +340,10 @@ export function MergePDFTool() {
                   {f.name}
                 </p>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-[10px] font-medium text-[#A1A19D]">
+                  <span className="text-[10px] font-medium text-muted-foreground">
                     {formatFileSize(f.size)}
                   </span>
-                  <span className="text-[#E4E4E2]">•</span>
+                  <span className="text-muted-foreground/40">•</span>
                   <PageCountBadge
                     pageCount={f.pageCount}
                     error={f.pageCountError}
@@ -353,7 +354,7 @@ export function MergePDFTool() {
               {/* Remove button */}
               <button
                 onClick={() => removeFile(f.id)}
-                className="w-7 h-7 rounded-lg text-[#A1A19D] hover:text-[#E8607A] hover:bg-primary/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all flex-shrink-0 border border-transparent hover:border-[#FFC5D3]"
+                className="w-7 h-7 rounded-lg text-muted-foreground hover:text-[#E8607A] hover:bg-primary/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all flex-shrink-0 border border-transparent hover:border-primary/30"
                 aria-label={`Remove ${f.name}`}
               >
                 <X className="w-3.5 h-3.5" />
@@ -375,7 +376,7 @@ export function MergePDFTool() {
           {!hasFiles && (
             <div className="text-center py-10">
               <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mx-auto mb-3">
-                 <FileText className="w-5 h-5 text-[#A1A19D]" />
+                 <FileText className="w-5 h-5 text-muted-foreground" />
               </div>
               <p className="text-[13px] font-bold text-foreground">No files added</p>
               <p className="text-[12px] text-muted-foreground mt-1">Upload files to start merging</p>
@@ -394,7 +395,7 @@ export function MergePDFTool() {
         {/* Full-area Drop Overlay */}
         {isDragOver && (
           <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-[#FFC5D3]">
+            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
               <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
               <p className="text-[15px] font-bold text-foreground">Drop PDF files here</p>
             </div>
@@ -408,11 +409,9 @@ export function MergePDFTool() {
               <div className="absolute inset-0 flex items-center justify-center">
                  <button 
                    onClick={() => inputRef.current?.click()}
-                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-[#D1D1CE] rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
+                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
                  >
-                    <div className="w-16 h-16 rounded-2xl bg-card shadow-sm border border-border flex items-center justify-center mb-4 group-hover:scale-110 group-hover:shadow-md transition-all">
-                       <Upload className="w-7 h-7 text-[#E8607A]" />
-                    </div>
+                    <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
                     <h3 className="text-[20px] font-bold text-foreground mb-2">Upload PDFs to merge</h3>
                     <p className="text-[14px] text-muted-foreground">Drag & drop your files anywhere in this space</p>
                  </button>
@@ -462,7 +461,7 @@ export function MergePDFTool() {
 
                      {/* Connector Arrow */}
                      {index < files.length - 1 && (
-                       <div className="hidden sm:flex text-[#D1D1CE]">
+                       <div className="hidden sm:flex text-muted-foreground/50">
                          <ArrowRight className="w-6 h-6" />
                        </div>
                      )}
@@ -472,12 +471,12 @@ export function MergePDFTool() {
                 {/* Append Button Box */}
                 {canAddMore && (
                   <div className="flex items-center gap-4 lg:gap-8">
-                     <div className="hidden sm:flex text-[#D1D1CE]">
+                     <div className="hidden sm:flex text-muted-foreground/50">
                         <ArrowRight className="w-6 h-6" />
                      </div>
                      <button 
                        onClick={() => inputRef.current?.click()}
-                       className="w-[140px] sm:w-[160px] aspect-[1/1.4] border-2 border-dashed border-[#D1D1CE] rounded-xl flex flex-col items-center justify-center text-[#A1A19D] hover:border-[#E8607A] hover:text-[#E8607A] hover:bg-card transition-all cursor-pointer group"
+                       className="w-[140px] sm:w-[160px] aspect-[1/1.4] border-2 border-dashed border-border rounded-xl flex flex-col items-center justify-center text-muted-foreground hover:border-[#E8607A] hover:text-[#E8607A] hover:bg-card transition-all cursor-pointer group"
                      >
                         <div className="w-10 h-10 rounded-full bg-muted group-hover:bg-primary/10 flex items-center justify-center mb-2 transition-colors">
                            <Plus className="w-5 h-5" />
@@ -500,7 +499,7 @@ export function MergePDFTool() {
               <p className="text-[12px] font-semibold text-foreground leading-tight">
                 {errorMessage}
               </p>
-              <button onClick={handleDismissError} className="p-1 hover:bg-[#FFC5D3] rounded-lg text-[#E8607A]">
+              <button onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]">
                  <X className="w-4 h-4" />
               </button>
             </div>
@@ -508,11 +507,11 @@ export function MergePDFTool() {
 
           {/* Done Banner */}
           {mergeState === "done" && (
-            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-[#111111] text-white rounded-xl shadow-lg animate-slide-up max-w-sm">
+            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-primary text-white rounded-xl shadow-lg animate-slide-up max-w-sm">
               <CheckCircle2 className="w-5 h-5 text-[#27C93F] flex-shrink-0" />
               <div>
                  <p className="text-[13px] font-bold leading-tight">Merge complete!</p>
-                 <p className="text-[11px] text-[#A1A19D]">Ready to download.</p>
+                 <p className="text-[11px] text-muted-foreground">Ready to download.</p>
               </div>
             </div>
           )}
@@ -564,8 +563,8 @@ export function MergePDFTool() {
                   mergeState === "merging"
                     ? "bg-[#E8607A]/80 text-white cursor-wait"
                     : !canMerge
-                    ? "bg-muted text-[#A1A19D] cursor-not-allowed border border-border"
-                    : "bg-[#111111] hover:bg-[#333333] text-white shadow-md active:scale-[0.98]"
+                    ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
+                    : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
                 )}
               >
                 {mergeState === "merging" ? (

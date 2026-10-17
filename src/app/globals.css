@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300;0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;0,14..32,800;1,14..32,400&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -18,7 +16,7 @@
   --bloom-900: #6B1F32;
 
   /* Core palette */
-  --background: #F8F7F7;
+  --background: #FAF8F6;
   --foreground: #111111;
   --card: #FFFFFF;
   --card-foreground: #111111;
@@ -26,16 +24,16 @@
   --popover-foreground: #111111;
   --primary: #E8607A;
   --primary-foreground: #FFFFFF;
-  --secondary: #F3F3F1;
+  --secondary: #F4F1EE;
   --secondary-foreground: #111111;
-  --muted: #F3F3F1;
-  --muted-foreground: #737373;
+  --muted: #F4F1EE;
+  --muted-foreground: #6F6A66;
   --accent: #FFF0F3;
   --accent-foreground: #B83A57;
   --destructive: #DC2626;
   --destructive-foreground: #FFFFFF;
-  --border: #E4E4E2;
-  --input: #E4E4E2;
+  --border: #E9E4DF;
+  --input: #E9E4DF;
   --ring: #E8607A;
   --radius: 0.625rem;
 
@@ -50,7 +48,6 @@
   --sidebar-ring: #E8607A;
 
   /* Typography */
-  --font-inter: 'Inter', system-ui, -apple-system, sans-serif;
 
   /* Category backgrounds */
   --cat-organize-bg: #EFF6FF;
@@ -65,24 +62,24 @@
 
 .dark {
   /* Core palette - Pitch Dark SaaS (Obsidian Void Theme) */
-  --background: #030304;
+  --background: #07080B;
   --foreground: #F8FAFC;
-  --card: #0A0B0E;
+  --card: #0E1015;
   --card-foreground: #F8FAFC;
   --popover: #0E0F14;
   --popover-foreground: #F8FAFC;
   --primary: #E8607A;
   --primary-foreground: #FFFFFF;
-  --secondary: #12141A;
+  --secondary: #161920;
   --secondary-foreground: #F8FAFC;
-  --muted: #12141A;
+  --muted: #161920;
   --muted-foreground: #8E95A5;
   --accent: #181A22;
   --accent-foreground: #F8FAFC;
   --destructive: #EF4444;
   --destructive-foreground: #FFFFFF;
-  --border: #1C1E26;
-  --input: #1C1E26;
+  --border: #252832;
+  --input: #252832;
   --ring: #E8607A;
 
   /* Sidebar - Dark */
@@ -176,22 +173,7 @@ body {
 }
 
 /* ── Tool Card ──────────────────────────────────────────── */
-.tool-card {
-  will-change: transform, box-shadow;
-}
-.tool-card:hover {
-  transform: translateY(-2px);
-}
-.tool-card:active {
-  transform: translateY(0px);
-  transition-duration: 80ms;
-}
-
-/* ── Card icon bloom on hover ───────────────────────────── */
-.tool-card:hover .card-icon-container {
-  transform: scale(1.06);
-  transition-duration: 200ms;
-}
+.tool-card { will-change: transform; }
 
 /* ── Drop zone ──────────────────────────────────────────── */
 .dropzone-active {
@@ -278,3 +260,76 @@ body {
 .stagger-children > *:nth-child(4) { animation-delay: 120ms; }
 .stagger-children > *:nth-child(5) { animation-delay: 160ms; }
 .stagger-children > *:nth-child(6) { animation-delay: 200ms; }
+
+/* ── Tool workspace dotted canvas ─────────────────────────────────────── */
+.bg-dots {
+  background-image: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+@keyframes dash { to { stroke-dashoffset: -20; } }
+
+/* ── Tool icons: category colour, brighter in dark mode ───────────────── */
+.tool-icon { color: var(--ic); }
+.dark .tool-icon { color: var(--ic-d); }
+
+/* ── Doodle & illustration utilities ─────────────────────────────────── */
+.font-hand { font-family: var(--font-hand), "Caveat", cursive; }
+
+/* Marker-style highlight behind a word */
+.highlight {
+  background: linear-gradient(104deg, transparent 0.5%, color-mix(in srgb, var(--primary) 22%, transparent) 2%, color-mix(in srgb, var(--primary) 18%, transparent) 96%, transparent 98%);
+  border-radius: 0.4em 0.2em;
+  padding: 0 0.15em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Self-drawing stroke (set pathLength="1" on the path) */
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.draw-in { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.2s 0.3s cubic-bezier(.65,0,.35,1) forwards; }
+
+@keyframes wiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.animate-wiggle { animation: wiggle 4s ease-in-out infinite; transform-origin: center; }
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+.animate-spin-slow { animation: spin-slow 24s linear infinite; }
+@keyframes pulse-glow { 0%, 100% { opacity: .55; transform: scale(1); } 50% { opacity: .9; transform: scale(1.06); } }
+.animate-pulse-glow { animation: pulse-glow 6s ease-in-out infinite; }
+
+/* Soft paper grain for hero backgrounds */
+.bg-paper {
+  background-image:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--foreground) 7%, transparent) 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
+/* Blog article typography */
+.prose-bloom { font-size: 16.5px; line-height: 1.75; color: color-mix(in srgb, var(--foreground) 88%, transparent); }
+.prose-bloom h2 { font-size: 1.5em; font-weight: 800; letter-spacing: -0.01em; margin: 2em 0 0.6em; color: var(--foreground); }
+.prose-bloom h3 { font-size: 1.2em; font-weight: 700; margin: 1.6em 0 0.5em; color: var(--foreground); }
+.prose-bloom p { margin: 0 0 1.1em; }
+.prose-bloom ul, .prose-bloom ol { margin: 0 0 1.2em; padding-left: 1.4em; }
+.prose-bloom ul { list-style: disc; }
+.prose-bloom ol { list-style: decimal; }
+.prose-bloom li { margin: 0.35em 0; }
+.prose-bloom li::marker { color: var(--primary); }
+.prose-bloom a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.prose-bloom strong { color: var(--foreground); }
+.prose-bloom code { font-size: 0.88em; background: var(--muted); padding: 0.15em 0.4em; border-radius: 6px; }
+.prose-bloom blockquote { border-left: 3px solid var(--primary); padding: 0.2em 0 0.2em 1em; margin: 1.4em 0; font-style: italic; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  .draw-in { stroke-dashoffset: 0; }
+}
+
+/* Hero entrance — pure CSS so content paints before JavaScript hydrates */
+@keyframes heroIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.hero-in { animation: heroIn .7s cubic-bezier(.22,1,.36,1) both; }
+
+/* Native form controls follow the theme (zero specificity, so utilities win) */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+:where(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select) {
+  background-color: var(--card);
+  color: var(--foreground);
+}

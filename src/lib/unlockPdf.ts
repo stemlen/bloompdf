@@ -13,7 +13,7 @@
  */
 
 import { decryptPDF, isEncrypted as checkIsEncrypted } from "@pdfsmaller/pdf-decrypt";
-import { PDFDocument, PDFName } from "@cantoo/pdf-lib";
+import { PDFDict, PDFDocument, PDFInvalidObject, PDFName, PDFRawStream } from "@cantoo/pdf-lib";
 
 /**
  * Checks if a PDF file is encrypted / password-protected.
@@ -108,16 +108,14 @@ export async function unlockPDF(
     });
 
     // Remove encryption dictionaries and obsolete XRef stream objects
+    // instanceof (not constructor.name) so this survives production minification.
     for (const [ref, obj] of loadedDoc.context.enumerateIndirectObjects()) {
-      const anyObj = obj as any;
-      if (obj.constructor.name === "PDFInvalidObject") {
+      if (obj instanceof PDFInvalidObject) {
         loadedDoc.context.delete(ref);
-      } else if (obj.constructor.name === "PDFRawStream" || obj.constructor.name === "PDFStream") {
-        if (anyObj.dict && anyObj.dict.lookup(PDFName.of("Type")) === PDFName.of("XRef")) {
-          loadedDoc.context.delete(ref);
-        }
-      } else if (obj.constructor.name === "PDFDict") {
-        if (anyObj.has && anyObj.has(PDFName.of("Filter")) && (anyObj.has(PDFName.of("O")) || anyObj.has(PDFName.of("U")))) {
+      } else if (obj instanceof PDFRawStream) {
+        if (obj.dict.lookup(PDFName.of("Type")) === PDFName.of("XRef")) loadedDoc.context.delete(ref);
+      } else if (obj instanceof PDFDict) {
+        if (obj.has(PDFName.of("Filter")) && (obj.has(PDFName.of("O")) || obj.has(PDFName.of("U")))) {
           loadedDoc.context.delete(ref);
         }
       }

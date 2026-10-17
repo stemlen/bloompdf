@@ -1,4 +1,5 @@
 "use client";
+import { UploadDoodle } from "@/components/art/Illustrations";
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import {
@@ -88,7 +89,7 @@ function HealthScoreRing({ score }: { score: number }) {
           <span className="text-[32px] font-bold tabular-nums leading-none" style={{ color }}>
             {score}
           </span>
-          <span className="text-[14px] text-[#A1A19D] font-bold leading-none mt-1">/100</span>
+          <span className="text-[14px] text-muted-foreground font-bold leading-none mt-1">/100</span>
         </div>
       </div>
       <span className="text-[16px] font-bold" style={{ color }}>{label}</span>
@@ -98,9 +99,9 @@ function HealthScoreRing({ score }: { score: number }) {
 
 function IssueBadge({ issue }: { issue: PDFIssue }) {
   const styles = {
-    critical: "bg-primary/10 text-[#E8607A] border-[#FECDD3]",
-    warning:  "bg-[#FFFBEB] text-[#F59E0B] border-[#FDE68A]",
-    info:     "bg-[#EFF6FF] text-[#3B82F6] border-[#BFDBFE]",
+    critical: "bg-primary/10 text-[#E8607A] border-primary/30",
+    warning:  "bg-amber-500/10 text-[#F59E0B] border-[#FDE68A]",
+    info:     "bg-sky-500/10 text-[#3B82F6] border-sky-500/25",
   };
   const icons = {
     critical: <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />,
@@ -143,13 +144,13 @@ function OptionToggle({
       onClick={() => onChange(!checked)}
       className={cn(
         "flex items-start gap-3 p-3 rounded-xl border text-left transition-all w-full",
-        checked ? "border-[#E8607A]/40 bg-primary/10" : "border-[#E5E5E3] bg-card hover:border-[#E8607A]/30",
+        checked ? "border-[#E8607A]/40 bg-primary/10" : "border-border bg-card hover:border-[#E8607A]/30",
         disabled && "opacity-50 cursor-not-allowed"
       )}
     >
       <div className={cn(
         "w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all",
-        checked ? "bg-[#E8607A] border-[#E8607A]" : "border-[#D1D1CE] bg-card"
+        checked ? "bg-[#E8607A] border-[#E8607A]" : "border-border bg-card"
       )}>
         {checked && (
           <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12">
@@ -348,7 +349,7 @@ export function RepairPDFTool() {
           ) : (
             <div className="p-5 flex flex-col gap-6">
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-[#F8F8F7] border border-[#E5E5E3] rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
                     <FileText className="w-4 h-4 text-[#E8607A]" />
@@ -359,7 +360,7 @@ export function RepairPDFTool() {
                       {formatFileSize(file.size)} 
                       {analysis?.pageCount != null && (
                         <>
-                          <span className="text-[#D1D1CE]">•</span> 
+                          <span className="text-muted-foreground/50">•</span> 
                           {analysis.pageCount} pages
                         </>
                       )}
@@ -369,7 +370,7 @@ export function RepairPDFTool() {
                 <button
                   onClick={handleReset}
                   disabled={isProcessing}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-[#A1A19D] hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -381,7 +382,7 @@ export function RepairPDFTool() {
                    {/* Repair Mode */}
                    <div className="space-y-3">
                       <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                        <Zap className="w-4 h-4 text-[#A1A19D]" /> Repair Mode
+                        <Zap className="w-4 h-4 text-muted-foreground" /> Repair Mode
                       </h3>
                       <div className="space-y-2">
                          {([
@@ -407,13 +408,13 @@ export function RepairPDFTool() {
                                "w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all",
                                options.mode === opt.value
                                  ? "border-[#E8607A] bg-primary/10 shadow-sm"
-                                 : "border-[#E5E5E3] bg-card hover:border-[#E8607A]/40",
+                                 : "border-border bg-card hover:border-[#E8607A]/40",
                                (isProcessing || toolState === "done") && "opacity-60 cursor-not-allowed"
                              )}
                            >
                              <div className={cn(
                                "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors",
-                               options.mode === opt.value ? "bg-[#E8607A]" : "bg-[#F3F3F2]"
+                               options.mode === opt.value ? "bg-[#E8607A]" : "bg-muted"
                              )}>
                                <Wrench className={cn("w-4 h-4", options.mode === opt.value ? "text-white" : "text-muted-foreground")} />
                              </div>
@@ -436,7 +437,7 @@ export function RepairPDFTool() {
                    {/* Repair Options */}
                    <div className="space-y-3">
                       <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                         <Settings2 className="w-4 h-4 text-[#A1A19D]" /> Options
+                         <Settings2 className="w-4 h-4 text-muted-foreground" /> Options
                       </h3>
                       <div className="space-y-2">
                          <OptionToggle label="Fix corrupted structure"
@@ -457,7 +458,7 @@ export function RepairPDFTool() {
                    {/* Recovery Settings */}
                    <div className="space-y-3">
                       <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                         <Shield className="w-4 h-4 text-[#A1A19D]" /> Recovery
+                         <Shield className="w-4 h-4 text-muted-foreground" /> Recovery
                       </h3>
                       <div className="space-y-2">
                          <OptionToggle label="Preserve original quality"
@@ -484,7 +485,7 @@ export function RepairPDFTool() {
       >
         {isDragOver && (
           <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-[#FECDD3]">
+            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
               <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
               <p className="text-[15px] font-bold text-foreground">Drop damaged PDF here</p>
             </div>
@@ -498,11 +499,9 @@ export function RepairPDFTool() {
               <div className="flex-1 flex flex-col items-center justify-center">
                  <button 
                    onClick={() => inputRef.current?.click()}
-                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-[#D1D1CE] rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
+                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
                  >
-                    <div className="w-16 h-16 rounded-2xl bg-card shadow-sm border border-border flex items-center justify-center mb-4 group-hover:scale-110 group-hover:shadow-md transition-all">
-                       <Wrench className="w-7 h-7 text-[#E8607A]" />
-                    </div>
+                    <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
                     <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a damaged PDF</h3>
                     <p className="text-[14px] text-muted-foreground">We will automatically analyze its health</p>
                  </button>
@@ -515,7 +514,7 @@ export function RepairPDFTool() {
                  </div>
                  <h2 className="text-[24px] font-bold text-foreground mb-2">Analysing PDF...</h2>
                  <p className="text-muted-foreground text-[15px] mb-8">{progressEvent?.step ?? "Reading file structure"}</p>
-                 <div className="w-full max-w-sm h-2 bg-[#E4E4E2] rounded-full overflow-hidden shadow-inner">
+                 <div className="w-full max-w-sm h-2 bg-border rounded-full overflow-hidden shadow-inner">
                    <div
                      className="h-full bg-gradient-to-r from-[#E8607A] to-[#D94D6A] rounded-full transition-all duration-300 ease-out"
                      style={{ width: `${progressEvent?.pct ?? 5}%` }}
@@ -535,14 +534,14 @@ export function RepairPDFTool() {
                        </div>
                        
                        <div className="flex flex-wrap items-center justify-center md:justify-start gap-3">
-                          <div className="px-4 py-2 rounded-xl bg-[#F8F8F7] border border-border">
-                             <p className="text-[11px] font-bold text-[#A1A19D] uppercase tracking-wider mb-0.5">Repairability</p>
+                          <div className="px-4 py-2 rounded-xl bg-muted border border-border">
+                             <p className="text-[11px] font-bold text-muted-foreground uppercase tracking-wider mb-0.5">Repairability</p>
                              <p className="text-[14px] font-bold text-foreground">{analysis.repairabilityStatus}</p>
                           </div>
                           <div className={cn(
                              "px-4 py-2 rounded-xl border",
-                             analysis.recoveryProbability === "High" ? "bg-[#ECFDF5] border-[#10B981]/30" 
-                             : analysis.recoveryProbability === "Medium" ? "bg-[#FFFBEB] border-[#F59E0B]/30"
+                             analysis.recoveryProbability === "High" ? "bg-emerald-500/10 border-[#10B981]/30" 
+                             : analysis.recoveryProbability === "Medium" ? "bg-amber-500/10 border-[#F59E0B]/30"
                              : "bg-primary/10 border-[#E8607A]/30"
                           )}>
                              <p className={cn(
@@ -575,7 +574,7 @@ export function RepairPDFTool() {
                      <div key={label} className="bg-card rounded-xl border border-border p-4 flex items-center gap-3">
                        <div className={cn(
                          "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 shadow-sm",
-                         ok ? "bg-[#ECFDF5] text-[#10B981]" : neutralFalse ? "bg-[#FFFBEB] text-[#F59E0B]" : "bg-primary/10 text-[#E8607A]"
+                         ok ? "bg-emerald-500/10 text-[#10B981]" : neutralFalse ? "bg-amber-500/10 text-[#F59E0B]" : "bg-primary/10 text-[#E8607A]"
                        )}>
                          {ok
                            ? <CheckCircle2 className="w-5 h-5" />
@@ -603,7 +602,7 @@ export function RepairPDFTool() {
                    </div>
                  ) : (
                    <div className="flex flex-col items-center justify-center p-8 bg-card rounded-2xl border border-border text-center">
-                     <div className="w-12 h-12 bg-[#ECFDF5] rounded-full flex items-center justify-center mb-3">
+                     <div className="w-12 h-12 bg-emerald-500/10 rounded-full flex items-center justify-center mb-3">
                         <CheckCircle2 className="w-6 h-6 text-[#10B981]" />
                      </div>
                      <p className="text-[16px] font-bold text-foreground">No major structural issues detected</p>
@@ -615,7 +614,7 @@ export function RepairPDFTool() {
                  {toolState === "done" && result && (
                     <div className="fixed inset-0 z-50 flex items-center justify-center p-6 bg-black/40 backdrop-blur-sm animate-fade-in">
                        <div className="w-full max-w-md bg-card rounded-3xl shadow-2xl overflow-hidden animate-slide-up flex flex-col">
-                          <div className="p-8 flex flex-col items-center text-center border-b border-border bg-gradient-to-b from-[#ECFDF5] to-white">
+                          <div className="p-8 flex flex-col items-center text-center border-b border-border bg-gradient-to-b from-emerald-500/10 to-card">
                              <div className="w-20 h-20 bg-card rounded-full flex items-center justify-center shadow-lg mb-4 border border-[#10B981]/20">
                                 <CheckCircle2 className="w-10 h-10 text-[#10B981]" />
                              </div>
@@ -625,8 +624,8 @@ export function RepairPDFTool() {
                              </p>
                           </div>
                           
-                          <div className="p-6 overflow-y-auto max-h-[300px] custom-scrollbar bg-[#F8F8F7]">
-                             <h4 className="text-[12px] font-bold text-[#A1A19D] uppercase tracking-wider mb-3">Actions Taken</h4>
+                          <div className="p-6 overflow-y-auto max-h-[300px] custom-scrollbar bg-muted">
+                             <h4 className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider mb-3">Actions Taken</h4>
                              <div className="space-y-3">
                                {result.repairActions.map((action, i) => (
                                  <div key={i} className="flex items-start gap-2.5">
@@ -654,14 +653,14 @@ export function RepairPDFTool() {
                              <div className="flex gap-3">
                                <button
                                  onClick={handleDownloadReport}
-                                 className="flex-1 h-11 bg-card border border-border hover:bg-[#F8F8F7] text-foreground rounded-xl font-bold text-[13px] flex items-center justify-center gap-2 transition-colors"
+                                 className="flex-1 h-11 bg-card border border-border hover:bg-muted text-foreground rounded-xl font-bold text-[13px] flex items-center justify-center gap-2 transition-colors"
                                >
                                  <FileDown className="w-4 h-4" />
                                  Report
                                </button>
                                <button
                                  onClick={handleReset}
-                                 className="flex-1 h-11 bg-card border border-border hover:bg-[#F8F8F7] text-foreground rounded-xl font-bold text-[13px] flex items-center justify-center gap-2 transition-colors"
+                                 className="flex-1 h-11 bg-card border border-border hover:bg-muted text-foreground rounded-xl font-bold text-[13px] flex items-center justify-center gap-2 transition-colors"
                                >
                                  <RefreshCw className="w-4 h-4" />
                                  Close
@@ -684,7 +683,7 @@ export function RepairPDFTool() {
               <p className="text-[12px] font-semibold text-foreground leading-tight">
                 {errorMessage}
               </p>
-              <button onClick={handleDismissError} className="p-1 hover:bg-[#FFC5D3] rounded-lg text-[#E8607A]">
+              <button onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]">
                  <X className="w-4 h-4" />
               </button>
             </div>
@@ -699,7 +698,7 @@ export function RepairPDFTool() {
                       {phaseLabel[progressEvent.phase] ?? "Processing"}...
                     </span>
                   </div>
-                  <div className="h-2 bg-[#F3F3F2] rounded-full overflow-hidden">
+                  <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
                       className="h-full bg-[#E8607A] rounded-full transition-all duration-300 ease-out"
                       style={{ width: `${progressEvent.pct}%` }}
@@ -719,8 +718,8 @@ export function RepairPDFTool() {
                  isProcessing
                    ? "bg-[#E8607A]/80 text-white cursor-wait"
                    : !canRepair
-                   ? "bg-muted text-[#A1A19D] cursor-not-allowed border border-border"
-                   : "bg-[#111111] hover:bg-[#333333] text-white shadow-md active:scale-[0.98]"
+                   ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
+                   : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
                )}
              >
                {toolState === "repairing" ? (

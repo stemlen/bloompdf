@@ -1,4 +1,5 @@
 "use client";
+import { UploadDoodle } from "@/components/art/Illustrations";
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import {
@@ -320,7 +321,7 @@ export function RemovePagesTool() {
           {!pdfInfo ? (
             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
               <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mb-3">
-                 <Trash2 className="w-5 h-5 text-[#A1A19D]" />
+                 <Trash2 className="w-5 h-5 text-muted-foreground" />
               </div>
               <p className="text-[13px] font-bold text-foreground">No file selected</p>
               <p className="text-[12px] text-muted-foreground mt-1">Upload a PDF to view and remove pages</p>
@@ -328,7 +329,7 @@ export function RemovePagesTool() {
           ) : (
             <div className="p-5 flex flex-col gap-6">
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-[#F8F8F7] border border-[#E5E5E3] rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
                     <FileText className="w-4 h-4 text-[#E8607A]" />
@@ -337,7 +338,7 @@ export function RemovePagesTool() {
                     <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
                     <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                       {formatFileSize(pdfInfo.size)} 
-                      <span className="text-[#D1D1CE]">•</span> 
+                      <span className="text-muted-foreground/50">•</span> 
                       {pdfInfo.totalPages} pages
                     </p>
                   </div>
@@ -345,7 +346,7 @@ export function RemovePagesTool() {
                 <button
                   onClick={handleRemoveFile}
                   disabled={toolState === "processing"}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-[#A1A19D] hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -361,7 +362,7 @@ export function RemovePagesTool() {
                     </span>
                   </div>
                   
-                  <div className="flex bg-[#F3F3F2] rounded-xl p-1 border border-border">
+                  <div className="flex bg-muted rounded-xl p-1 border border-border">
                     <button
                       onClick={selectAll}
                       disabled={toolState !== "ready"}
@@ -412,7 +413,7 @@ export function RemovePagesTool() {
               {toolState === "done" && doneSnapshot && (
                 <div className="pt-4 border-t border-border space-y-3">
                   <h3 className="text-[13px] font-bold text-foreground">Document Summary</h3>
-                  <div className="bg-[#F8F8F7] border border-border rounded-xl p-4 grid grid-cols-2 gap-4">
+                  <div className="bg-muted border border-border rounded-xl p-4 grid grid-cols-2 gap-4">
                     <div>
                       <p className="text-[11px] text-muted-foreground font-medium mb-1">Removed</p>
                       <p className="text-[20px] font-bold text-[#E8607A] tabular-nums leading-none">
@@ -442,7 +443,7 @@ export function RemovePagesTool() {
       >
         {isDragOver && (
           <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-[#FFC5D3]">
+            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
               <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
               <p className="text-[15px] font-bold text-foreground">Drop PDF here</p>
             </div>
@@ -456,11 +457,9 @@ export function RemovePagesTool() {
               <div className="absolute inset-0 flex items-center justify-center">
                  <button 
                    onClick={() => inputRef.current?.click()}
-                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-[#D1D1CE] rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
+                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
                  >
-                    <div className="w-16 h-16 rounded-2xl bg-card shadow-sm border border-border flex items-center justify-center mb-4 group-hover:scale-110 group-hover:shadow-md transition-all">
-                       <Upload className="w-7 h-7 text-[#E8607A]" />
-                    </div>
+                    <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
                     <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF to remove pages</h3>
                     <p className="text-[14px] text-muted-foreground">Drag & drop your file anywhere in this space</p>
                  </button>
@@ -468,7 +467,7 @@ export function RemovePagesTool() {
            ) : toolState === "done" && doneSnapshot ? (
              <div className="max-w-xl mx-auto py-10 space-y-6">
                 <div className="bg-card p-8 rounded-2xl border border-border shadow-sm text-center">
-                   <div className="w-16 h-16 rounded-full bg-[#EBFBEE] flex items-center justify-center mx-auto mb-4">
+                   <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
                      <CheckCircle2 className="w-8 h-8 text-[#2F9E44]" />
                    </div>
                    <h2 className="text-[24px] font-bold text-foreground mb-2">Pages Removed!</h2>
@@ -540,7 +539,7 @@ export function RemovePagesTool() {
                             "text-[12px] font-bold px-2 py-0.5 rounded-full transition-colors",
                             isSelected
                               ? "bg-primary/10 text-[#E8607A]"
-                              : "bg-muted text-muted-foreground group-hover:bg-[#E4E4E2] group-hover:text-foreground"
+                              : "bg-muted text-muted-foreground group-hover:bg-border group-hover:text-foreground"
                           )}
                         >
                           Page {thumb.index + 1}
@@ -560,9 +559,9 @@ export function RemovePagesTool() {
                       key={`skel-${i}`}
                       className="flex flex-col gap-2 rounded-xl"
                     >
-                      <div className="relative aspect-[1/1.4] bg-[#E4E4E2] rounded-xl shadow-sm overflow-hidden animate-pulse" />
+                      <div className="relative aspect-[1/1.4] bg-border rounded-xl shadow-sm overflow-hidden animate-pulse" />
                       <div className="py-2 flex justify-center">
-                        <div className="w-12 h-5 bg-[#E4E4E2] rounded-full animate-pulse" />
+                        <div className="w-12 h-5 bg-border rounded-full animate-pulse" />
                       </div>
                     </div>
                   ))}
@@ -579,7 +578,7 @@ export function RemovePagesTool() {
               <p className="text-[12px] font-semibold text-foreground leading-tight">
                 {errorMessage}
               </p>
-              <button onClick={handleDismissError} className="p-1 hover:bg-[#FFC5D3] rounded-lg text-[#E8607A]">
+              <button onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]">
                  <X className="w-4 h-4" />
               </button>
             </div>
@@ -625,8 +624,8 @@ export function RemovePagesTool() {
                   toolState === "processing"
                     ? "bg-[#E8607A]/80 text-white cursor-wait"
                     : !canProcess
-                    ? "bg-muted text-[#A1A19D] cursor-not-allowed border border-border"
-                    : "bg-[#111111] hover:bg-[#333333] text-white shadow-md active:scale-[0.98]"
+                    ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
+                    : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
                 )}
               >
                 {toolState === "processing" ? (

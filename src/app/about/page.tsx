@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { PageHero } from "@/components/art/PageHero";
+import { GardenIllustration } from "@/components/art/Illustrations";
+import { LogoMark } from "@/components/art/Logo";
+import { tools } from "@/lib/tools";
 import {
   ShieldCheck,
   Zap,
@@ -33,79 +37,27 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       
-      {/* ═════════════════════════════════════════════════════════════════════
-          1. HERO SECTION (Apple HIG Corporate Aesthetic)
-      ═════════════════════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-card via-card/70 to-muted/40 border-b border-border pt-8 pb-20 sm:pt-14 sm:pb-28">
-        {/* Subtle Ambient Radial Glows & Grid Pattern */}
-        <div
-          className="absolute inset-0 pointer-events-none opacity-20"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
-          }}
-        />
-        <div className="absolute -top-40 right-1/4 w-[600px] h-[600px] bg-primary/15 blur-[140px] rounded-full pointer-events-none animate-pulse-glow" />
-        <div className="absolute top-1/2 -left-40 w-[500px] h-[500px] bg-blue-600/10 blur-[130px] rounded-full pointer-events-none" />
-
-        <div className="relative max-w-screen-xl mx-auto px-4 sm:px-6 text-center">
-          
-          {/* Logos Row: BloomPDF + Stemlen */}
-          <div className="flex items-center justify-center gap-6 mb-8 flex-wrap">
-            <div className="bg-card/90 border border-border rounded-2xl p-3 shadow-md flex items-center gap-3">
-              <Image src="/logo.png" alt="BloomPDF Logo" width={220} height={60} className="h-14 sm:h-16 w-auto object-contain" priority />
+      <PageHero
+        eyebrow="hello from stemlen"
+        title="PDF tools that respect"
+        accent="your privacy."
+        subtitle="BloomPDF is Stemlen's free, open-source document toolkit. Every tool runs right in your browser, so your files never leave your device — no uploads, no accounts, no catch."
+        illustration={<GardenIllustration className="w-full h-auto" />}
+      >
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
+          {[
+            { v: `${tools.length}`, l: "Browser PDF tools", c: "text-foreground" },
+            { v: "100%", l: "Free & open source", c: "text-emerald-600 dark:text-emerald-400" },
+            { v: "0", l: "Files uploaded", c: "text-primary" },
+            { v: "MIT", l: "Licensed", c: "text-sky-600 dark:text-sky-400" },
+          ].map((m) => (
+            <div key={m.l} className="rounded-2xl border border-border bg-card/80 backdrop-blur px-4 py-3.5 shadow-sm">
+              <p className={`text-[26px] font-extrabold tracking-tight ${m.c}`}>{m.v}</p>
+              <p className="text-[12px] text-muted-foreground font-medium">{m.l}</p>
             </div>
-            <span className="text-[20px] font-bold text-muted-foreground">+</span>
-            <div className="bg-black p-3 rounded-2xl border border-white/10 shadow-md flex items-center gap-3">
-              <Image src="https://stemlen.com/logo.png" alt="Stemlen Logo" width={140} height={40} className="h-10 sm:h-12 w-auto object-contain" unoptimized priority />
-            </div>
-          </div>
-
-          {/* Eyebrow Badge */}
-          <div className="inline-flex items-center gap-2 bg-card/90 border border-primary/20 backdrop-blur-xl rounded-full px-4 py-1.5 mb-8 shadow-xs">
-            <Building2 className="w-4 h-4 text-primary" />
-            <span className="text-[13px] font-semibold text-foreground">
-              STEMLEN PRIVATE LIMITED · 100% Free & Open Source
-            </span>
-          </div>
-
-          {/* Headline */}
-          <h1 className="text-[42px] sm:text-[64px] font-extrabold text-foreground leading-[1.08] tracking-tight mb-6 max-w-4xl mx-auto">
-            Empowering Document Privacy.
-            <br />
-            <span className="bg-gradient-to-r from-primary via-rose-500 to-amber-500 bg-clip-text text-transparent">
-              100% Free & Open Source.
-            </span>
-          </h1>
-
-          {/* Sub-headline */}
-          <p className="text-[18px] sm:text-[21px] text-muted-foreground leading-relaxed max-w-3xl mx-auto mb-12 font-normal">
-            BloomPDF is Stemlen&apos;s flagship open-source document platform engineered to deliver enterprise-grade PDF operations with 100% data privacy and zero server uploads.
-          </p>
-
-          {/* Key Metric Badges Grid */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            <div className="bg-card/80 backdrop-blur-xl border border-border/80 rounded-2xl p-5 shadow-xs text-left">
-              <p className="text-[28px] font-extrabold text-foreground tracking-tight">29+</p>
-              <p className="text-[12px] text-muted-foreground font-medium mt-1">Browser PDF Tools</p>
-            </div>
-            <div className="bg-card/80 backdrop-blur-xl border border-border/80 rounded-2xl p-5 shadow-xs text-left">
-              <p className="text-[28px] font-extrabold text-emerald-600 dark:text-emerald-400 tracking-tight">100%</p>
-              <p className="text-[12px] text-muted-foreground font-medium mt-1">Free & Open Source</p>
-            </div>
-            <div className="bg-card/80 backdrop-blur-xl border border-border/80 rounded-2xl p-5 shadow-xs text-left">
-              <p className="text-[28px] font-extrabold text-primary tracking-tight">0 Server</p>
-              <p className="text-[12px] text-muted-foreground font-medium mt-1">File Uploads Required</p>
-            </div>
-            <div className="bg-card/80 backdrop-blur-xl border border-border/80 rounded-2xl p-5 shadow-xs text-left">
-              <p className="text-[28px] font-extrabold text-blue-600 dark:text-blue-400 tracking-tight">By Stemlen</p>
-              <p className="text-[12px] text-muted-foreground font-medium mt-1">stemlen.com</p>
-            </div>
-          </div>
-
+          ))}
         </div>
-      </section>
+      </PageHero>
 
       {/* ═════════════════════════════════════════════════════════════════════
           2. THE STEMLEN STORY & CORPORATE MISSION
@@ -282,7 +234,7 @@ export default function AboutPage() {
               <div>
                 <div className="flex items-center justify-between mb-6">
                   <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center p-2 shadow-xs">
-                    <Image src="/logo.png" alt="BloomPDF Logo" width={36} height={36} className="w-8 h-8 object-contain" />
+                    <LogoMark size={32} />
                   </div>
                   <span className="text-[11px] font-extrabold uppercase bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded-full">
                     PDF Toolkit

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PageHero } from "@/components/art/PageHero";
+import { EnvelopeIllustration } from "@/components/art/Illustrations";
 import Link from "next/link";
 import {
   Mail,
@@ -29,34 +31,13 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* ═══ HERO ═══ */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-card via-card/70 to-muted/40 border-b border-border pt-8 pb-16 sm:pt-14 sm:pb-24">
-        <div
-          className="absolute inset-0 pointer-events-none opacity-20"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
-          }}
-        />
-        <div className="absolute -top-40 left-1/4 w-[600px] h-[600px] bg-primary/10 blur-[140px] rounded-full pointer-events-none" />
-
-        <div className="relative max-w-screen-xl mx-auto px-4 sm:px-6 text-center">
-          <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 mb-6">
-            <MessageSquare className="w-4 h-4 text-primary" />
-            <span className="text-[13px] font-semibold text-foreground">
-              We&apos;d love to hear from you
-            </span>
-          </div>
-
-          <h1 className="text-[38px] sm:text-[56px] font-extrabold text-foreground leading-[1.08] tracking-tight mb-5 max-w-3xl mx-auto">
-            Contact Us
-          </h1>
-
-          <p className="text-[17px] sm:text-[20px] text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-            Have a question, found a bug, or want to collaborate? We&apos;re here to help. Reach out through any of the channels below.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="say hello"
+        title="We'd love to"
+        accent="hear from you."
+        subtitle="Have a question, found a bug, or want to collaborate? A real person reads every message — pick whichever channel suits you below."
+        illustration={<EnvelopeIllustration className="w-full h-auto" />}
+      />
 
       {/* ═══ CONTENT ═══ */}
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-16 sm:py-20">

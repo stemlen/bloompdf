@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PageHero } from "@/components/art/PageHero";
+import { PrivacyIllustration } from "@/components/art/Illustrations";
 import Link from "next/link";
 import {
   ShieldCheck,
@@ -30,38 +32,13 @@ export default function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* ═══ HERO ═══ */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-card via-card/70 to-muted/40 border-b border-border pt-8 pb-16 sm:pt-14 sm:pb-24">
-        <div
-          className="absolute inset-0 pointer-events-none opacity-20"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
-          }}
-        />
-        <div className="absolute -top-40 right-1/4 w-[600px] h-[600px] bg-emerald-500/10 blur-[140px] rounded-full pointer-events-none" />
-
-        <div className="relative max-w-screen-xl mx-auto px-4 sm:px-6 text-center">
-          <div className="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-full px-4 py-1.5 mb-6">
-            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-[13px] font-semibold text-foreground">
-              Last Updated: {lastUpdated}
-            </span>
-          </div>
-
-          <h1 className="text-[38px] sm:text-[56px] font-extrabold text-foreground leading-[1.08] tracking-tight mb-5 max-w-3xl mx-auto">
-            Privacy Policy
-          </h1>
-
-          <p className="text-[17px] sm:text-[20px] text-muted-foreground leading-relaxed max-w-2xl mx-auto">
-            BloomPDF is built on a simple principle:{" "}
-            <strong className="text-foreground">
-              your documents never leave your device.
-            </strong>{" "}
-            Here&apos;s exactly how we protect your privacy.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow={`last updated ${lastUpdated}`}
+        title="Privacy, plainly:"
+        accent="your files stay yours."
+        subtitle={<>BloomPDF is built on one simple principle — <strong className="text-foreground">your documents never leave your device.</strong> Here&apos;s exactly what that means.</>}
+        illustration={<PrivacyIllustration className="w-full h-auto" />}
+      />
 
       {/* ═══ CONTENT ═══ */}
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20">

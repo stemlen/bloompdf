@@ -34,3 +34,7 @@ coverage/
 # OS
 .DS_Store
 Thumbs.db
+# testing
+/test-results
+/playwright-report
+/tests/fixtures

@@ -4,7 +4,7 @@
  * and high-DPI canvas rendering. Runs entirely in the browser with zero server dependencies.
  */
 
-import { PDFDocument, rgb } from "pdf-lib";
+import { renderHtmlToPdf } from "./htmlRender";
 import {
   renderMarkdownToHtml,
   getThemeStyles,
@@ -28,33 +28,12 @@ export interface MarkdownPdfOptions {
   onProgress?: (progress: number, stage: string) => void;
 }
 
-// ─── Dimensions (Points: 1 pt = 1/72 inch) ──────────────────────────────────
-
-const PAGE_SIZES_PT: Record<PageFormat, [number, number]> = {
-  A4: [595.28, 841.89],
-  Letter: [612.0, 792.0],
-  Legal: [612.0, 1008.0],
-};
-
 const MARGIN_PT: Record<PageMargin, number> = {
   none: 0,
   small: 28.35,   // ~10 mm
   medium: 56.7,   // ~20 mm
   large: 85.05,   // ~30 mm
 };
-
-// ─── Helper: Convert Blob/DataURL to Uint8Array ──────────────────────────────
-
-function dataUrlToUint8Array(dataUrl: string): Uint8Array {
-  const commaIdx = dataUrl.indexOf(",");
-  const base64 = dataUrl.slice(commaIdx + 1);
-  const binary = atob(base64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
-}
 
 // ─── Helper: Wait for images to load inside DOM element ──────────────────────
 
@@ -90,249 +69,45 @@ export async function convertMarkdownToPdfBlob(
     onProgress,
   } = options;
 
-  onProgress?.(10, "Parsing markdown & diagrams...");
-
+  onProgress?.(8, "Parsing markdown...");
   const htmlContent = renderMarkdownToHtml(markdown);
   const themeCss = getThemeStyles(theme, fontSize);
+  const bgColor = theme === "obsidian" ? "#0a0b0e" : theme === "crimson" ? "#fcfbf9" : "#ffffff";
 
-  // Compute Page Dimensions
-  let [pageW, pageH] = PAGE_SIZES_PT[pageSize] || PAGE_SIZES_PT.A4;
-  if (orientation === "landscape") {
-    const tmp = pageW;
-    pageW = pageH;
-    pageH = tmp;
-  }
-
-  const marginPt = MARGIN_PT[margins] ?? MARGIN_PT.medium;
-  const headerFooterPt = (headerTitle ? 25 : 0) + (showPageNumbers ? 25 : 0);
-  
-  // Usable area in points
-  const usableWidthPt = Math.max(200, pageW - marginPt * 2);
-  const usableHeightPt = Math.max(200, pageH - marginPt * 2 - headerFooterPt);
-
-  onProgress?.(25, "Rendering visual diagrams...");
-
-  // High-DPI Scale (2x for crisp print quality)
-  const scale = 2;
-  const cssWidthPx = usableWidthPt * (96 / 72); // convert pt to standard CSS px
-  const cssHeightPx = usableHeightPt * (96 / 72);
-
-  // 1. Create a hidden render container in the DOM to measure and render cleanly
+  // Diagrams are rendered to SVG in the live page first, then the finished
+  // HTML is paginated by the shared renderer (line-safe page breaks + text layer).
   const container = document.createElement("div");
   container.className = "markdown-container";
-  container.style.position = "fixed";
-  container.style.left = "-9999px";
-  container.style.top = "0";
-  container.style.width = `${cssWidthPx}px`;
-  container.style.boxSizing = "border-box";
-  container.style.padding = "0";
-  container.style.margin = "0";
-  container.style.overflow = "visible";
-  container.style.background = theme === "obsidian" ? "#0a0b0e" : "#ffffff";
-  container.style.zIndex = "-1000";
-
-  // Inject styles & markdown
-  container.innerHTML = `
-    <style>
-      ${themeCss}
-      .markdown-body {
-        width: ${cssWidthPx}px !important;
-        box-sizing: border-box !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-    </style>
-    <div class="markdown-body">
-      ${htmlContent}
-    </div>
-  `;
-
+  Object.assign(container.style, { position: "fixed", left: "-99999px", top: "0", width: "800px" });
+  container.innerHTML = `<div class="markdown-body">${htmlContent}</div>`;
   document.body.appendChild(container);
-
+  let body = htmlContent;
   try {
-    // Render Mermaid diagrams into SVGs
+    onProgress?.(15, "Rendering diagrams...");
     await renderMermaidInElement(container, theme);
     await waitForImages(container);
-    // Give browser brief tick to paint SVG dimensions
-    await new Promise((r) => setTimeout(r, 100));
-
-    const markdownBody = container.querySelector(".markdown-body") as HTMLElement;
-    const renderedBodyHtml = markdownBody ? markdownBody.innerHTML : htmlContent;
-    const totalContentHeightPx = Math.max(
-      markdownBody ? markdownBody.scrollHeight : 100,
-      markdownBody ? markdownBody.offsetHeight : 100,
-      100
-    );
-
-    onProgress?.(45, "Rasterizing document pages...");
-
-    // 2. Build a valid SVG foreignObject covering the full content height with all rendered SVGs
-    const bgColor = theme === "obsidian" ? "#0a0b0e" : theme === "crimson" ? "#fcfbf9" : "#ffffff";
-
-    let serializedBodyHtml = "";
-    try {
-      if (typeof XMLSerializer !== "undefined" && markdownBody) {
-        const serializer = new XMLSerializer();
-        serializedBodyHtml = serializer.serializeToString(markdownBody);
-      } else {
-        serializedBodyHtml = markdownBody ? markdownBody.innerHTML : htmlContent;
-      }
-    } catch {
-      serializedBodyHtml = markdownBody ? markdownBody.innerHTML : htmlContent;
-    }
-
-    // Sanitize any named HTML entities that break strict SVG XML parsers
-    serializedBodyHtml = serializedBodyHtml
-      .replace(/&nbsp;/g, "&#160;")
-      .replace(/&mdash;/g, "&#8212;")
-      .replace(/&ndash;/g, "&#8211;")
-      .replace(/&bull;/g, "&#8226;")
-      .replace(/&copy;/g, "&#169;")
-      .replace(/&reg;/g, "&#174;")
-      .replace(/&trade;/g, "&#8482;")
-      .replace(/&hellip;/g, "&#8230;")
-      .replace(/&ldquo;/g, "&#8220;")
-      .replace(/&rdquo;/g, "&#8221;")
-      .replace(/&lsquo;/g, "&#8216;")
-      .replace(/&rsquo;/g, "&#8217;");
-
-    const svgString = `
-      <svg xmlns="http://www.w3.org/2000/svg" width="${cssWidthPx}" height="${totalContentHeightPx}">
-        <foreignObject width="100%" height="100%">
-          <div xmlns="http://www.w3.org/1999/xhtml" style="background: ${bgColor}; width: ${cssWidthPx}px; min-height: ${totalContentHeightPx}px;">
-            <style>
-              ${themeCss}
-              *, *::before, *::after { box-sizing: border-box; }
-              body { margin: 0; padding: 0; background: ${bgColor}; }
-              .markdown-body { width: ${cssWidthPx}px !important; padding: 0 !important; margin: 0 !important; }
-            </style>
-            ${serializedBodyHtml.startsWith("<div") ? serializedBodyHtml : `<div class="markdown-body">${serializedBodyHtml}</div>`}
-          </div>
-        </foreignObject>
-      </svg>
-    `;
-
-    const svgBlob = new Blob([svgString], { type: "image/svg+xml;charset=utf-8" });
-    const svgUrl = URL.createObjectURL(svgBlob);
-
-    const fullImg = new Image();
-    await new Promise<void>((resolve, reject) => {
-      fullImg.onload = () => resolve();
-      fullImg.onerror = (e) => reject(new Error("Failed to render SVG image for PDF."));
-      fullImg.src = svgUrl;
-    });
-
-    URL.revokeObjectURL(svgUrl);
-
-    // 3. Render full document onto a master Canvas
-    const masterCanvas = document.createElement("canvas");
-    masterCanvas.width = cssWidthPx * scale;
-    masterCanvas.height = totalContentHeightPx * scale;
-    const masterCtx = masterCanvas.getContext("2d");
-    if (!masterCtx) throw new Error("Could not create 2D canvas context");
-
-    masterCtx.fillStyle = bgColor;
-    masterCtx.fillRect(0, 0, masterCanvas.width, masterCanvas.height);
-    masterCtx.drawImage(fullImg, 0, 0, masterCanvas.width, masterCanvas.height);
-
-    onProgress?.(70, "Generating PDF pages...");
-
-    // 4. Calculate smart page slices
-    const pageSliceHeightPx = cssHeightPx * scale;
-    const totalCanvasHeight = masterCanvas.height;
-    const estimatedPages = Math.max(1, Math.ceil(totalCanvasHeight / pageSliceHeightPx));
-
-    // Create PDF Document
-    const pdfDoc = await PDFDocument.create();
-
-    // Slicing loop
-    let currentY = 0;
-    let pageIndex = 0;
-
-    while (currentY < totalCanvasHeight) {
-      pageIndex++;
-      let currentSliceH = Math.min(pageSliceHeightPx, totalCanvasHeight - currentY);
-
-      // Create a canvas for this page slice
-      const pageCanvas = document.createElement("canvas");
-      pageCanvas.width = masterCanvas.width;
-      pageCanvas.height = pageSliceHeightPx;
-      const pageCtx = pageCanvas.getContext("2d");
-      if (!pageCtx) break;
-
-      // Fill background
-      pageCtx.fillStyle = bgColor;
-      pageCtx.fillRect(0, 0, pageCanvas.width, pageCanvas.height);
-
-      // Draw the content slice
-      pageCtx.drawImage(
-        masterCanvas,
-        0, currentY, masterCanvas.width, currentSliceH,
-        0, 0, masterCanvas.width, currentSliceH
-      );
-
-      // Convert page canvas to JPEG image bytes
-      const pageDataUrl = pageCanvas.toDataURL("image/jpeg", 0.95);
-      const pageJpgBytes = dataUrlToUint8Array(pageDataUrl);
-      const embeddedJpg = await pdfDoc.embedJpg(pageJpgBytes);
-
-      // Add Page to PDF
-      const pdfPage = pdfDoc.addPage([pageW, pageH]);
-
-      // Calculate placement
-      const drawX = marginPt;
-      const drawY = marginPt + (showPageNumbers ? 20 : 0);
-      const drawW = usableWidthPt;
-      const drawH = usableHeightPt;
-
-      // Draw content image
-      pdfPage.drawImage(embeddedJpg, {
-        x: drawX,
-        y: drawY,
-        width: drawW,
-        height: drawH,
-      });
-
-      // Draw Optional Header
-      if (headerTitle) {
-        pdfPage.drawText(headerTitle, {
-          x: marginPt,
-          y: pageH - marginPt / 2 - 10,
-          size: 9,
-          color: theme === "obsidian" ? rgb(0.6, 0.65, 0.7) : rgb(0.5, 0.5, 0.5),
-        });
-      }
-
-      // Draw Optional Page Number Footer
-      if (showPageNumbers) {
-        const pageText = `Page ${pageIndex} of ${estimatedPages}`;
-        pdfPage.drawText(pageText, {
-          x: pageW - marginPt - (pageText.length * 5),
-          y: marginPt / 2 + 5,
-          size: 9,
-          color: theme === "obsidian" ? rgb(0.6, 0.65, 0.7) : rgb(0.5, 0.5, 0.5),
-        });
-      }
-
-      currentY += pageSliceHeightPx;
-    }
-
-    onProgress?.(95, "Finalizing PDF...");
-
-    const pdfBytes = await pdfDoc.save();
-    onProgress?.(100, "Done!");
-
-    const pdfArrayBuffer = pdfBytes.buffer.slice(
-      pdfBytes.byteOffset,
-      pdfBytes.byteOffset + pdfBytes.byteLength
-    ) as ArrayBuffer;
-    return new Blob([pdfArrayBuffer], { type: "application/pdf" });
+    body = (container.querySelector(".markdown-body") as HTMLElement | null)?.innerHTML ?? htmlContent;
+  } catch (e) {
+    console.warn("Diagram rendering skipped:", e);
   } finally {
-    // Clean up temporary DOM element
-    if (container.parentNode) {
-      container.parentNode.removeChild(container);
-    }
+    container.remove();
   }
+
+  const bytes = await renderHtmlToPdf(`<div class="markdown-container"><div class="markdown-body">${body}</div></div>`, {
+    css: `${themeCss}
+      .markdown-container, .markdown-body { width: 100% !important; max-width: none !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; border: 0 !important; background: ${bgColor} !important; }
+      pre, table, blockquote, img, .mermaid-diagram-container, .code-block-wrapper { break-inside: avoid; }`,
+    pageSize,
+    orientation,
+    marginPt: MARGIN_PT[margins] ?? MARGIN_PT.medium,
+    pageNumbers: showPageNumbers,
+    background: bgColor,
+    header: headerTitle || undefined,
+    title: headerTitle || "Markdown document",
+    onProgress: (pct, stage) => onProgress?.(20 + pct * 0.78, stage ?? ""),
+  });
+  onProgress?.(100, "Done!");
+  return new Blob([bytes.slice().buffer], { type: "application/pdf" });
 }
 
 // ─── Browser Native Print / Save Vector PDF ─────────────────────────────────

@@ -11,7 +11,7 @@
 
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
 import { loadPdfForRendering, renderPageToDataURL } from "./pdfRender";
-import * as pdfjsLib from "pdfjs-dist";
+import { pdfjsLib } from "./pdfjs";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

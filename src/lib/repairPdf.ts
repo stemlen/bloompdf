@@ -13,12 +13,7 @@
  */
 
 import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
-import * as pdfjsLib from "pdfjs-dist";
-
-if (typeof window !== "undefined") {
-  pdfjsLib.GlobalWorkerOptions.workerSrc =
-    `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
-}
+import { pdfjsLib } from "./pdfjs";
 
 // ─── Public Types ─────────────────────────────────────────────────────────────
 

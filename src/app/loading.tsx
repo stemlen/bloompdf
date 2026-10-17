@@ -1,23 +1,14 @@
+import { LogoMark } from "@/components/art/Logo";
+
 export default function Loading() {
   return (
-    <div className="max-w-7xl mx-auto px-5 py-10 space-y-10">
-      {/* Header skeleton */}
-      <div className="space-y-3">
-        <div className="h-7 w-64 bg-muted rounded-lg animate-pulse" />
-        <div className="h-4 w-96 bg-muted rounded animate-pulse" />
+    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4" role="status" aria-live="polite">
+      <div className="relative">
+        <span className="absolute inset-0 rounded-[14px] bg-primary/30 animate-ping" />
+        <LogoMark size={48} className="relative animate-float" />
       </div>
-
-      {/* Tool grid skeletons */}
-      {[1, 2].map((s) => (
-        <div key={s} className="space-y-4">
-          <div className="h-5 w-36 bg-muted rounded animate-pulse" />
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-28 bg-muted rounded-xl animate-pulse" />
-            ))}
-          </div>
-        </div>
-      ))}
+      <p className="font-hand text-[22px] text-primary">blooming…</p>
+      <span className="sr-only">Loading</span>
     </div>
   );
 }

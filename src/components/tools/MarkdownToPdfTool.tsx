@@ -439,23 +439,8 @@ export function MarkdownToPdfTool() {
         setTimeout(() => setConverted(false), 4000);
       }
     } catch (err) {
-      console.warn("Direct blob generation failed, seamlessly falling back to vector print preview:", err);
-      setConvertProgress({ pct: 100, stage: "Opening Print / Save Vector PDF..." });
-      try {
-        await printMarkdownDocument(markdown, {
-          theme,
-          pageSize,
-          orientation,
-          margins,
-          fontSize,
-          headerTitle: headerTitle.trim() || "Markdown Document",
-        });
-        setConverted(true);
-        setTimeout(() => setConverted(false), 4000);
-      } catch (printErr) {
-        console.error("Print fallback error:", printErr);
-        setError("Failed to open PDF export. Please click 'Print / Vector' to save as PDF.");
-      }
+      console.warn("[BloomPDF] Markdown conversion failed:", err);
+      setError(err instanceof Error ? `Couldn't create the PDF: ${err.message}` : "Couldn't create the PDF. Try 'Print / Vector' instead.");
     } finally {
       setConverting(false);
     }
@@ -535,8 +520,8 @@ export function MarkdownToPdfTool() {
       {/* ── Drag & Drop Overlay ────────────────────────────────────────────── */}
       {isDragOver && (
         <div className="absolute inset-0 z-50 bg-[#E8607A]/10 backdrop-blur-[4px] border-4 border-dashed border-[#E8607A] m-4 rounded-3xl flex items-center justify-center pointer-events-none">
-          <div className="bg-card px-10 py-6 rounded-3xl shadow-2xl border border-[#FECDD3] flex flex-col items-center gap-3 text-center animate-scale-in">
-            <div className="w-14 h-14 rounded-2xl bg-[#FFF0F3] dark:bg-[#E8607A]/20 flex items-center justify-center">
+          <div className="bg-card px-10 py-6 rounded-3xl shadow-2xl border border-primary/30 flex flex-col items-center gap-3 text-center animate-scale-in">
+            <div className="w-14 h-14 rounded-2xl bg-primary/10 dark:bg-[#E8607A]/20 flex items-center justify-center">
               <Upload className="w-7 h-7 text-[#E8607A] animate-bounce" />
             </div>
             <h4 className="text-[17px] font-bold text-foreground">Drop your Markdown file here</h4>
@@ -984,7 +969,7 @@ export function MarkdownToPdfTool() {
 
       {/* ── Error Banner ───────────────────────────────────────────────────── */}
       {error && (
-        <div className="mx-4 sm:mx-6 mt-3 flex items-center justify-between gap-3 px-4 py-3 bg-[#FEF2F2] dark:bg-[#EF4444]/10 rounded-2xl border border-[#E8607A]/20 text-[#E8607A] shadow-sm flex-shrink-0 z-20">
+        <div className="mx-4 sm:mx-6 mt-3 flex items-center justify-between gap-3 px-4 py-3 bg-red-500/10 dark:bg-[#EF4444]/10 rounded-2xl border border-[#E8607A]/20 text-[#E8607A] shadow-sm flex-shrink-0 z-20">
           <div className="flex items-center gap-2.5">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <p className="text-[13px] font-semibold">{error}</p>
@@ -1011,7 +996,7 @@ export function MarkdownToPdfTool() {
             {!markdown && (
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10">
                 <div className="flex flex-col items-center text-center px-8 py-10 rounded-3xl max-w-sm">
-                  <div className="w-14 h-14 rounded-2xl bg-[#FFF0F3] dark:bg-[#E8607A]/15 border border-[#FFC5D3] dark:border-[#E8607A]/30 flex items-center justify-center mb-3">
+                  <div className="w-14 h-14 rounded-2xl bg-primary/10 dark:bg-[#E8607A]/15 border border-primary/30 dark:border-[#E8607A]/30 flex items-center justify-center mb-3">
                     <Edit3 className="w-6 h-6 text-[#E8607A]" />
                   </div>
                   <h3 className="text-[16px] font-bold text-foreground mb-1">Start writing Markdown</h3>
@@ -1056,7 +1041,7 @@ export function MarkdownToPdfTool() {
           <div
             className={cn(
               "flex-1 h-full overflow-y-auto custom-scrollbar p-4 sm:p-8 flex flex-col items-center bg-muted/50",
-              theme === "obsidian" ? "dark bg-[#030304]" : "bg-[#E5E5E3]/40"
+              theme === "obsidian" ? "dark bg-[#030304]" : "bg-border/40"
             )}
           >
             {markdown.trim() ? (

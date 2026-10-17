@@ -235,7 +235,7 @@ export function ImageToPDFTool() {
         {/* Full-area Drop Overlay */}
         {isDragOver && (
           <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-[#FFC5D3]">
+            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
               <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
               <p className="text-[15px] font-bold text-foreground">Drop images here</p>
             </div>
@@ -254,22 +254,22 @@ export function ImageToPDFTool() {
               className={cn(
                 "relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed cursor-pointer transition-all select-none mb-6",
                 hasImages ? "py-8" : "py-20",
-                "border-[#D1D1CE] bg-card hover:border-[#E8607A] hover:bg-[#FFF0F3]"
+                "border-border bg-card hover:border-[#E8607A] hover:bg-primary/10"
               )}
             >
               <div className="flex flex-col items-center gap-2 pointer-events-none">
-                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-1 bg-[#F3F3F2]">
-                  <ImageIcon className="w-5 h-5 text-[#6B7280]" />
+                <div className="w-12 h-12 rounded-xl flex items-center justify-center mb-1 bg-muted">
+                  <ImageIcon className="w-5 h-5 text-muted-foreground" />
                 </div>
                 <div className="text-center">
                   <p className="text-[15px] font-bold text-foreground">
                     Drag & drop images here
                   </p>
-                  <p className="text-[13px] text-[#6B7280] mt-1">
+                  <p className="text-[13px] text-muted-foreground mt-1">
                     or <span className="text-[#E8607A] font-medium">browse files</span>
                   </p>
                 </div>
-                <p className="text-[11px] text-[#A1A19D] mt-2">
+                <p className="text-[11px] text-muted-foreground mt-2">
                   JPG, PNG, WebP, GIF, BMP · Up to {MAX_IMAGE_COUNT} images · Max 50 MB each
                 </p>
               </div>
@@ -282,7 +282,7 @@ export function ImageToPDFTool() {
               <div className="flex items-center justify-between">
                 <h3 className="text-[14px] font-bold text-foreground">
                   {images.length} {images.length === 1 ? "image" : "images"}
-                  <span className="text-[#A1A19D] font-medium ml-2">· drag to reorder</span>
+                  <span className="text-muted-foreground font-medium ml-2">· drag to reorder</span>
                 </h3>
               </div>
 
@@ -294,7 +294,7 @@ export function ImageToPDFTool() {
                     onDragStart={() => handleItemDragStart(index)}
                     onDragOver={(e) => handleItemDragOver(e, index)}
                     onDrop={handleItemDrop}
-                    className="relative group bg-card border border-[#E5E5E3] rounded-xl overflow-hidden cursor-grab active:cursor-grabbing select-none hover:border-[#E8607A] transition-all hover:shadow-md animate-slide-up aspect-square"
+                    className="relative group bg-card border border-border rounded-xl overflow-hidden cursor-grab active:cursor-grabbing select-none hover:border-[#E8607A] transition-all hover:shadow-md animate-slide-up aspect-square"
                   >
                     <img
                       src={img.previewUrl}
@@ -336,7 +336,7 @@ export function ImageToPDFTool() {
 
       {/* ── Right Panel (Settings & Action Bar) ────────────────────────────── */}
       <div className="w-full md:w-[280px] lg:w-[320px] bg-card border-t md:border-t-0 md:border-l border-border flex flex-col flex-shrink-0 z-20 shadow-[0_-4px_24px_rgba(0,0,0,0.02)] lg:shadow-[-4px_0_24px_rgba(0,0,0,0.02)] h-[50vh] md:h-full">
-        <div className="px-5 py-4 border-b border-border flex-shrink-0 bg-[#FAFAFA]">
+        <div className="px-5 py-4 border-b border-border flex-shrink-0 bg-muted/50">
           <h2 className="text-[14px] font-bold text-foreground">Settings</h2>
           <p className="text-[12px] text-muted-foreground mt-0.5 font-medium">Configure PDF output</p>
         </div>
@@ -347,7 +347,7 @@ export function ImageToPDFTool() {
               {/* Fit Mode */}
               <div className="space-y-3">
                 <label className="text-[12px] font-bold text-foreground flex items-center gap-1.5">
-                  <Maximize2 className="w-4 h-4 text-[#A1A19D]" />
+                  <Maximize2 className="w-4 h-4 text-muted-foreground" />
                   Fit Mode
                 </label>
                 <div className="flex flex-col gap-2">
@@ -359,8 +359,8 @@ export function ImageToPDFTool() {
                       className={cn(
                         "w-full px-4 py-3 rounded-xl border text-left transition-all flex items-center justify-between",
                         fitMode === fm.value
-                          ? "border-[#E8607A] bg-[#FFF0F3]"
-                          : "border-[#E5E5E3] bg-card hover:border-[#A1A19D]",
+                          ? "border-[#E8607A] bg-primary/10"
+                          : "border-border bg-card hover:border-muted-foreground/50",
                         convertState === "converting" && "opacity-60 cursor-not-allowed"
                       )}
                     >
@@ -368,9 +368,9 @@ export function ImageToPDFTool() {
                         <p className={cn("text-[13px] font-bold", fitMode === fm.value ? "text-[#E8607A]" : "text-foreground")}>
                           {fm.label}
                         </p>
-                        <p className="text-[12px] text-[#A1A19D] mt-0.5">{fm.sub}</p>
+                        <p className="text-[12px] text-muted-foreground mt-0.5">{fm.sub}</p>
                       </div>
-                      <div className={cn("w-4 h-4 rounded-full border-2 flex items-center justify-center", fitMode === fm.value ? "border-[#E8607A]" : "border-[#D1D1CE]")}>
+                      <div className={cn("w-4 h-4 rounded-full border-2 flex items-center justify-center", fitMode === fm.value ? "border-[#E8607A]" : "border-border")}>
                         {fitMode === fm.value && <div className="w-2 h-2 bg-[#E8607A] rounded-full" />}
                       </div>
                     </button>
@@ -381,7 +381,7 @@ export function ImageToPDFTool() {
               {/* Page orientation */}
               <div className="space-y-3 pt-2">
                 <label className="text-[12px] font-bold text-foreground flex items-center gap-1.5">
-                  <LayoutTemplate className="w-4 h-4 text-[#A1A19D]" />
+                  <LayoutTemplate className="w-4 h-4 text-muted-foreground" />
                   Page Orientation
                 </label>
                 <div className="flex flex-col gap-2">
@@ -393,8 +393,8 @@ export function ImageToPDFTool() {
                       className={cn(
                         "w-full px-4 py-3 rounded-xl border text-left transition-all flex items-center justify-between",
                         orientation === o.value
-                          ? "border-[#E8607A] bg-[#FFF0F3]"
-                          : "border-[#E5E5E3] bg-card hover:border-[#A1A19D]",
+                          ? "border-[#E8607A] bg-primary/10"
+                          : "border-border bg-card hover:border-muted-foreground/50",
                         convertState === "converting" && "opacity-60 cursor-not-allowed"
                       )}
                     >
@@ -402,9 +402,9 @@ export function ImageToPDFTool() {
                         <p className={cn("text-[13px] font-bold", orientation === o.value ? "text-[#E8607A]" : "text-foreground")}>
                           {o.label}
                         </p>
-                        <p className="text-[12px] text-[#A1A19D] mt-0.5">{o.sub}</p>
+                        <p className="text-[12px] text-muted-foreground mt-0.5">{o.sub}</p>
                       </div>
-                      <div className={cn("w-4 h-4 rounded-full border-2 flex items-center justify-center", orientation === o.value ? "border-[#E8607A]" : "border-[#D1D1CE]")}>
+                      <div className={cn("w-4 h-4 rounded-full border-2 flex items-center justify-center", orientation === o.value ? "border-[#E8607A]" : "border-border")}>
                         {orientation === o.value && <div className="w-2 h-2 bg-[#E8607A] rounded-full" />}
                       </div>
                     </button>
@@ -424,8 +424,8 @@ export function ImageToPDFTool() {
                       className={cn(
                         "px-3 py-2.5 rounded-lg border text-[13px] font-semibold transition-all",
                         margin === m.value
-                          ? "border-[#E8607A] bg-[#FFF0F3] text-[#E8607A]"
-                          : "border-[#E5E5E3] bg-card text-[#6B7280] hover:border-[#A1A19D] hover:text-foreground",
+                          ? "border-[#E8607A] bg-primary/10 text-[#E8607A]"
+                          : "border-border bg-card text-muted-foreground hover:border-muted-foreground/50 hover:text-foreground",
                         convertState === "converting" && "opacity-60 cursor-not-allowed"
                       )}
                     >
@@ -437,7 +437,7 @@ export function ImageToPDFTool() {
             </>
           ) : (
             <div className="flex flex-col items-center justify-center text-center h-full opacity-50 py-10">
-              <Settings2 className="w-12 h-12 text-[#A1A19D] mb-3" />
+              <Settings2 className="w-12 h-12 text-muted-foreground mb-3" />
               <p className="text-[14px] font-semibold text-foreground">No settings yet</p>
               <p className="text-[13px] text-muted-foreground mt-1">Upload images to see options</p>
             </div>
@@ -445,10 +445,10 @@ export function ImageToPDFTool() {
         </div>
 
         {/* Action bar / Sticky Footer */}
-        <div className="p-5 border-t border-border bg-[#FAFAFA] flex-shrink-0 space-y-4">
+        <div className="p-5 border-t border-border bg-muted/50 flex-shrink-0 space-y-4">
           {/* Error state */}
           {convertState === "error" && errorMessage && (
-            <div className="flex items-start gap-3 p-3 bg-[#FFF0F3] rounded-lg border border-[#E8607A]/20 animate-slide-up">
+            <div className="flex items-start gap-3 p-3 bg-primary/10 rounded-lg border border-[#E8607A]/20 animate-slide-up">
               <AlertCircle className="w-4 h-4 text-[#E8607A] flex-shrink-0 mt-0.5" />
               <div className="flex-1 min-w-0">
                 <p className="text-[13px] font-semibold text-foreground">Error</p>
@@ -456,7 +456,7 @@ export function ImageToPDFTool() {
                   <p key={i} className="text-[12px] text-[#E8607A] mt-0.5">{line}</p>
                 ))}
               </div>
-              <button onClick={handleDismissError} className="flex-shrink-0 text-[#E8607A] hover:bg-[#FFC5D3] p-1 rounded-md transition-colors">
+              <button onClick={handleDismissError} className="flex-shrink-0 text-[#E8607A] hover:bg-primary/20 p-1 rounded-md transition-colors">
                 <X className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -466,12 +466,12 @@ export function ImageToPDFTool() {
           {convertState === "converting" && (
             <div className="space-y-1.5 animate-fade-in">
               <div className="flex items-center justify-between">
-                <span className="text-[12px] font-medium text-[#6B7280]">
+                <span className="text-[12px] font-medium text-muted-foreground">
                   Converting {images.length} {images.length === 1 ? "image" : "images"}…
                 </span>
                 <span className="text-[12px] font-bold text-foreground tabular-nums">{progress}%</span>
               </div>
-              <div className="h-1.5 bg-[#E4E4E2] rounded-full overflow-hidden">
+              <div className="h-1.5 bg-border rounded-full overflow-hidden">
                 <div
                   className="h-full bg-[#E8607A] rounded-full transition-all duration-300 ease-out"
                   style={{ width: `${progress}%` }}
@@ -482,11 +482,11 @@ export function ImageToPDFTool() {
 
           {/* Success */}
           {convertState === "done" && (
-            <div className="flex items-center gap-3 p-3 bg-[#EBFBEE] rounded-lg border border-[#2F9E44]/20 animate-slide-up">
+            <div className="flex items-center gap-3 p-3 bg-emerald-500/10 rounded-lg border border-[#2F9E44]/20 animate-slide-up">
               <CheckCircle2 className="w-5 h-5 text-[#2F9E44] flex-shrink-0" />
               <div className="flex-1">
                 <p className="text-[13px] font-bold text-foreground">PDF created!</p>
-                <p className="text-[11px] text-[#6B7280] font-medium mt-0.5">
+                <p className="text-[11px] text-muted-foreground font-medium mt-0.5">
                   {resultBytes ? formatFileSize(resultBytes.byteLength) : ""}
                 </p>
               </div>
@@ -524,8 +524,8 @@ export function ImageToPDFTool() {
                   convertState === "converting"
                     ? "bg-[#E8607A]/80 text-white cursor-wait"
                     : !canConvert
-                      ? "bg-muted text-[#A1A19D] cursor-not-allowed border border-border"
-                      : "bg-[#111111] hover:bg-[#333333] text-white shadow-md active:scale-[0.98]"
+                      ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
+                      : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
                 )}
               >
                 {convertState === "converting" ? (

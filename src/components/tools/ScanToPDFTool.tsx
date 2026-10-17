@@ -82,7 +82,7 @@ function SortableItem({ id, page, isActive, onClick, onDelete }: SortableItemPro
       style={style}
       className={cn(
         "relative flex items-center p-2 rounded-lg border-2 transition-colors bg-card",
-        isActive ? "border-[#2563EB]" : "border-transparent hover:border-[#DBEAFE]",
+        isActive ? "border-[#2563EB]" : "border-transparent hover:border-sky-500/25",
         isDragging && "opacity-50 z-10 shadow-lg border-[#2563EB]"
       )}
       onClick={onClick}
@@ -90,28 +90,28 @@ function SortableItem({ id, page, isActive, onClick, onDelete }: SortableItemPro
       <div
         {...attributes}
         {...listeners}
-        className="cursor-grab active:cursor-grabbing p-1.5 text-[#A1A19D] hover:text-foreground transition-colors"
+        className="cursor-grab active:cursor-grabbing p-1.5 text-muted-foreground hover:text-foreground transition-colors"
       >
         <GripVertical className="w-4 h-4" />
       </div>
       
-      <div className="w-14 h-16 bg-[#F3F3F2] rounded border border-[#E5E5E3] overflow-hidden flex-shrink-0 flex items-center justify-center ml-1">
+      <div className="w-14 h-16 bg-muted rounded border border-border overflow-hidden flex-shrink-0 flex items-center justify-center ml-1">
         {page.processedDataUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={page.processedDataUrl} alt="Thumbnail" className="w-full h-full object-cover" />
         ) : (
-          <Loader2 className="w-4 h-4 animate-spin text-[#A1A19D]" />
+          <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
         )}
       </div>
 
       <div className="ml-3 flex-1 min-w-0">
         <p className="text-[12px] font-semibold text-foreground truncate">{page.file.name}</p>
-        <p className="text-[11px] text-[#A1A19D] uppercase mt-0.5">{page.filter}</p>
+        <p className="text-[11px] text-muted-foreground uppercase mt-0.5">{page.filter}</p>
       </div>
 
       <button
         onClick={(e) => { e.stopPropagation(); onDelete(); }}
-        className="p-1.5 text-[#A1A19D] hover:text-[#E8607A] hover:bg-[#FEF2F2] rounded-md transition-colors ml-1"
+        className="p-1.5 text-muted-foreground hover:text-[#E8607A] hover:bg-red-500/10 rounded-md transition-colors ml-1"
         title="Delete page"
       >
         <Trash2 className="w-3.5 h-3.5" />
@@ -147,21 +147,52 @@ export function ScanToPDFTool() {
 
   // ── OpenCV initialization ──────────────────────────────────────────────────
 
+  const [cvError, setCvError] = useState(false);
+  const pendingFiles = useRef<File[] | null>(null);
+
+  // opencv.js may expose `cv` as a ready module, a module still initialising,
+  // or (newer builds) a Promise/thenable resolving to the module.
   const handleOpenCVLoad = () => {
     const win = window as any;
-    if (win.cv && win.cv.getBuildInformation) {
+    const ready = (mod: any) => {
+      win.cv = mod;
       setCvLoaded(true);
-    } else if (win.cv) {
-      win.cv.onRuntimeInitialized = () => setCvLoaded(true);
-    } else {
-      const check = setInterval(() => {
-        if (win.cv && win.cv.getBuildInformation) {
-          clearInterval(check);
-          setCvLoaded(true);
-        }
-      }, 100);
-    }
+    };
+    const resolve = (cv: any) => {
+      if (!cv) return false;
+      if (typeof cv.then === "function") {
+        cv.then((m: any) => {
+          // The resolved module is itself thenable; strip it to avoid loops.
+          try { delete m.then; } catch { /* ignore */ }
+          ready(m);
+        });
+        return true;
+      }
+      if (cv.Mat || cv.getBuildInformation) {
+        ready(cv);
+        return true;
+      }
+      cv.onRuntimeInitialized = () => ready(cv);
+      return true;
+    };
+    if (resolve(win.cv)) return;
+    let tries = 0;
+    const check = setInterval(() => {
+      if (resolve(win.cv) || ++tries > 300) {
+        clearInterval(check);
+        if (tries > 300) setCvError(true);
+      }
+    }, 100);
   };
+
+  useEffect(() => {
+    if (cvLoaded && pendingFiles.current) {
+      const f = pendingFiles.current;
+      pendingFiles.current = null;
+      handleFiles(f);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cvLoaded]);
 
   // ── Image Processing ───────────────────────────────────────────────────────
 
@@ -190,8 +221,10 @@ export function ScanToPDFTool() {
   // Add files to the session
   const handleFiles = async (files: FileList | File[]) => {
     if (!cvLoaded) {
-      setErrorMessage("Please wait for the OpenCV scanning engine to load.");
-      setToolState("error");
+      // Queue the images and process them as soon as the engine is ready.
+      pendingFiles.current = Array.from(files);
+      setErrorMessage(null);
+      setToolState("loading");
       return;
     }
 
@@ -381,7 +414,7 @@ export function ScanToPDFTool() {
       setToolState("done");
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Failed to generate PDF");
-      setToolState("error");
+      setToolState(pages.length ? "ready" : "error");
     }
   };
 
@@ -423,12 +456,36 @@ export function ScanToPDFTool() {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="space-y-5">
+    <div className="h-full overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-5">
       <Script
         src="https://docs.opencv.org/4.8.0/opencv.js"
-        strategy="lazyOnload"
+        strategy="afterInteractive"
         onLoad={handleOpenCVLoad}
+        onError={() => setCvError(true)}
       />
+
+      {cvError && (
+        <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-700 dark:text-red-300">
+          The scanning engine couldn&apos;t be downloaded. Check your connection (or ad-blocker) and reload the page.
+        </div>
+      )}
+
+      {toolState === "loading" && (
+        <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/40 py-16 gap-3">
+          <Loader2 className="w-7 h-7 text-[#2563EB] animate-spin" />
+          <p className="text-[14px] font-semibold text-foreground">{cvLoaded ? "Finding document edges…" : "Loading the scanning engine…"}</p>
+          <p className="text-[12px] text-muted-foreground">This happens on your device — nothing is uploaded.</p>
+        </div>
+      )}
+
+      {toolState === "error" && (
+        <div className="flex flex-col items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 py-12 gap-3 text-center px-6">
+          <p className="text-[14px] font-semibold text-red-700 dark:text-red-300">{errorMessage ?? "Something went wrong while scanning."}</p>
+          <button type="button" onClick={() => { setErrorMessage(null); setToolState("idle"); }} className="h-9 px-4 rounded-lg bg-card border border-border text-[13px] font-semibold text-foreground hover:bg-muted">
+            Try again
+          </button>
+        </div>
+      )}
 
       {/* ── Initial Empty State ────────────────────────────────────────────── */}
       {toolState === "idle" && (
@@ -437,18 +494,18 @@ export function ScanToPDFTool() {
           onDragOver={handleDragOver}
           onClick={() => inputRef.current?.click()}
           role="button" tabIndex={0}
-          className="relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-[#D1D1CE] bg-muted/40 hover:border-[#2563EB] hover:bg-[#EFF6FF] transition-all select-none py-16 cursor-pointer"
+          className="relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/40 hover:border-[#2563EB] hover:bg-sky-500/10 transition-all select-none py-16 cursor-pointer"
         >
           <input ref={inputRef} type="file" multiple accept="image/*" onChange={handleInputChange} className="hidden" />
           
           <div className="w-14 h-14 rounded-full bg-card shadow-sm flex items-center justify-center mb-4">
-            {cvLoaded ? <Crop className="w-6 h-6 text-[#2563EB]" /> : <Loader2 className="w-6 h-6 text-[#A1A19D] animate-spin" />}
+            {cvLoaded ? <Crop className="w-6 h-6 text-[#2563EB]" /> : <Loader2 className="w-6 h-6 text-muted-foreground animate-spin" />}
           </div>
           
           <h3 className="text-[16px] font-bold text-foreground">
             {cvLoaded ? "Upload images to scan" : "Loading Scanner Engine..."}
           </h3>
-          <p className="text-[13px] text-[#6B7280] mt-1">
+          <p className="text-[13px] text-muted-foreground mt-1">
             Drag & drop JPG, PNG images here
           </p>
         </div>
@@ -460,10 +517,10 @@ export function ScanToPDFTool() {
           
           {/* Left Panel: Pages List (25%) */}
           <div className="w-full lg:w-[260px] flex-shrink-0 flex flex-col gap-3">
-             <div className="bg-card border border-[#E5E5E3] rounded-xl flex flex-col h-[500px]">
-                <div className="px-4 py-3 border-b border-[#E5E5E3] bg-[#F8F8F7] flex items-center justify-between">
+             <div className="bg-card border border-border rounded-xl flex flex-col h-[500px]">
+                <div className="px-4 py-3 border-b border-border bg-muted flex items-center justify-between">
                   <span className="text-[12px] font-semibold text-foreground">Scanned Pages</span>
-                  <span className="text-[11px] font-medium bg-card border border-[#E5E5E3] px-2 py-0.5 rounded-full text-[#6B7280]">
+                  <span className="text-[11px] font-medium bg-card border border-border px-2 py-0.5 rounded-full text-muted-foreground">
                     {pages.length}
                   </span>
                 </div>
@@ -485,10 +542,10 @@ export function ScanToPDFTool() {
                   </DndContext>
                 </div>
 
-                <div className="p-3 border-t border-[#E5E5E3] bg-muted/40">
+                <div className="p-3 border-t border-border bg-muted/40">
                    <button
                      onClick={() => inputRef.current?.click()}
-                     className="w-full h-9 flex items-center justify-center gap-2 rounded-lg border border-[#E5E5E3] bg-card text-foreground text-[12px] font-semibold hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shadow-sm"
+                     className="w-full h-9 flex items-center justify-center gap-2 rounded-lg border border-border bg-card text-foreground text-[12px] font-semibold hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shadow-sm"
                    >
                      <Plus className="w-3.5 h-3.5" />
                      Add More Pages
@@ -502,7 +559,7 @@ export function ScanToPDFTool() {
           <div className="flex-1 bg-[#1A1A1A] rounded-xl border border-[#333] overflow-hidden flex flex-col relative min-h-[500px]">
              {/* Canvas Header */}
              <div className="h-12 bg-[#222] border-b border-[#333] flex items-center px-4 justify-between">
-                <span className="text-[12px] font-medium text-[#A1A19D]">Adjust document boundaries</span>
+                <span className="text-[12px] font-medium text-muted-foreground">Adjust document boundaries</span>
                 {toolState === "processing" && (
                   <span className="flex items-center gap-1.5 text-[11px] text-[#2563EB] font-medium">
                     <Loader2 className="w-3.5 h-3.5 animate-spin" /> Processing
@@ -566,9 +623,9 @@ export function ScanToPDFTool() {
           {/* Right Panel: Controls & Result Preview (25%) */}
           <div className="w-full lg:w-[280px] flex-shrink-0 flex flex-col gap-4">
              {/* Controls Box */}
-             <div className="bg-card border border-[#E5E5E3] rounded-xl p-5 space-y-6">
+             <div className="bg-card border border-border rounded-xl p-5 space-y-6">
                 <div>
-                   <label className="text-[11px] font-semibold text-[#A1A19D] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                   <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
                      <SlidersHorizontal className="w-3.5 h-3.5" /> Filter
                    </label>
                    <div className="grid grid-cols-2 gap-2">
@@ -588,7 +645,7 @@ export function ScanToPDFTool() {
                            "py-1.5 px-2 rounded border text-[11px] font-semibold transition-colors",
                            activePage?.filter === f.id
                              ? "bg-[#2563EB] text-white border-[#2563EB]"
-                             : "bg-muted/40 text-[#6B7280] border-[#E5E5E3] hover:border-[#A1A19D]"
+                             : "bg-muted/40 text-muted-foreground border-border hover:border-muted-foreground/50"
                          )}
                        >
                          {f.label}
@@ -598,12 +655,12 @@ export function ScanToPDFTool() {
                 </div>
 
                 <div>
-                   <label className="text-[11px] font-semibold text-[#A1A19D] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                   <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
                      <RotateCw className="w-3.5 h-3.5" /> Rotation
                    </label>
                    <button
                      onClick={rotateActive}
-                     className="w-full h-9 flex items-center justify-center gap-2 rounded-lg border border-[#E5E5E3] bg-muted/40 text-foreground text-[12px] font-semibold hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
+                     className="w-full h-9 flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/40 text-foreground text-[12px] font-semibold hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
                    >
                      <RotateCw className="w-4 h-4" /> Rotate 90°
                    </button>
@@ -611,16 +668,19 @@ export function ScanToPDFTool() {
              </div>
 
              {/* Output Action */}
-             <div className="bg-card border border-[#E5E5E3] rounded-xl p-4 shadow-sm">
+             <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
+                {errorMessage && toolState === "ready" && (
+                  <p role="alert" className="text-[12.5px] font-medium text-red-600 dark:text-red-400">{errorMessage}</p>
+                )}
                 {toolState === "done" ? (
                    <div className="space-y-3">
-                     <div className="flex items-center gap-2 text-[#10B981] bg-[#ECFDF5] p-2 rounded-lg border border-[#10B981]/20">
+                     <div className="flex items-center gap-2 text-[#10B981] bg-emerald-500/10 p-2 rounded-lg border border-[#10B981]/20">
                        <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
                        <span className="text-[11px] font-semibold">PDF generated successfully!</span>
                      </div>
                      <button
                         onClick={() => { setToolState("ready"); setPages([]); setActivePageId(null); }}
-                        className="w-full h-10 bg-[#F3F3F2] hover:bg-[#E5E5E3] text-foreground rounded-lg font-semibold text-[13px] transition-colors flex items-center justify-center gap-2"
+                        className="w-full h-10 bg-muted hover:bg-border text-foreground rounded-lg font-semibold text-[13px] transition-colors flex items-center justify-center gap-2"
                       >
                         <RefreshCw className="w-3.5 h-3.5" /> Scan More
                       </button>
@@ -634,7 +694,7 @@ export function ScanToPDFTool() {
                       toolState === "processing"
                         ? "bg-[#2563EB]/80 text-white cursor-wait"
                         : pages.length === 0
-                        ? "bg-[#F3F3F2] text-[#A1A19D] cursor-not-allowed"
+                        ? "bg-muted text-muted-foreground cursor-not-allowed"
                         : "bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-sm hover:shadow-md active:scale-[0.98]"
                     )}
                   >

@@ -2,13 +2,7 @@
  * pdfRender.ts
  * Uses pdfjs-dist to render PDF pages as image Data URLs (thumbnails).
  */
-import * as pdfjsLib from 'pdfjs-dist';
-
-// Use CDN for the worker to avoid complex webpack config in Next.js App Router
-// Fallback to local if necessary, but CDN is most reliable for generic usage.
-if (typeof window !== 'undefined') {
-  pdfjsLib.GlobalWorkerOptions.workerSrc = `//cdnjs.cloudflare.com/ajax/libs/pdf.js/${pdfjsLib.version}/pdf.worker.min.mjs`;
-}
+import { pdfjsLib } from './pdfjs';
 
 export async function loadPdfForRendering(file: File) {
   const arrayBuffer = await file.arrayBuffer();

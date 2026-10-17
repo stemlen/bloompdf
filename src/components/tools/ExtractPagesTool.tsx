@@ -1,4 +1,5 @@
 "use client";
+import { UploadDoodle } from "@/components/art/Illustrations";
 
 import {
   useState,
@@ -306,7 +307,7 @@ export function ExtractPagesTool() {
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
           {!pdfInfo ? (
             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-[#EFF6FF] flex items-center justify-center mb-3">
+              <div className="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center mb-3">
                  <FileOutput className="w-5 h-5 text-[#2563EB]" />
               </div>
               <p className="text-[13px] font-bold text-foreground">No file selected</p>
@@ -315,16 +316,16 @@ export function ExtractPagesTool() {
           ) : (
             <div className="flex flex-col gap-5 p-5">
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-[#F8F8F7] border border-[#E5E5E3] rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-[#EFF6FF] rounded-lg flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 bg-sky-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
                     <FileText className="w-4 h-4 text-[#2563EB]" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
                     <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                       {formatFileSize(pdfInfo.size)} 
-                      <span className="text-[#D1D1CE]">•</span> 
+                      <span className="text-muted-foreground/50">•</span> 
                       {pdfInfo.totalPages} pages
                     </p>
                   </div>
@@ -332,7 +333,7 @@ export function ExtractPagesTool() {
                 <button
                   onClick={handleRemoveFile}
                   disabled={toolState === "processing"}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-[#A1A19D] hover:text-[#2563EB] hover:bg-[#EFF6FF] transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#2563EB] hover:bg-sky-500/10 transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -341,7 +342,7 @@ export function ExtractPagesTool() {
               {/* Mode Tabs */}
               {toolState !== "done" && (
                 <>
-                  <div className="flex bg-[#F3F3F2] rounded-xl p-1 border border-border">
+                  <div className="flex bg-muted rounded-xl p-1 border border-border">
                     {(
                       [
                         { id: "range", label: "Range" },
@@ -376,7 +377,7 @@ export function ExtractPagesTool() {
                           disabled={toolState === "processing"}
                           className={cn(
                             "w-full h-10 px-3 border rounded-lg text-[13px] focus:outline-none transition-all",
-                            rangeError ? "border-red-400 bg-red-50 focus:ring-1 focus:ring-red-400" : "border-border focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                            rangeError ? "border-red-400 bg-red-500/10 focus:ring-1 focus:ring-red-400" : "border-border focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                           )}
                         />
                         {rangeError && <p className="text-[11px] text-red-500 mt-1">{rangeError}</p>}
@@ -415,14 +416,14 @@ export function ExtractPagesTool() {
                               placeholder="e.g. 1, 3, 5-8"
                               className={cn(
                                 "w-full h-10 px-3 border rounded-lg text-[13px] focus:outline-none transition-all mt-1",
-                                rangeError ? "border-red-400 bg-red-50" : "border-border focus:border-[#2563EB]"
+                                rangeError ? "border-red-400 bg-red-500/10" : "border-border focus:border-[#2563EB]"
                               )}
                             />
                             {rangeError && <p className="text-[11px] text-red-500 mt-1">{rangeError}</p>}
                           </div>
                         )}
                         {pagesSubMode === "select" && toolState === "ready" && (
-                           <div className="flex bg-[#F3F3F2] rounded-xl p-1 border border-border">
+                           <div className="flex bg-muted rounded-xl p-1 border border-border">
                              <button onClick={selectAllThumbs} className="flex-1 text-[11px] font-bold py-1.5 rounded-lg text-muted-foreground hover:bg-card transition-all">Select All</button>
                              <button onClick={deselectAllThumbs} className="flex-1 text-[11px] font-bold py-1.5 rounded-lg text-muted-foreground hover:bg-card transition-all">Clear All</button>
                            </div>
@@ -444,7 +445,7 @@ export function ExtractPagesTool() {
                             disabled={toolState === "processing"}
                             className={cn(
                               "w-24 h-10 px-3 border rounded-lg text-[13px] text-center font-bold focus:outline-none transition-all",
-                              rangeError ? "border-red-400 bg-red-50" : "border-border focus:border-[#2563EB]"
+                              rangeError ? "border-red-400 bg-red-500/10" : "border-border focus:border-[#2563EB]"
                             )}
                           />
                           <div className="flex flex-1 gap-1">
@@ -468,10 +469,10 @@ export function ExtractPagesTool() {
                   </div>
 
                   {/* Merge toggle */}
-                  <div className="flex items-center gap-3 p-3.5 bg-[#F8F8F7] rounded-xl border border-border cursor-pointer" onClick={() => setMergeOutput((v) => !v)}>
+                  <div className="flex items-center gap-3 p-3.5 bg-muted rounded-xl border border-border cursor-pointer" onClick={() => setMergeOutput((v) => !v)}>
                     <div className={cn(
                         "w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all",
-                        mergeOutput ? "bg-[#2563EB] border-[#2563EB]" : "bg-card border-[#D1D1CE]"
+                        mergeOutput ? "bg-[#2563EB] border-[#2563EB]" : "bg-card border-border"
                       )}>
                       {mergeOutput && <CheckSquare className="w-3.5 h-3.5 text-white" />}
                     </div>
@@ -490,7 +491,7 @@ export function ExtractPagesTool() {
                 <div className="pt-4 border-t border-border flex-1 flex flex-col">
                   <div className="flex items-center justify-between mb-3">
                     <h3 className="text-[13px] font-bold text-foreground flex items-center gap-2">
-                      <Layers className="w-4 h-4 text-[#A1A19D]" />
+                      <Layers className="w-4 h-4 text-muted-foreground" />
                       Preview
                     </h3>
                     {!rangeError && ranges.length > 0 && (
@@ -502,13 +503,13 @@ export function ExtractPagesTool() {
                   
                   <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-2 max-h-[200px]">
                     {!pdfInfo || toolState === "loading_thumbnails" ? (
-                      <p className="text-[12px] text-[#A1A19D] text-center mt-4">Loading…</p>
+                      <p className="text-[12px] text-muted-foreground text-center mt-4">Loading…</p>
                     ) : rangeError ? (
-                      <p className="text-[12px] text-[#A1A19D] text-center mt-4 font-medium">Fix errors above to see preview</p>
+                      <p className="text-[12px] text-muted-foreground text-center mt-4 font-medium">Fix errors above to see preview</p>
                     ) : ranges.length === 0 ? (
-                      <p className="text-[12px] text-[#A1A19D] text-center mt-4">No ranges selected</p>
+                      <p className="text-[12px] text-muted-foreground text-center mt-4">No ranges selected</p>
                     ) : mergeOutput ? (
-                      <div className="flex items-center justify-between p-2.5 bg-[#EFF6FF] border border-[#DBEAFE] rounded-lg">
+                      <div className="flex items-center justify-between p-2.5 bg-sky-500/10 border border-sky-500/25 rounded-lg">
                         <div className="flex items-center gap-2.5">
                           <div className="w-7 h-7 bg-[#2563EB] rounded-md flex items-center justify-center">
                             <FileOutput className="w-3.5 h-3.5 text-white" />
@@ -551,7 +552,7 @@ export function ExtractPagesTool() {
       >
         {isDragOver && (
           <div className="absolute inset-0 z-50 bg-[#2563EB]/5 backdrop-blur-[2px] border-4 border-dashed border-[#2563EB] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-[#DBEAFE]">
+            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-sky-500/25">
               <Upload className="w-8 h-8 text-[#2563EB] mb-2 animate-bounce" />
               <p className="text-[15px] font-bold text-foreground">Drop PDF here</p>
             </div>
@@ -565,11 +566,9 @@ export function ExtractPagesTool() {
               <div className="absolute inset-0 flex items-center justify-center">
                  <button 
                    onClick={() => inputRef.current?.click()}
-                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-[#D1D1CE] rounded-3xl hover:border-[#2563EB] hover:bg-card/50 transition-all cursor-pointer group"
+                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#2563EB] hover:bg-card/50 transition-all cursor-pointer group"
                  >
-                    <div className="w-16 h-16 rounded-2xl bg-card shadow-sm border border-border flex items-center justify-center mb-4 group-hover:scale-110 group-hover:shadow-md transition-all">
-                       <Upload className="w-7 h-7 text-[#2563EB]" />
-                    </div>
+                    <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
                     <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF to extract pages</h3>
                     <p className="text-[14px] text-muted-foreground">Drag & drop your file anywhere in this space</p>
                  </button>
@@ -586,7 +585,7 @@ export function ExtractPagesTool() {
                    {results.length > 1 && (
                      <button
                        onClick={handleDownloadAll}
-                       className="h-11 px-6 bg-[#111111] hover:bg-[#333333] text-white rounded-xl font-bold text-[14px] transition-all shadow-md mx-auto flex items-center gap-2"
+                       className="h-11 px-6 bg-primary hover:bg-bloom-600 text-white rounded-xl font-bold text-[14px] transition-all shadow-md mx-auto flex items-center gap-2"
                      >
                        <Download className="w-4 h-4" />
                        Download All Files
@@ -598,7 +597,7 @@ export function ExtractPagesTool() {
                   {results.map((res, i) => (
                     <div key={i} className="bg-card p-4 rounded-xl border border-border shadow-sm flex items-center justify-between">
                        <div className="flex items-center gap-3 min-w-0">
-                         <div className="w-10 h-10 bg-[#EFF6FF] rounded-lg flex items-center justify-center flex-shrink-0">
+                         <div className="w-10 h-10 bg-sky-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
                            <FileOutput className="w-5 h-5 text-[#2563EB]" />
                          </div>
                          <div className="min-w-0">
@@ -670,9 +669,9 @@ export function ExtractPagesTool() {
                           className={cn(
                             "text-[12px] font-bold px-2 py-0.5 rounded-full transition-colors",
                             isSelected
-                              ? "bg-[#EFF6FF] text-[#2563EB]"
+                              ? "bg-sky-500/10 text-[#2563EB]"
                               : "bg-muted text-muted-foreground",
-                            isInteractiveSelect && !isSelected && "group-hover:bg-[#E4E4E2] group-hover:text-foreground"
+                            isInteractiveSelect && !isSelected && "group-hover:bg-border group-hover:text-foreground"
                           )}
                         >
                           Page {thumb.index + 1}
@@ -689,9 +688,9 @@ export function ExtractPagesTool() {
                     length: Math.min((pdfInfo?.totalPages ?? 0) - loadedCount, 6),
                   }).map((_, i) => (
                     <div key={`skel-${i}`} className="flex flex-col gap-2 rounded-xl">
-                      <div className="relative aspect-[1/1.4] bg-[#E4E4E2] rounded-xl shadow-sm overflow-hidden animate-pulse" />
+                      <div className="relative aspect-[1/1.4] bg-border rounded-xl shadow-sm overflow-hidden animate-pulse" />
                       <div className="py-2 flex justify-center">
-                        <div className="w-12 h-5 bg-[#E4E4E2] rounded-full animate-pulse" />
+                        <div className="w-12 h-5 bg-border rounded-full animate-pulse" />
                       </div>
                     </div>
                   ))}
@@ -708,7 +707,7 @@ export function ExtractPagesTool() {
               <p className="text-[12px] font-semibold text-foreground leading-tight">
                 {errorMessage}
               </p>
-              <button onClick={handleDismissError} className="p-1 hover:bg-[#FFC5D3] rounded-lg text-[#E8607A]">
+              <button onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]">
                  <X className="w-4 h-4" />
               </button>
             </div>
@@ -754,8 +753,8 @@ export function ExtractPagesTool() {
                   toolState === "processing"
                     ? "bg-[#2563EB]/80 text-white cursor-wait"
                     : !canProcess
-                    ? "bg-muted text-[#A1A19D] cursor-not-allowed border border-border"
-                    : "bg-[#111111] hover:bg-[#333333] text-white shadow-md active:scale-[0.98]"
+                    ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
+                    : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
                 )}
               >
                 {toolState === "processing" ? (

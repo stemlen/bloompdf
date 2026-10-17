@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
+import { PageHero } from "@/components/art/PageHero";
+import { ScrollIllustration } from "@/components/art/Illustrations";
 import { ChevronDown, ChevronRight, BookOpen, Shield, Scale, FileText, User, Settings, CreditCard, Copyright, Headphones, AlertTriangle, Globe, Megaphone, Lock, Zap, Power, Link2, Scroll, RefreshCw, Mail, ArrowRightLeft, Gavel, MoreHorizontal, Layers, PenLine } from "lucide-react";
 
 // ─── Section definitions ──────────────────────────────────────────────────────
@@ -284,34 +286,14 @@ export function TermsContent() {
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
-      {/* ── Page header banner ──────────────────────────────────────────────── */}
-      <div className="border-b border-[var(--border)] bg-[var(--card)]">
-        <div className="max-w-[1300px] mx-auto w-full px-6 lg:px-12 py-10 md:py-14">
-          <div className="flex items-start gap-4">
-            <div className="hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] border border-[var(--border)]">
-              <Scale size={22} className="text-[var(--primary)]" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2 mb-2">
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--accent)] text-[var(--accent-foreground)] border border-[var(--border)]">
-                  <Shield size={10} />
-                  Legal
-                </span>
-                <span className="text-xs text-[var(--muted-foreground)]">Last revised: 2026-08-10</span>
-              </div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[var(--foreground)] tracking-tight">
-                Terms &amp; Conditions
-              </h1>
-              <p className="mt-2 text-sm sm:text-base text-[var(--muted-foreground)] max-w-2xl leading-relaxed">
-                These Terms and Conditions of Use form a legally binding agreement between you and{" "}
-                <span className="font-semibold text-[var(--foreground)]">BloomPDF</span> (operated by{" "}
-                <span className="font-semibold text-[var(--foreground)]">Stemlen Private Limited</span>).
-                Please read them carefully before using our services.
-              </p>
-            </div>
-          </div>
-        </div>
-      </div>
+      <PageHero
+        compact
+        eyebrow="last revised 2026-08-10"
+        title="Terms &"
+        accent="conditions."
+        subtitle={<>A legally binding agreement between you and <span className="font-semibold text-foreground">BloomPDF</span> (operated by <span className="font-semibold text-foreground">Stemlen Private Limited</span>). The short version: use the tools fairly, and your files remain yours.</>}
+        illustration={<ScrollIllustration className="w-full h-auto max-w-[300px] mx-auto" />}
+      />
 
       {/* ── Mobile ToC Dropdown ──────────────────────────────────────────────── */}
       <div className="lg:hidden sticky top-[58px] z-40 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-sm">

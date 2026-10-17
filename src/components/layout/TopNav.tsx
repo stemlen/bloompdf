@@ -1,782 +1,322 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import {
-  FileText,
-  Search,
-  X,
-  Menu,
-  ChevronDown,
-  ExternalLink,
-  // All PDF Tools / category icons
-  LayoutGrid,
-  Scissors,
-  FileMinus,
-  FileOutput,
-  Scan,
-  Minimize2,
-  Wrench,
-  ScanText,
-  Image as ImageIcon,
-  Globe,
-  FileImage,
-  FileEdit,
-  Presentation,
-  FileSpreadsheet,
-  Archive,
-  PenLine,
-  RotateCw,
-  Hash,
-  Droplets,
-  Crop,
-  ClipboardList,
-  Combine,
-  ArrowRightLeft,
-  // Convert PDF nav icons
-  ArrowRight,
-  Layers,
-  RefreshCw,
-  Shield,
-  Brain,
-} from "lucide-react";
-import { cn } from "@/lib/utils";
-import { useSearch } from "@/lib/hooks/useSearch";
-import type { LucideIcon } from "lucide-react";
-import { getCategoryById, getCategoryBgStyle } from "@/lib/categories";
+import { ArrowUpRight, ChevronDown, Menu, Search, X } from "lucide-react";
+import { categories } from "@/lib/categories";
+import { getToolsByCategory, getToolUrl, searchTools, tools } from "@/lib/tools";
 import { ToolIcon } from "@/components/icons/ToolIcons";
-import { getToolUrl } from "@/lib/tools";
+import { CategoryIcon } from "@/components/art/CategoryIcon";
+import { Logo } from "@/components/art/Logo";
+import { Pencil } from "@/components/art/Doodles";
 import { ThemeToggle } from "./ThemeToggle";
+import { cn } from "@/lib/utils";
 
-function CustomEditIcon({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 20 20"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <path
-        d="M12.75 4.75L15.25 7.25L7.5 15H5V12.5L12.75 4.75Z"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M11 6.5L13.5 9"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
+const EDITOR_URL = "https://editor.bloompdf.app/";
 
-// ─── Types ──────────────────────────────────────────────────────────────────
-
-interface MegaToolItem {
-  slug: string;
-  name: string;
-  icon: LucideIcon;
-  description?: string;
-}
-
-interface MegaCategory {
-  id: string;
-  label: string;
-  color: string;
-  lightBg: string;
-  icon: LucideIcon;
-  tools: MegaToolItem[];
-}
-
-// ─── Data ────────────────────────────────────────────────────────────────────
-
-const iconMap: Record<string, LucideIcon> = {
-  Combine, Scissors, FileMinus, FileOutput, LayoutGrid, Scan,
-  Minimize2, Wrench, ScanText, Image: ImageIcon, FileText,
-  FileSpreadsheet, Globe, FileImage, FileEdit, Presentation,
-  Archive, PenLine, RotateCw, Hash, Droplets, Crop, ClipboardList,
-};
-
-const allPdfCategories: MegaCategory[] = [
-  {
-    id: "organize",
-    label: "Organize PDF",
-    color: "#2563EB",
-    lightBg: "#EFF6FF",
-    icon: LayoutGrid,
-    tools: [
-      { slug: "merge-pdf", name: "Merge PDF", icon: Combine, description: "Combine multiple PDFs" },
-      { slug: "split-pdf", name: "Split PDF", icon: Scissors, description: "Divide into separate files" },
-      { slug: "remove-pages", name: "Remove Pages", icon: FileMinus, description: "Delete specific pages" },
-      { slug: "extract-pages", name: "Extract Pages", icon: FileOutput, description: "Pull pages into a new PDF" },
-      { slug: "organize-pdf", name: "Organize PDF", icon: LayoutGrid, description: "Reorder and rotate pages" },
-      { slug: "scan-to-pdf", name: "Scan to PDF", icon: Scan, description: "Images to PDF" },
-    ],
-  },
-  {
-    id: "optimize",
-    label: "Optimize PDF",
-    color: "#0D9488",
-    lightBg: "#F0FDFA",
-    icon: Minimize2,
-    tools: [
-      { slug: "compress-pdf", name: "Compress PDF", icon: Minimize2, description: "Reduce file size" },
-      { slug: "repair-pdf", name: "Repair PDF", icon: Wrench, description: "Fix damaged files" },
-      { slug: "ocr-pdf", name: "OCR PDF", icon: ScanText, description: "Recognize text in scans" },
-    ],
-  },
-  {
-    id: "convert-to",
-    label: "Convert to PDF",
-    color: "#16A34A",
-    lightBg: "#F0FDF4",
-    icon: ImageIcon,
-    tools: [
-      { slug: "jpg-to-pdf", name: "JPG to PDF", icon: ImageIcon, description: "Images to PDF" },
-      { slug: "word-to-pdf", name: "Word to PDF", icon: FileText, description: "DOCX to PDF" },
-      { slug: "excel-to-pdf", name: "Excel to PDF", icon: FileSpreadsheet, description: "XLSX to PDF" },
-      { slug: "powerpoint-to-pdf", name: "PowerPoint to PDF", icon: Presentation, description: "PPTX to PDF" },
-      { slug: "html-to-pdf", name: "HTML to PDF", icon: Globe, description: "Webpages to PDF" },
-      { slug: "markdown-to-pdf", name: "Markdown to PDF", icon: FileEdit, description: "MD to PDF" },
-      { slug: "text-to-pdf", name: "Text to PDF", icon: FileText, description: "TXT to PDF" },
-    ],
-  },
-  {
-    id: "convert-from",
-    label: "Convert from PDF",
-    color: "#EA580C",
-    lightBg: "#FFF7ED",
-    icon: ArrowRight,
-    tools: [
-      { slug: "pdf-to-jpg", name: "PDF to JPG", icon: FileImage, description: "Extract images" },
-      { slug: "pdf-to-word", name: "PDF to Word", icon: FileText, description: "Editable .DOCX" },
-      { slug: "pdf-to-powerpoint", name: "PDF to PowerPoint", icon: Presentation, description: "Editable .PPTX" },
-      { slug: "pdf-to-excel", name: "PDF to Excel", icon: FileSpreadsheet, description: "Tables to .XLSX" },
-    ],
-  },
-  {
-    id: "edit",
-    label: "Edit PDF",
-    color: "#7C3AED",
-    lightBg: "#F5F3FF",
-    icon: PenLine,
-    tools: [
-      { slug: "edit-pdf", name: "Edit PDF", icon: PenLine, description: "Add text, shapes & annotations" },
-      { slug: "rotate-pdf", name: "Rotate PDF", icon: RotateCw, description: "Rotate page orientation" },
-      { slug: "add-page-numbers", name: "Page Numbers", icon: Hash, description: "Insert page numbers" },
-      { slug: "add-watermark", name: "Add Watermark", icon: Droplets, description: "Text or image watermark" },
-      { slug: "crop-pdf", name: "Crop PDF", icon: Crop, description: "Trim page margins" },
-    ],
-  },
-  {
-    id: "security",
-    label: "PDF Security",
-    color: "#DC2626",
-    lightBg: "#FFF1F1",
-    icon: Shield,
-    tools: [
-      { slug: "protect-pdf", name: "Protect PDF", icon: Shield, description: "Add password protection" },
-      { slug: "unlock-pdf", name: "Unlock PDF", icon: Shield, description: "Remove password" },
-      { slug: "pdf-forms", name: "PDF Forms", icon: ClipboardList, description: "Fill out forms" },
-    ],
-  },
-  {
-    id: "intelligence",
-    label: "PDF Intelligence",
-    color: "#4F46E5",
-    lightBg: "#EEF2FF",
-    icon: Brain,
-    tools: [
-      { slug: "ocr-pdf", name: "OCR Recognition", icon: ScanText, description: "Extract selectable text" },
-    ],
-  },
-];
-
-// ─── Mega-menu sub-components ─────────────────────────────────────────────
-
-function ToolLink({ tool, onClick, catId }: { tool: MegaToolItem; onClick?: () => void; color?: string; catId?: string }) {
-  const category = catId ? getCategoryById(catId) : undefined;
+function ToolLink({ slug, onClick }: { slug: string; onClick?: () => void }) {
+  const t = tools.find((x) => x.slug === slug)!;
+  const href = getToolUrl(slug);
+  const external = href.startsWith("http");
   return (
     <Link
-      href={getToolUrl(tool.slug)}
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener" : undefined}
       onClick={onClick}
-      className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-muted transition-colors group min-w-0"
+      className="group flex items-center gap-2.5 px-2 py-1.5 -mx-2 rounded-lg hover:bg-muted transition-colors"
     >
-      <div className="w-6 h-6 flex items-center justify-center flex-shrink-0">
-        <ToolIcon slug={tool.slug} size={24} />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[12.5px] font-medium text-foreground leading-tight truncate">
-          {tool.name}
-        </p>
-        {tool.description && (
-          <p className="text-[11px] text-muted-foreground leading-tight mt-0.5 truncate" title={tool.description}>
-            {tool.description}
-          </p>
-        )}
-      </div>
+      <ToolIcon slug={slug} size={26} />
+      <span className="text-[13px] font-medium text-foreground/90 group-hover:text-foreground truncate">{t.name}</span>
     </Link>
   );
 }
 
-// ─── Main component ───────────────────────────────────────────────────────
+function MegaMenu({ columns, onNavigate }: { columns: string[][]; onNavigate: () => void }) {
+  return (
+    <div className="grid gap-x-8 p-6" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(190px, 1fr))` }}>
+      {columns.map((col) => (
+        <div key={col.join()} className="space-y-6 min-w-0">
+          {col.map((id) => {
+            const c = categories.find((x) => x.id === id)!;
+            return (
+              <div key={id}>
+                <p className="flex items-center gap-2 mb-2.5 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <CategoryIcon id={c.id} size={15} />
+                  {c.label}
+                </p>
+                <div className="space-y-0.5">
+                  {getToolsByCategory(c.id).map((t) => (
+                    <ToolLink key={t.slug} slug={t.slug} onClick={onNavigate} />
+                  ))}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function NavSearch() {
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const results = q.trim() ? searchTools(q).slice(0, 7) : [];
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        setOpen(true);
+      }
+    };
+    const onClick = (e: MouseEvent) => {
+      if (!boxRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onClick);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onClick);
+    };
+  }, []);
+
+  const go = (slug: string) => {
+    const url = getToolUrl(slug);
+    setOpen(false);
+    setQ("");
+    inputRef.current?.blur();
+    if (url.startsWith("http")) window.open(url, "_blank", "noopener");
+    else router.push(url);
+  };
+
+  return (
+    <div ref={boxRef} className="relative w-full">
+      <div className="flex items-center gap-2 h-9 pl-3 pr-1.5 rounded-xl border border-border bg-muted/60 focus-within:bg-card focus-within:border-primary/50 focus-within:ring-4 focus-within:ring-primary/10 transition">
+        <Search className="w-4 h-4 text-muted-foreground" />
+        <input
+          ref={inputRef}
+          value={q}
+          onChange={(e) => {
+            setQ(e.target.value);
+            setOpen(true);
+            setActive(0);
+          }}
+          onFocus={() => setOpen(true)}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              setActive((a) => Math.min(a + 1, results.length - 1));
+            } else if (e.key === "ArrowUp") {
+              e.preventDefault();
+              setActive((a) => Math.max(a - 1, 0));
+            } else if (e.key === "Enter" && results[active]) go(results[active].slug);
+            else if (e.key === "Escape") {
+              setOpen(false);
+              inputRef.current?.blur();
+            }
+          }}
+          placeholder="Search tools…"
+          aria-label="Search tools"
+          className="flex-1 min-w-0 bg-transparent text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none"
+        />
+        <kbd className="hidden lg:inline-flex items-center h-6 px-1.5 rounded-md border border-border bg-card text-[10.5px] font-semibold text-muted-foreground">⌘K</kbd>
+      </div>
+      {open && q.trim() && (
+        <div className="absolute right-0 mt-2 w-[min(380px,92vw)] rounded-2xl border border-border bg-popover shadow-xl p-2 animate-fade-in z-50">
+          {results.length === 0 ? (
+            <p className="px-3 py-4 text-[13px] text-muted-foreground">No tools match “{q}”.</p>
+          ) : (
+            results.map((t, i) => (
+              <button
+                key={t.slug}
+                type="button"
+                onMouseEnter={() => setActive(i)}
+                onClick={() => go(t.slug)}
+                className={cn("w-full flex items-center gap-3 px-2.5 py-2 rounded-xl text-left", i === active && "bg-muted")}
+              >
+                <ToolIcon slug={t.slug} size={30} />
+                <span className="min-w-0">
+                  <span className="block text-[13.5px] font-semibold text-foreground">{t.name}</span>
+                  <span className="block text-[11.5px] text-muted-foreground truncate">{t.description}</span>
+                </span>
+              </button>
+            ))
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export function TopNav() {
   const pathname = usePathname();
-  const router = useRouter();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [activeMenu, setActiveMenu] = useState<string | null>(null);
-  const [searchExpanded, setSearchExpanded] = useState(false);
-  const leaveTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const navRef = useRef<HTMLElement>(null);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const { query: searchQuery, setQuery: setSearchQuery, results, isSearching, clear } = useSearch();
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [menu, setMenu] = useState<null | "tools" | "convert">(null);
+  const [mobile, setMobile] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Close menus on path change
   useEffect(() => {
-    setActiveMenu(null);
-    setMobileOpen(false);
-    setSearchExpanded(false);
-  }, [pathname]);
-
-  // Click outside to close
-  useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
-      if (navRef.current && !navRef.current.contains(e.target as Node)) {
-        setActiveMenu(null);
-        setSearchExpanded(false);
-      }
-    }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Keyboard navigation for search dropdown & Cmd+K
   useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        setSearchExpanded((prev) => {
-          if (!prev) {
-            setTimeout(() => searchInputRef.current?.focus(), 50);
-          }
-          return !prev;
-        });
-        return;
-      }
-      if (e.key === "Escape") {
-        setSearchExpanded(false);
-        setActiveMenu(null);
-      }
-      if (searchExpanded && results.length > 0) {
-        if (e.key === "ArrowDown") {
-          e.preventDefault();
-          setSelectedIndex((prev) => (prev + 1) % results.length);
-        } else if (e.key === "ArrowUp") {
-          e.preventDefault();
-          setSelectedIndex((prev) => (prev - 1 + results.length) % results.length);
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          const target = results[selectedIndex];
-          if (target) {
-            router.push(`/tools/${target.slug}`);
-            setSearchExpanded(false);
-            clear();
-          }
-        }
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [searchExpanded, results, selectedIndex, router, clear]);
+    setMenu(null);
+    setMobile(false);
+  }, [pathname]);
 
-  const handleMenuEnter = (id: string) => {
-    if (leaveTimeoutRef.current) clearTimeout(leaveTimeoutRef.current);
-    setActiveMenu(id);
+  useEffect(() => {
+    document.body.style.overflow = mobile ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobile]);
+
+  const openMenu = (m: "tools" | "convert") => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setMenu(m);
+  };
+  const scheduleClose = () => {
+    closeTimer.current = setTimeout(() => setMenu(null), 140);
   };
 
-  const handleMenuLeave = () => {
-    leaveTimeoutRef.current = setTimeout(() => {
-      setActiveMenu(null);
-    }, 150);
-  };
-
-  // ─── Nav items ────────────────────────────────────────────────────────
-
-  const navItems = [
-    { id: "all-tools", label: "All PDF Tools" },
-    { id: "convert-pdf", label: "Convert PDF" },
-  ];
+  const navLink = (href: string, label: string) => (
+    <Link
+      href={href}
+      className={cn(
+        "h-9 px-3 inline-flex items-center rounded-lg text-[13.5px] font-medium transition-colors",
+        pathname === href ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+      )}
+    >
+      {label}
+    </Link>
+  );
 
   return (
-    <>
-      <nav
-        ref={navRef}
-        className="fixed top-0 left-0 right-0 z-50 bg-card border-b border-border shadow-xs"
-      >
-        <div className="max-w-screen-xl mx-auto px-1 sm:px-4 md:px-6">
-          <div className="flex items-center h-[58px] gap-2">
+    <header
+      className={cn(
+        "fixed top-0 inset-x-0 z-50 h-[58px] transition-all",
+        scrolled || mobile ? "bg-background/85 backdrop-blur-xl border-b border-border shadow-[0_1px_12px_-6px_rgba(0,0,0,0.12)]" : "bg-background/60 backdrop-blur-md border-b border-transparent"
+      )}
+    >
+      <div className="max-w-screen-xl mx-auto h-full px-4 sm:px-6 flex items-center gap-3">
+        <Link href="/" aria-label="BloomPDF home" className="flex items-center flex-shrink-0 -ml-2 sm:-ml-1 mr-3 sm:mr-6 overflow-visible">
+          <Logo variant="nav" />
+        </Link>
 
-            {/* ── Logo ──────────────────────────────────────────── */}
-            <Link
-              href="/"
-              className="flex items-center flex-shrink-0 -ml-2 sm:-ml-1 mr-3 sm:mr-6 overflow-visible"
-              aria-label="BloomPDF home"
-            >
-              <Image
-                src="/BloomPDF.png"
-                alt="BloomPDF"
-                width={320}
-                height={90}
-                className="h-16 sm:h-20 w-auto object-contain scale-150 origin-left"
-                priority
-              />
-            </Link>
-
-            {/* ── Primary nav items (desktop & tablet) ───────────────────── */}
-            <div className="hidden md:flex items-center gap-0.5">
-              {navItems.map((item) => (
-                <div
-                  key={item.id}
-                  className="relative"
-                  onMouseEnter={() => handleMenuEnter(item.id)}
-                  onMouseLeave={handleMenuLeave}
-                >
-                  <button
-                    aria-haspopup="true"
-                    aria-expanded={activeMenu === item.id}
-                    onClick={() => setActiveMenu((prev) => (prev === item.id ? null : item.id))}
-                    className={cn(
-                      "flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-[13px] font-medium transition-all duration-150 select-none cursor-pointer",
-                      activeMenu === item.id
-                        ? "bg-muted text-foreground font-semibold"
-                        : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
-                    )}
-                  >
-                    <span>{item.label}</span>
-                    <ChevronDown
-                      className={cn(
-                        "w-3.5 h-3.5 transition-transform duration-200 opacity-60",
-                        activeMenu === item.id && "rotate-180 opacity-100"
-                      )}
-                    />
-                  </button>
-                </div>
-              ))}
-              <a
-                href="https://editor.bloompdf.app/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-3.5 py-2 rounded-lg text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-all duration-150 flex items-center gap-1.5"
-              >
-                <CustomEditIcon className="w-4 h-4" />
-                <span>PDF Editor</span>
-              </a>
-              <Link
-                href="/about"
-                className="px-3.5 py-2 rounded-lg text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-all duration-150"
-              >
-                About Us
-              </Link>
-              <Link
-                href="/blog"
-                className="px-3.5 py-2 rounded-lg text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-all duration-150"
-              >
-                Blog
-              </Link>
-              <Link
-                href="/contact"
-                className="px-3.5 py-2 rounded-lg text-[13px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-all duration-150"
-              >
-                Contact
-              </Link>
-            </div>
-
-            {/* ── Search bar (desktop) ─────────────────────────── */}
-            <div className="flex-1 max-w-sm mx-auto relative hidden md:block">
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground pointer-events-none" />
-                <input
-                  ref={searchInputRef}
-                  type="text"
-                  placeholder="Search tools… (⌘K)"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    setSearchQuery(e.target.value);
-                    if (!searchExpanded) setSearchExpanded(true);
-                    setSelectedIndex(0);
-                  }}
-                  onFocus={() => setSearchExpanded(true)}
-                  className="w-full h-9 pl-9 pr-8 bg-muted/60 border border-border rounded-xl text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0 focus:ring-offset-0 focus:border-border transition-all"
-                />
-                {searchQuery ? (
-                  <button
-                    onClick={() => {
-                      setSearchQuery("");
-                      clear();
-                    }}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 w-4 h-4 rounded-full text-muted-foreground hover:text-foreground flex items-center justify-center"
-                    aria-label="Clear search"
-                  >
-                    <X className="w-3 h-3" />
-                  </button>
-                ) : (
-                  <kbd className="absolute right-2.5 top-1/2 -translate-y-1/2 hidden sm:inline-flex items-center gap-0.5 px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground bg-card border border-border rounded shadow-2xs pointer-events-none">
-                    ⌘K
-                  </kbd>
+        <nav className="hidden lg:flex items-center gap-0.5" aria-label="Main">
+          {(["tools", "convert"] as const).map((m) => (
+            <div key={m} className="relative" onMouseEnter={() => openMenu(m)} onMouseLeave={scheduleClose}>
+              <button
+                type="button"
+                aria-expanded={menu === m}
+                aria-haspopup="true"
+                onClick={() => setMenu(menu === m ? null : m)}
+                className={cn(
+                  "h-9 px-3 inline-flex items-center gap-1 rounded-lg text-[13.5px] font-medium transition-colors",
+                  menu === m ? "text-foreground bg-muted" : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                 )}
-              </div>
-
-              {/* ── Search dropdown results ────────────────────── */}
-              {searchExpanded && searchQuery.trim().length > 0 && (
-                <div
-                  className="absolute top-full left-0 right-0 mt-2 bg-card rounded-2xl border border-border shadow-lg overflow-hidden z-50 animate-scale-in"
-                >
-                  <div className="p-2 max-h-[380px] overflow-y-auto">
-                    {results.length > 0 ? (
-                      <div className="space-y-0.5">
-                        {results.map((tool, index) => {
-                          const category = getCategoryById(tool.categoryId);
-                          const Icon = iconMap[tool.icon] ?? FileText;
-                          const isSelected = index === selectedIndex;
-                          return (
-                            <Link
-                              key={tool.slug}
-                              href={getToolUrl(tool.slug)}
-                              onClick={() => {
-                                clear();
-                                setSearchExpanded(false);
-                              }}
-                              className={cn(
-                                "flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors group",
-                                isSelected ? "bg-primary/10" : "hover:bg-muted"
-                              )}
-                              onMouseEnter={() => setSelectedIndex(index)}
-                            >
-                              <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
-                                <ToolIcon slug={tool.slug} size={28} />
-                              </div>
-                              <div className="min-w-0">
-                                <p className={cn("text-[13px] font-semibold leading-tight", isSelected ? "text-primary" : "text-foreground")}>
-                                  {tool.name}
-                                </p>
-                                <p className="text-[11px] text-muted-foreground leading-tight truncate mt-0.5">
-                                  {tool.description}
-                                </p>
-                              </div>
-                              {isSelected && (
-                                <div className="ml-auto flex items-center gap-1 text-[10px] font-medium text-primary bg-card px-1.5 py-0.5 rounded border border-primary/30">
-                                  Enter ↵
-                                </div>
-                              )}
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <div className="p-6 text-center">
-                        <p className="text-[13px] font-medium text-foreground">No tools found</p>
-                        <p className="text-[12px] text-muted-foreground mt-1">Try searching for &quot;merge&quot;, &quot;compress&quot;, or &quot;convert&quot;</p>
+              >
+                {m === "tools" ? "All tools" : "Convert"}
+                <ChevronDown className={cn("w-3.5 h-3.5 transition-transform", menu === m && "rotate-180")} />
+              </button>
+              {menu === m && (
+                <div className={cn("absolute top-full pt-2", m === "tools" ? "-left-28" : "left-0")}>
+                  <div className="rounded-2xl border border-border bg-popover shadow-2xl animate-scale-in origin-top overflow-hidden">
+                    <MegaMenu
+                      columns={m === "tools" ? [["organize"], ["optimize", "intelligence"], ["edit"], ["security"]] : [["convert-to"], ["convert-from"]]}
+                      onNavigate={() => setMenu(null)}
+                    />
+                    {m === "tools" && (
+                      <div className="flex items-center justify-between px-6 py-3 border-t border-border bg-muted/40 text-[12.5px]">
+                        <span className="text-muted-foreground">Every tool runs privately in your browser.</span>
+                        <Link href="/#tools" onClick={() => setMenu(null)} className="font-semibold text-primary hover:underline">
+                          Browse all {tools.length} tools →
+                        </Link>
                       </div>
                     )}
                   </div>
                 </div>
               )}
             </div>
+          ))}
+          <a
+            href={EDITOR_URL}
+            target="_blank"
+            rel="noopener"
+            className="h-9 px-3 inline-flex items-center gap-1.5 rounded-lg text-[13.5px] font-medium text-muted-foreground hover:text-foreground hover:bg-muted/70 transition-colors"
+          >
+            <Pencil size={15} className="text-primary" /> PDF Editor
+            <ArrowUpRight className="w-3 h-3 opacity-60" />
+          </a>
+          {navLink("/about", "About")}
+          {navLink("/blog", "Blog")}
+          {navLink("/contact", "Contact")}
+        </nav>
 
-            {/* ── Right side items ────────────────────────────── */}
-            <div className="flex items-center gap-1.5 ml-auto">
-              <ThemeToggle />
+        <div className="flex-1" />
+        <div className="hidden sm:block w-[200px] lg:w-[240px]">
+          <NavSearch />
+        </div>
+        <ThemeToggle />
+        <button
+          type="button"
+          className="lg:hidden w-9 h-9 inline-flex items-center justify-center rounded-lg text-foreground hover:bg-muted"
+          aria-label={mobile ? "Close menu" : "Open menu"}
+          aria-expanded={mobile}
+          onClick={() => setMobile(!mobile)}
+        >
+          {mobile ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+        </button>
+      </div>
 
-              {/* Mobile menu trigger */}
-              <button
-                onClick={() => setMobileOpen((prev) => !prev)}
-                className="p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted md:hidden transition-colors"
-                aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              >
-                {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-              </button>
+      {/* Mobile menu */}
+      {mobile && (
+        <div className="lg:hidden fixed inset-x-0 top-[58px] bottom-0 bg-background overflow-y-auto animate-fade-in">
+          <div className="px-4 py-5 space-y-6">
+            <div className="sm:hidden">
+              <NavSearch />
             </div>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                ["/", "Home"],
+                ["/about", "About"],
+                ["/blog", "Blog"],
+                ["/contact", "Contact"],
+              ].map(([href, label]) => (
+                <Link key={href} href={href} className="h-11 px-4 flex items-center rounded-xl border border-border bg-card text-[14px] font-semibold text-foreground">
+                  {label}
+                </Link>
+              ))}
+              <a href={EDITOR_URL} target="_blank" rel="noopener" className="col-span-2 h-11 px-4 flex items-center gap-2 rounded-xl bg-primary text-primary-foreground text-[14px] font-semibold">
+                <Pencil size={16} /> Open the PDF Editor <ArrowUpRight className="w-4 h-4 ml-auto" />
+              </a>
+            </div>
+            {categories.map((c) => (
+              <div key={c.id}>
+                <p className="flex items-center gap-2 mb-2 text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                  <CategoryIcon id={c.id} size={15} /> {c.label}
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6">
+                  {getToolsByCategory(c.id).map((t) => (
+                    <ToolLink key={t.slug} slug={t.slug} onClick={() => setMobile(false)} />
+                  ))}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
-
-        {/* ══════════════════════════════════════════════════════════════════
-            MEGA DROPDOWNS (Desktop)
-        ══════════════════════════════════════════════════════════════════ */}
-
-        {/* ── 1. ALL PDF TOOLS MEGA MENU ─────────────────────────────── */}
-        {activeMenu === "all-tools" && (
-          <div
-            onMouseEnter={() => handleMenuEnter("all-tools")}
-            onMouseLeave={handleMenuLeave}
-            className="absolute top-full left-0 right-0 bg-card border-b border-border shadow-2xl z-50 animate-fade-in max-h-[85vh] overflow-y-auto"
-          >
-            <div className="max-w-screen-xl mx-auto px-6 py-6">
-              <div className="flex items-center justify-between pb-4 mb-4 border-b border-border">
-                <div>
-                  <h3 className="text-[14px] font-bold text-foreground tracking-tight">All PDF Tools</h3>
-                  <p className="text-[12px] text-muted-foreground">Complete suite of online document utilities</p>
-                </div>
-                <Link
-                  href="/"
-                  onClick={() => setActiveMenu(null)}
-                  className="flex items-center gap-1 text-[12px] font-bold text-primary hover:text-primary/80 transition-colors"
-                >
-                  Browse all
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              </div>
-
-              {/* Category columns grid */}
-              <div className="grid grid-cols-2 md:grid-cols-4 xl:grid-cols-7 gap-4 xl:gap-2">
-                {allPdfCategories.map((cat) => {
-                  const CatIcon = cat.icon;
-                  const category = getCategoryById(cat.id);
-                  return (
-                    <div key={cat.id} className="min-w-0">
-                      {/* Category header */}
-                      <div className="flex items-center gap-1.5 px-2.5 py-1.5 mb-1">
-                        <div
-                          className="w-5 h-5 rounded flex items-center justify-center flex-shrink-0"
-                          style={getCategoryBgStyle(category)}
-                        >
-                          <CatIcon className="w-3 h-3" style={{ color: cat.color }} />
-                        </div>
-                        <span
-                          className="text-[11px] font-bold uppercase tracking-wider truncate"
-                          style={{ color: cat.color }}
-                        >
-                          {cat.label}
-                        </span>
-                      </div>
-
-                      {/* Divider */}
-                      <div
-                        className="h-px mx-2.5 mb-2 rounded-full border-t border-border/50"
-                      />
-
-                      {/* Tools */}
-                      <div className="space-y-0.5">
-                        {cat.tools.map((tool) => (
-                          <ToolLink
-                            key={tool.slug}
-                            tool={tool}
-                            onClick={() => setActiveMenu(null)}
-                            color={cat.color}
-                            catId={cat.id}
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Footer bar */}
-              <div className="mt-5 pt-4 border-t border-border flex items-center gap-6">
-                <p className="text-[11px] text-muted-foreground">
-                  All processing is done locally in your browser — your files never leave your device.
-                </p>
-                <Link
-                  href="/"
-                  onClick={() => setActiveMenu(null)}
-                  className="ml-auto flex-shrink-0 flex items-center gap-1.5 text-[11px] font-semibold text-primary hover:underline"
-                >
-                  View all tools <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── Convert PDF mega-menu ────────────────────────────────────── */}
-        {activeMenu === "convert-pdf" && (
-          <div
-            className="absolute left-0 right-0 top-full border-b border-border bg-card shadow-2xl z-50 animate-fade-in"
-            onMouseEnter={() => handleMenuEnter("convert-pdf")}
-            onMouseLeave={handleMenuLeave}
-            role="menu"
-            aria-label="Convert PDF"
-          >
-            <div className="max-w-screen-xl mx-auto px-6 py-6">
-              <div className="grid grid-cols-2 gap-8">
-
-                {/* ── Convert TO PDF ─── */}
-                <div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="w-7 h-7 rounded-lg bg-emerald-500/10 flex items-center justify-center">
-                      <ArrowRight className="w-3.5 h-3.5 text-[#16A34A]" />
-                    </div>
-                    <div>
-                      <p className="text-[12px] font-bold text-[#16A34A] uppercase tracking-wider">
-                        Convert to PDF
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        Transform any format into PDF
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-0.5">
-                    {(allPdfCategories.find((c) => c.id === "convert-to")?.tools || []).map((tool) => {
-                      return (
-                        <Link
-                          key={tool.slug}
-                          href={`/tools/${tool.slug}`}
-                          onClick={() => setActiveMenu(null)}
-                          className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-muted transition-colors group"
-                        >
-                          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 flex items-center justify-center flex-shrink-0 border border-transparent transition-all shadow-none group-hover:shadow-sm p-1">
-                            <ToolIcon slug={tool.slug} size={28} />
-                          </div>
-                          <div>
-                            <p className="text-[13px] font-semibold text-foreground leading-tight">
-                              {tool.name}
-                            </p>
-                            <p className="text-[11px] text-muted-foreground leading-tight">
-                              {tool.description}
-                            </p>
-                          </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* ── Convert FROM PDF ─── */}
-                <div>
-                  <div className="flex items-center gap-2 mb-4">
-                    <div className="w-7 h-7 rounded-lg bg-orange-500/10 flex items-center justify-center">
-                      <RefreshCw className="w-3.5 h-3.5 text-[#EA580C]" />
-                    </div>
-                    <div>
-                      <p className="text-[12px] font-bold text-[#EA580C] uppercase tracking-wider">
-                        Convert from PDF
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
-                        Export PDF to any format
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="space-y-0.5">
-                    {(allPdfCategories.find((c) => c.id === "convert-from")?.tools || []).map((tool) => {
-                      return (
-                        <Link
-                          key={tool.slug}
-                          href={`/tools/${tool.slug}`}
-                          onClick={() => setActiveMenu(null)}
-                          className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-muted transition-colors group"
-                        >
-                          <div className="w-9 h-9 rounded-xl bg-orange-500/10 flex items-center justify-center flex-shrink-0 border border-transparent transition-all shadow-none group-hover:shadow-sm p-1">
-                            <ToolIcon slug={tool.slug} size={28} />
-                          </div>
-                          <div>
-                            <p className="text-[13px] font-semibold text-foreground leading-tight">
-                              {tool.name}
-                            </p>
-                            <p className="text-[11px] text-muted-foreground leading-tight">
-                              {tool.description}
-                            </p>
-                          </div>
-                          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground ml-auto opacity-0 group-hover:opacity-100 transition-opacity" />
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              {/* Footer */}
-              <div className="mt-5 pt-4 border-t border-border flex items-center gap-4">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-4 h-4 rounded-full bg-emerald-500/10 flex items-center justify-center">
-                    <div className="w-1.5 h-1.5 rounded-full bg-[#16A34A]" />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    All conversions run client-side — no uploads to servers
-                  </p>
-                </div>
-                <Link
-                  href="/"
-                  onClick={() => setActiveMenu(null)}
-                  className="ml-auto flex-shrink-0 flex items-center gap-1 text-[11px] font-semibold text-primary hover:underline"
-                >
-                  All conversion tools <ArrowRight className="w-3 h-3" />
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* ── Mobile menu ─────────────────────────────────────────────── */}
-        {mobileOpen && (
-          <div className="md:hidden border-t border-border bg-card animate-fade-in max-h-[80vh] overflow-y-auto z-50 shadow-2xl">
-            <div className="px-4 py-4 space-y-4">
-              <div className="pb-2 border-b border-border space-y-2">
-                <a
-                  href="https://editor.bloompdf.app/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-muted/70 hover:bg-muted text-foreground font-semibold text-[13.5px] transition-colors"
-                >
-                  <span className="flex items-center gap-2">
-                    <CustomEditIcon className="w-4.5 h-4.5" />
-                    <span>PDF Editor</span>
-                  </span>
-                </a>
-                <Link
-                  href="/about"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-between px-3 py-2.5 rounded-xl bg-muted text-foreground font-bold text-[13.5px]"
-                >
-                  <span>About BloomPDF & Stemlen</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-              {allPdfCategories.map((cat) => {
-                const category = getCategoryById(cat.id);
-                return (
-                  <div key={cat.id} className="space-y-1">
-                    <p className="px-2 py-1 text-[11px] font-bold uppercase tracking-wider text-muted-foreground" style={{ color: cat.color }}>
-                      {cat.label}
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1">
-                      {cat.tools.map((tool) => (
-                        <Link
-                          key={tool.slug}
-                          href={getToolUrl(tool.slug)}
-                          onClick={() => setMobileOpen(false)}
-                          className="flex items-center gap-3 px-3 py-2 rounded-xl transition-colors hover:bg-muted"
-                        >
-                          <div className="w-7 h-7 flex items-center justify-center flex-shrink-0">
-                            <ToolIcon slug={tool.slug} size={28} />
-                          </div>
-                          <div>
-                            <p className="text-[13px] font-semibold text-foreground leading-snug">{tool.name}</p>
-                            {tool.description && (
-                              <p className="text-[11px] text-muted-foreground leading-snug truncate">{tool.description}</p>
-                            )}
-                          </div>
-                        </Link>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </nav>
-    </>
+      )}
+    </header>
   );
 }

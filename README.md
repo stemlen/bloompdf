@@ -1,149 +1,73 @@
-# 📄 BloomPDF - All-in-One PDF Editor & Utility Suite
+# 🌸 BloomPDF — free, private PDF tools in your browser
 
-BloomPDF is a modern, fast, and feature-rich web application for editing, converting, organizing, optimizing, and securing PDF documents. Built with **Next.js 15**, **React 19**, and **Tailwind CSS**, it features client-side processing for ultimate privacy alongside powerful server-side API conversions.
-
----
-
-## ✨ Features & Tools
-
-### 📁 Organize PDF
-- **Merge PDF**: Combine multiple PDF files into a single seamless document with drag-and-drop reordering.
-- **Split PDF**: Divide PDFs by custom page ranges, extract every page separately, or split every $N$ pages.
-- **Remove Pages**: Easily delete unwanted pages from your document.
-- **Extract Pages**: Pull specific page ranges out into a new standalone PDF.
-- **Organize PDF**: Visual page management grid to reorder, rotate, and delete pages.
-- **Scan to PDF**: Convert scanned images (JPG, PNG, TIFF, BMP) into clean PDF documents.
-
-### ⚡ Optimize & Intelligence
-- **Compress PDF**: Reduce file size while preserving document quality with custom compression levels.
-- **Repair PDF**: Structural analysis with live Health Score (0–100) measurements and client-side recovery.
-- **OCR PDF**: Client-side Optical Character Recognition using **Tesseract.js** (multilingual support, searchable PDF generation, and plain text extraction).
-
-### 🔄 Convert to PDF
-- **JPG / Image to PDF**: Turn JPG, PNG, WEBP, and GIF images into formatted PDFs.
-- **Word to PDF**: Convert `.docx` and `.doc` files to PDF.
-- **PowerPoint to PDF**: Export `.pptx` and `.ppt` presentations into PDF slides.
-- **Excel to PDF**: Convert `.xlsx` and `.xls` spreadsheets into clean tabular PDFs.
-- **HTML to PDF**: Convert uploaded HTML files or web page URLs directly into PDF documents.
-- **Markdown to PDF**: Format `.md` text into styled PDF files with headings, tables, and code highlighting.
-- **Text to PDF**: Convert plain text documents (`.txt`) with custom font and layout controls.
-
-### 🔄 Convert from PDF
-- **PDF to JPG**: Export PDF pages as high-quality JPG images or ZIP archives.
-- **PDF to Word**: Convert PDFs into editable `.docx` Word documents.
-- **PDF to PowerPoint**: Transform PDFs into editable `.pptx` presentation slides.
-- **PDF to Excel**: Extract PDF tables into editable `.xlsx` spreadsheets.
-- **PDF to PDF/A**: Standardize PDFs into PDF/A-1b, PDF/A-2b, or PDF/A-3b format for long-term archiving.
-
-### ✏️ Edit & Annotate
-- **Edit PDF**: Full-featured interactive canvas editor to add text, images, shapes, and annotations.
-- **Rotate PDF**: Turn PDF pages 90°, 180°, or 270° (all pages, odd/even, or specific ranges).
-- **Add Page Numbers**: Custom header/footer page numbering with position and font styling.
-- **Add Watermark**: Apply text or image watermarks with customizable opacity, rotation, and positioning.
-- **Crop PDF**: Trim margins and crop custom sections from PDF pages.
-
-### 🔒 Security & Forms
-- **PDF Forms**: Fill out fillable forms, insert electronic signatures, and manage interactive form fields.
-- **Protect PDF**: Secure PDFs with password encryption and access permissions.
-- **Unlock PDF**: Remove password protection from encrypted PDF files.
+BloomPDF is a suite of 29 PDF tools built with **Next.js 15**, **React 19** and **Tailwind CSS**. Every tool runs **entirely in the browser**: files are never uploaded, and there are no servers, API keys or accounts. The site is a static export that deploys to Cloudflare Pages (or any static host).
 
 ---
 
-## 🛠️ Tech Stack
+## ✨ Tools
 
-- **Framework**: [Next.js 15](https://nextjs.org/) (App Router), [React 19](https://react.dev/), [TypeScript](https://www.typescriptlang.org/)
-- **Styling & UI**: [Tailwind CSS](https://tailwindcss.com/), Radix UI Primitives, Lucide Icons, Framer Motion, Next Themes (Dark Mode support)
-- **PDF Processing**: `pdf-lib`, `pdfjs-dist`, `@pdfsmaller/pdf-encrypt`, `cryptpdf`
-- **OCR & Document Engine**: `tesseract.js`, `libreoffice-convert`, `puppeteer`, `exceljs`, `marked`
-- **Drag & Drop**: `@dnd-kit/core`, `@dnd-kit/sortable`
+| Category | Tools |
+| --- | --- |
+| Organize | Merge, Split, Remove pages, Extract pages, Organize (reorder/rotate/delete), Scan to PDF |
+| Optimize | Compress (image re-encoding + structural cleanup, target-size mode), Repair |
+| Intelligence | OCR (Tesseract.js, searchable PDF or plain text) |
+| Convert to PDF | JPG/PNG, Word (.docx), PowerPoint (.pptx), Excel (.xlsx), HTML, Markdown, Text |
+| Convert from PDF | JPG/PNG (single or ZIP), Word (.docx), PowerPoint (.pptx), Excel (.xlsx), PDF/A |
+| Edit | Rotate, Page numbers, Watermark, Crop, Edit PDF (separate app at editor.bloompdf.app) |
+| Security & forms | Fill & sign forms, Protect (AES-256/128), Unlock |
+
+### How the "no server" conversions work
+- **Word / Excel / PowerPoint → PDF**: the Office file is parsed in the browser (`mammoth`, `exceljs`, a custom PPTX reader in `src/lib/pptxToHtml.ts`) into HTML, then `src/lib/htmlRender.ts` paginates it without splitting lines, paints each page with the browser's own renderer, and adds an invisible text layer so the PDF stays searchable. Legacy binary `.doc/.xls/.ppt` files get a clear "save as .docx/.xlsx/.pptx" message.
+- **PDF → Word / Excel / PowerPoint**: `pdfjs-dist` extracts positioned text, which is rebuilt into paragraphs/headings (`docx`), rows/columns (`exceljs`) or image slides with notes (`pptxgenjs`). See `src/lib/pdfConvert.ts`.
+- **Compress**: embedded images are decoded, downscaled and re-encoded as JPEG; unreachable objects, thumbnails and metadata are removed; target-size mode falls back to rasterizing pages only when needed (and says so).
+- **Protect / Unlock / Forms / PDF/A**: `@cantoo/pdf-lib` and `pdf-lib`.
+
+Scan to PDF (OpenCV) and OCR (Tesseract) download their open-source engines from a CDN on first use; documents still never leave the device.
 
 ---
 
-## 📁 Project Structure
+## 🎨 Design system
 
-```text
-.
-├── public/                     # Favicons, logo, and static assets
-├── src/
-│   ├── app/                    # Next.js App Router pages and API routes
-│   │   ├── api/                # Conversion API endpoints (Word, Excel, PPTX, HTML, etc.)
-│   │   ├── tools/[slug]/       # Dynamic tool workspace pages
-│   │   ├── globals.css         # Tailwind and global styles
-│   │   ├── layout.tsx          # Main application layout & Theme Provider
-│   │   └── page.tsx            # Dashboard / Homepage
-│   ├── components/
-│   │   ├── dashboard/          # Dashboard grid, tool cards, categories, recent/favorites
-│   │   ├── layout/             # Sidebar, TopNav, MobileNav, Footer, ThemeToggle
-│   │   ├── providers/          # React context providers
-│   │   └── tools/              # Individual tool workspace & modal components
-│   └── lib/
-│       ├── hooks/              # Custom hooks (useFavorites, useRecent, useSearch)
-│       ├── tools.ts            # Tool metadata configuration & registry
-│       ├── categories.ts       # Category metadata definition
-│       └── pdfRender.ts        # Core PDF utilities (rendering, page manipulation, etc.)
-├── package.json
-├── tailwind.config.ts
-└── tsconfig.json
+- Logo, doodles and illustrations are hand-written SVG components in `src/components/art/` (`Logo`, `Doodles`, `Illustrations`, `CategoryIcon`, `PageHero`).
+- Tool icons (`src/components/icons/ToolIcons.tsx`) are tinted with their category colour and brighten automatically in dark mode.
+- Fonts: Inter (UI) + Caveat (hand-written accents), self-hosted via `next/font`.
+- Theme colours are CSS variables in `src/app/globals.css`; Tailwind opacity modifiers (`bg-primary/10`) work through `color-mix`.
+- Tool screens share the building blocks in `src/components/tools/kit.tsx`.
+
+---
+
+## 🚀 Development
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+npm run build        # static export to ./out (also copies the pdf.js worker into /public)
 ```
 
----
+### Deploy to Cloudflare Pages
+- Build command: `npm run build`
+- Output directory: `out`
+- Or from the CLI: `npm run pages:deploy`
 
-## 🚀 Getting Started
-
-### Prerequisites
-
-- **Node.js**: v18.x or v20.x+ recommended
-- **npm** / **yarn** / **pnpm** / **bun**
-- *(Optional)* **LibreOffice**: Installed locally if running server-side Word/PPTX/Excel conversions via `libreoffice-convert`.
-
-### Installation
-
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/stemlen/PDF-Editor.git
-   cd PDF-Editor
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
-
-3. **Run the development server**:
-   ```bash
-   npm run dev
-   ```
-
-4. **Open in browser**:
-   Navigate to [http://localhost:3000](http://localhost:3000) to view the app.
+No environment variables or API keys are needed.
 
 ---
 
-## 📜 Available Scripts
+## ✅ Testing
 
-In the project directory, you can run:
+End-to-end tests drive every tool in a real Chromium against the static build, check the downloaded files (page counts, encryption, DOCX/XLSX/PPTX contents) and smoke-test every page in light, dark and mobile layouts.
 
-| Command | Description |
-| :--- | :--- |
-| `npm run dev` | Starts the Next.js development server |
-| `npm run build` | Builds the application for production |
-| `npm run start` | Runs the compiled production build |
-| `npm run lint` | Runs ESLint to check for code quality and lint errors |
+```bash
+npm run fixtures            # generate sample PDF/DOCX/XLSX/PPTX/... inputs into tests/fixtures
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
 
----
-
-## 🔒 Privacy & Security
-
-BloomPDF prioritizes user privacy. Core tools (such as merging, splitting, rotating, annotating, page extraction, and client-side OCR) run directly inside your browser using WebAssembly and client-side JavaScript. Files processed locally never leave your device.
-
----
-
-## 🤝 Contributing
-
-Contributions, issues, and feature requests are welcome! Feel free to check the [issues page](https://github.com/stemlen/PDF-Editor/issues).
+The OCR and Scan to PDF tests need network access to download their engines.
 
 ---
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+MIT — see LICENSE. A product by [Stemlen](https://stemlen.com).

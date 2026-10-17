@@ -173,6 +173,7 @@ export const tools: Tool[] = [
     tags: ["scan", "image", "jpg", "png", "convert"],
     maxFiles: 30,
     outputFormat: "PDF",
+    layoutType: "workspace",
     options: [
       {
         id: "orientation",
@@ -329,7 +330,7 @@ export const tools: Tool[] = [
     shortName: "Word → PDF",
     description: "Convert Word documents to PDF format",
     longDescription:
-      "Convert .docx or .doc files to PDF while preserving formatting, fonts, and layout perfectly.",
+      "Convert .docx documents to PDF right in your browser. Headings, lists, tables, images and page size are kept, and the text stays searchable.",
     categoryId: "convert-to",
     layoutType: "workspace",
     icon: "FileText",
@@ -361,7 +362,7 @@ export const tools: Tool[] = [
     shortName: "Excel → PDF",
     description: "Convert Excel spreadsheets to PDF",
     longDescription:
-      "Convert .xlsx or .xls spreadsheets to PDF with accurate table formatting and cell layouts.",
+      "Convert .xlsx spreadsheets to PDF with cell colours, borders, merged cells and number formats. Pick sheets, fit wide tables to the page, and choose orientation.",
     categoryId: "convert-to",
     layoutType: "workspace",
     icon: "FileSpreadsheet",
@@ -377,7 +378,7 @@ export const tools: Tool[] = [
     shortName: "HTML → PDF",
     description: "Convert web pages and HTML files to PDF",
     longDescription:
-      "Upload an HTML file or enter a URL to convert it to a clean, printable PDF document.",
+      "Upload an HTML file or paste HTML code to turn it into a clean, paginated PDF. Scripts are stripped for safety and the text stays searchable.",
     categoryId: "convert-to",
     layoutType: "workspace",
     icon: "Globe",
@@ -385,16 +386,7 @@ export const tools: Tool[] = [
     acceptMultiple: false,
     tags: ["html", "web", "webpage", "url", "convert"],
     outputFormat: "PDF",
-    options: [
-      {
-        id: "url",
-        label: "Or enter a URL",
-        type: "text",
-        defaultValue: "",
-        placeholder: "https://example.com",
-        description: "Enter a webpage URL to convert instead of uploading a file",
-      },
-    ],
+    options: [],
   },
   {
     slug: "markdown-to-pdf",
@@ -443,6 +435,7 @@ export const tools: Tool[] = [
     acceptMultiple: false,
     tags: ["jpg", "jpeg", "image", "export", "convert"],
     outputFormat: "ZIP (JPGs)",
+    layoutType: "workspace",
     options: [
       {
         id: "quality",
@@ -472,13 +465,14 @@ export const tools: Tool[] = [
     shortName: "PDF → Word",
     description: "Convert PDF files to editable Word documents",
     longDescription:
-      "Export your PDF as a .docx file with editable text, preserved formatting, and accurate layouts.",
+      "Rebuild your PDF as an editable .docx: headings, paragraphs, alignment and bold text are detected from the layout. Scanned pages are kept as images.",
     categoryId: "convert-from",
     icon: "FileEdit",
     acceptedTypes: [".pdf"],
     acceptMultiple: false,
     tags: ["word", "docx", "editable", "export", "convert"],
     outputFormat: "DOCX",
+    layoutType: "workspace",
     options: [],
   },
   {
@@ -487,13 +481,14 @@ export const tools: Tool[] = [
     shortName: "PDF → PPT",
     description: "Convert PDF to editable PowerPoint slides",
     longDescription:
-      "Transform PDF presentations into editable .pptx slides, preserving layout and design elements.",
+      "Turn each PDF page into a pixel-perfect PowerPoint slide, with the page text copied into the speaker notes.",
     categoryId: "convert-from",
     icon: "Presentation",
     acceptedTypes: [".pdf"],
     acceptMultiple: false,
     tags: ["powerpoint", "pptx", "slides", "export", "convert"],
     outputFormat: "PPTX",
+    layoutType: "workspace",
     options: [],
   },
   {
@@ -502,13 +497,14 @@ export const tools: Tool[] = [
     shortName: "PDF → Excel",
     description: "Convert PDF tables to Excel spreadsheets",
     longDescription:
-      "Extract tables and data from your PDF into an editable Excel spreadsheet with accurate formatting.",
+      "Pull tables and data out of your PDF into an Excel workbook. Rows and columns are detected from the layout, and numbers, currency and percentages become real numbers.",
     categoryId: "convert-from",
     icon: "FileSpreadsheet",
     acceptedTypes: [".pdf"],
     acceptMultiple: false,
     tags: ["excel", "xlsx", "spreadsheet", "table", "data", "export", "convert"],
     outputFormat: "XLSX",
+    layoutType: "workspace",
     options: [],
   },
   {
@@ -524,6 +520,7 @@ export const tools: Tool[] = [
     acceptMultiple: false,
     tags: ["pdfa", "archive", "compliance", "iso", "long-term"],
     outputFormat: "PDF/A",
+    layoutType: "workspace",
     options: [
       {
         id: "version",
@@ -749,9 +746,9 @@ export const tools: Tool[] = [
     slug: "pdf-forms",
     name: "PDF Forms",
     shortName: "Forms",
-    description: "Fill, create, and manage interactive PDF forms",
+    description: "Fill in PDF forms and add your signature",
     longDescription:
-      "Open a PDF form to fill in fields, add signatures, and export a completed copy. Or create a new form from scratch.",
+      "Open a PDF form to fill in text fields, checkboxes and dropdowns, draw or type a signature and place it anywhere, then download the completed copy — optionally flattened.",
     categoryId: "security",
     icon: "ClipboardList",
     acceptedTypes: [".pdf"],

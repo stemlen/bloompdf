@@ -1,4 +1,3 @@
-"use me";
 import React from "react";
 import { ToolSeoData } from "@/lib/seoData";
 import { ShieldCheck, Zap, Lock, Award, Check, X, HelpCircle, FileCheck } from "lucide-react";
@@ -31,7 +30,7 @@ export const ToolSeoContent: React.FC<Props> = ({ toolName, seoData }) => {
               className="relative p-6 rounded-2xl bg-card border border-border/70 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
             >
               <div className="space-y-3">
-                <div className="w-9 h-9 rounded-xl bg-primary text-primary-foreground font-bold flex items-center justify-center text-sm shadow-md">
+                <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground font-hand text-[24px] leading-none flex items-center justify-center shadow-md -rotate-6">
                   {idx + 1}
                 </div>
                 <h3 className="font-semibold text-lg text-foreground">{step.name}</h3>

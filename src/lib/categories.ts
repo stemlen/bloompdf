@@ -1,8 +1,12 @@
 export interface Category {
   id: string;
   label: string;
+  /** Compact label for chips and badges. */
+  short: string;
   description: string;
   color: string;
+  /** Brighter accent used on dark backgrounds. */
+  darkColor: string;
   lightBg: string;
   darkBg: string;
   midBg: string;
@@ -17,8 +21,10 @@ export const categories: Category[] = [
   {
     id: "organize",
     label: "Organize PDF",
+    short: "Organize",
     description: "Merge, split, reorder, and manage your PDF pages",
     color: "#2563EB",
+    darkColor: "#60A5FA",
     lightBg: "#EFF6FF",
     darkBg: "rgba(37,99,235,0.16)",
     midBg: "#DBEAFE",
@@ -31,8 +37,10 @@ export const categories: Category[] = [
   {
     id: "optimize",
     label: "Optimize PDF",
+    short: "Optimize",
     description: "Compress, repair, and enhance your PDF files",
     color: "#0D9488",
+    darkColor: "#2DD4BF",
     lightBg: "#F0FDFA",
     darkBg: "rgba(13,148,136,0.16)",
     midBg: "#CCFBF1",
@@ -45,8 +53,10 @@ export const categories: Category[] = [
   {
     id: "convert-to",
     label: "Convert to PDF",
+    short: "To PDF",
     description: "Transform documents and images into PDF format",
     color: "#16A34A",
+    darkColor: "#4ADE80",
     lightBg: "#F0FDF4",
     darkBg: "rgba(22,163,74,0.16)",
     midBg: "#DCFCE7",
@@ -59,8 +69,10 @@ export const categories: Category[] = [
   {
     id: "convert-from",
     label: "Convert from PDF",
+    short: "From PDF",
     description: "Export your PDF to other document formats",
     color: "#EA580C",
+    darkColor: "#FB923C",
     lightBg: "#FFF7ED",
     darkBg: "rgba(234,88,12,0.16)",
     midBg: "#FED7AA",
@@ -73,8 +85,10 @@ export const categories: Category[] = [
   {
     id: "edit",
     label: "Edit PDF",
+    short: "Edit",
     description: "Modify, annotate, and transform your PDF content",
     color: "#7C3AED",
+    darkColor: "#A78BFA",
     lightBg: "#F5F3FF",
     darkBg: "rgba(124,58,237,0.16)",
     midBg: "#EDE9FE",
@@ -87,8 +101,10 @@ export const categories: Category[] = [
   {
     id: "security",
     label: "PDF Security",
+    short: "Security",
     description: "Protect, sign, and manage PDF forms",
     color: "#DC2626",
+    darkColor: "#F87171",
     lightBg: "#FEF2F2",
     darkBg: "rgba(220,38,38,0.16)",
     midBg: "#FEE2E2",
@@ -101,8 +117,10 @@ export const categories: Category[] = [
   {
     id: "intelligence",
     label: "PDF Intelligence",
+    short: "OCR",
     description: "AI-powered text recognition and extraction",
     color: "#4F46E5",
+    darkColor: "#818CF8",
     lightBg: "#EEF2FF",
     darkBg: "rgba(79,70,229,0.16)",
     midBg: "#E0E7FF",

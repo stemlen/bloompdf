@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { PageHero } from "@/components/art/PageHero";
+import { NotebookIllustration } from "@/components/art/Illustrations";
 import Link from "next/link";
 import {
   BookOpen,
@@ -36,49 +38,21 @@ export default function BlogPage() {
   return (
     <div className="min-h-screen bg-background text-foreground">
       {/* ═══ HERO ═══ */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-card via-card/70 to-muted/40 border-b border-border pt-8 pb-16 sm:pt-14 sm:pb-24">
-        <div
-          className="absolute inset-0 pointer-events-none opacity-20"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-            backgroundSize: "36px 36px",
-          }}
-        />
-        <div className="absolute -top-40 left-1/3 w-[600px] h-[600px] bg-primary/10 blur-[140px] rounded-full pointer-events-none" />
-        <div className="absolute bottom-0 right-1/4 w-[400px] h-[400px] bg-blue-500/10 blur-[120px] rounded-full pointer-events-none" />
-
-        <div className="relative max-w-screen-xl mx-auto px-4 sm:px-6 text-center">
-          <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-4 py-1.5 mb-6">
-            <BookOpen className="w-4 h-4 text-primary" />
-            <span className="text-[13px] font-semibold text-foreground">
-              {blogPosts.length} Articles · Expert PDF Guides
+      <PageHero
+        eyebrow={`${blogPosts.length} guides & stories`}
+        title="The BloomPDF"
+        accent="journal."
+        subtitle="Friendly, in-depth guides to working with PDFs — from shrinking file sizes to keeping documents private."
+        illustration={<NotebookIllustration className="w-full h-auto" />}
+      >
+        <div className="flex flex-wrap gap-2">
+          {categories.map((cat) => (
+            <span key={cat} className="text-[12.5px] font-semibold px-3 py-1.5 rounded-full bg-card border border-border text-muted-foreground">
+              {cat}
             </span>
-          </div>
-
-          <h1 className="text-[38px] sm:text-[56px] font-extrabold text-foreground leading-[1.08] tracking-tight mb-5 max-w-3xl mx-auto">
-            The BloomPDF{" "}
-            <span className="text-primary">Blog</span>
-          </h1>
-
-          <p className="text-[17px] sm:text-[20px] text-muted-foreground leading-relaxed max-w-2xl mx-auto mb-10">
-            In-depth guides, tutorials, and best practices for working with PDF documents.
-            From compression techniques to security standards — everything you need to master PDF workflows.
-          </p>
-
-          {/* Category chips */}
-          <div className="flex flex-wrap justify-center gap-2">
-            {categories.map((cat) => (
-              <span
-                key={cat}
-                className="text-[12px] font-semibold px-3 py-1.5 rounded-full bg-card border border-border text-muted-foreground"
-              >
-                {cat}
-              </span>
-            ))}
-          </div>
+          ))}
         </div>
-      </section>
+      </PageHero>
 
       {/* ═══ CONTENT ═══ */}
       <div className="max-w-screen-xl mx-auto px-4 sm:px-6 py-16 sm:py-20">

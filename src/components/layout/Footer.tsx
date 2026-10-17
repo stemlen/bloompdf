@@ -1,218 +1,121 @@
 import Link from "next/link";
-import Image from "next/image";
-import { getToolUrl } from "@/lib/tools";
-import { 
-  Github, 
-  Linkedin, 
-  Twitter, 
-  Mail, 
-} from "lucide-react";
+import { Github, Linkedin, Mail } from "lucide-react";
+import { Logo } from "@/components/art/Logo";
+import { Lotus, Sparkle } from "@/components/art/Doodles";
+
+const COLUMNS: { title: string; links: { label: string; href: string; external?: boolean }[] }[] = [
+  {
+    title: "Popular tools",
+    links: [
+      { label: "Merge PDF", href: "/tools/merge-pdf" },
+      { label: "Compress PDF", href: "/tools/compress-pdf" },
+      { label: "Split PDF", href: "/tools/split-pdf" },
+      { label: "PDF to Word", href: "/tools/pdf-to-word" },
+      { label: "Fill & Sign", href: "/tools/pdf-forms" },
+      { label: "OCR PDF", href: "/tools/ocr-pdf" },
+    ],
+  },
+  {
+    title: "Convert",
+    links: [
+      { label: "Word to PDF", href: "/tools/word-to-pdf" },
+      { label: "Excel to PDF", href: "/tools/excel-to-pdf" },
+      { label: "PowerPoint to PDF", href: "/tools/powerpoint-to-pdf" },
+      { label: "JPG to PDF", href: "/tools/jpg-to-pdf" },
+      { label: "PDF to JPG", href: "/tools/pdf-to-jpg" },
+      { label: "HTML to PDF", href: "/tools/html-to-pdf" },
+    ],
+  },
+  {
+    title: "Security",
+    links: [
+      { label: "Protect PDF", href: "/tools/protect-pdf" },
+      { label: "Unlock PDF", href: "/tools/unlock-pdf" },
+      { label: "PDF to PDF/A", href: "/tools/pdf-to-pdfa" },
+      { label: "Repair PDF", href: "/tools/repair-pdf" },
+    ],
+  },
+  {
+    title: "BloomPDF",
+    links: [
+      { label: "About", href: "/about" },
+      { label: "Blog & guides", href: "/blog" },
+      { label: "FAQ", href: "/#faq" },
+      { label: "Contact", href: "/contact" },
+      { label: "Privacy policy", href: "/privacy-policy" },
+      { label: "Terms", href: "/terms-and-conditions" },
+    ],
+  },
+];
 
 export function Footer() {
   return (
-    <footer className="bg-card border-t border-border pt-16 pb-8">
-      <div className="max-w-[1200px] mx-auto px-6">
-        
-        {/* Top Section */}
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-8 lg:gap-12 mb-16">
-          
-          {/* Brand Column */}
-          <div className="col-span-2 lg:col-span-2 flex flex-col">
-            <Link href="/" className="flex items-center mb-6 overflow-visible">
-              <Image
-                src="/BloomPDF.png"
-                alt="BloomPDF"
-                width={400}
-                height={100}
-                className="h-28 sm:h-36 w-auto object-contain scale-150 origin-left"
-              />
+    <footer className="relative mt-auto border-t border-border bg-card overflow-hidden">
+      <svg aria-hidden className="absolute top-0 left-0 w-full h-3 text-primary/40" preserveAspectRatio="none" viewBox="0 0 1200 12" fill="none">
+        <path d="M0 6c40-8 60 8 100 0s60-8 100 0 60 8 100 0 60-8 100 0 60 8 100 0 60-8 100 0 60 8 100 0 60-8 100 0 60 8 100 0 60-8 100 0 60 8 100 0 60-8 100 0" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+      <Lotus size={260} className="absolute -right-16 -bottom-20 text-primary/[0.06] pointer-events-none" />
+
+      <div className="relative max-w-screen-xl mx-auto px-4 sm:px-6 pt-16 pb-10">
+        <div className="grid gap-12 lg:grid-cols-[1.3fr_2.7fr]">
+          <div>
+            <Link href="/" aria-label="BloomPDF home" className="flex items-center overflow-visible -my-6">
+              <Logo variant="footer" />
             </Link>
-            <p className="text-[14px] text-muted-foreground mb-6 max-w-sm leading-relaxed">
-              Smart, fast, and reliable PDF tools for every workflow. Simplify your document management with our premium suite of tools.
+            <p className="mt-4 text-[14px] leading-relaxed text-muted-foreground max-w-xs">
+              Free, open-source PDF tools that run entirely in your browser. Your files never leave your device.
             </p>
-            <div className="flex items-center gap-4 mt-auto">
-              <a
-                href="https://www.linkedin.com/company/stemlen/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-[#E8607A] hover:text-white transition-colors"
-                title="LinkedIn"
-              >
-                <Linkedin className="w-4 h-4" />
-              </a>
-              <a
-                href="https://github.com/stemlen/bloompdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-[#E8607A] hover:text-white transition-colors"
-                title="GitHub"
-              >
-                <Github className="w-4 h-4" />
-              </a>
-              <a
-                href="mailto:info@stemlen.com"
-                className="w-9 h-9 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-[#E8607A] hover:text-white transition-colors"
-                title="Email: info@stemlen.com"
-              >
-                <Mail className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
-
-          {/* Features Column */}
-          <div className="col-span-1">
-            <h4 className="text-[14px] font-bold text-foreground mb-4">Features</h4>
-            <ul className="space-y-3">
+            <p className="mt-4 font-hand text-[22px] text-primary flex items-center gap-1.5">
+              <Sparkle size={16} /> private by design
+            </p>
+            <div className="mt-6 flex items-center gap-2">
               {[
-                { name: "Merge PDF", slug: "merge-pdf" },
-                { name: "Split PDF", slug: "split-pdf" },
-                { name: "Compress PDF", slug: "compress-pdf" },
-                { name: "Organize PDF", slug: "organize-pdf" },
-                { name: "OCR PDF", slug: "ocr-pdf" },
-                { name: "Word to PDF", slug: "word-to-pdf" },
-                { name: "Excel to PDF", slug: "excel-to-pdf" },
-                { name: "PowerPoint to PDF", slug: "powerpoint-to-pdf" },
-                { name: "Edit PDF", slug: "edit-pdf" },
-                { name: "Protect PDF", slug: "protect-pdf" },
-              ].map((item) => (
-                <li key={item.slug}>
-                  <Link href={getToolUrl(item.slug)} className="text-[13px] text-muted-foreground hover:text-[#E8607A] transition-colors font-medium">
-                    {item.name}
-                  </Link>
-                </li>
+                { href: "https://github.com/stemlen/bloompdf", label: "BloomPDF on GitHub", Icon: Github },
+                { href: "https://www.linkedin.com/company/stemlen/", label: "Stemlen on LinkedIn", Icon: Linkedin },
+                { href: "mailto:info@stemlen.com", label: "Email us", Icon: Mail },
+              ].map(({ href, label, Icon }) => (
+                <a
+                  key={href}
+                  href={href}
+                  target={href.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener"
+                  aria-label={label}
+                  className="w-10 h-10 rounded-full border border-border bg-background flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/40 hover:-translate-y-0.5 transition"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
               ))}
-            </ul>
-          </div>
-
-          {/* Support & Contact Column */}
-          <div className="col-span-1 flex flex-col gap-8">
-            <div>
-              <h4 className="text-[14px] font-bold text-foreground mb-4">Support</h4>
-              <ul className="space-y-3">
-                {[
-                  { label: "Blog & Guides", href: "/blog" },
-                  { label: "Help Center", href: "/#faq" },
-                  { label: "FAQs", href: "/#faq" },
-                  { label: "All Tools", href: "/" },
-                ].map((item) => (
-                  <li key={item.label}>
-                    <Link href={item.href} className="text-[13px] text-muted-foreground hover:text-[#E8607A] transition-colors font-medium">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-[14px] font-bold text-foreground mb-4">Categories</h4>
-              <ul className="space-y-3">
-                {[
-                  { label: "Organize PDF", href: "/#organize" },
-                  { label: "Optimize PDF", href: "/#optimize" },
-                  { label: "Convert to PDF", href: "/#convert-to" },
-                  { label: "Convert from PDF", href: "/#convert-from" },
-                ].map((item) => (
-                  <li key={item.label}>
-                    <Link href={item.href} className="text-[13px] text-muted-foreground hover:text-[#E8607A] transition-colors font-medium">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
-
-          {/* About Column */}
-          <div className="col-span-1">
-            <h4 className="text-[14px] font-bold text-foreground mb-4">About</h4>
-            <ul className="space-y-3">
-              {[
-                { label: "About BloomPDF", href: "/about", external: false },
-                { label: "Stemlen.com", href: "https://stemlen.com", external: true },
-                { label: "Terms & Conditions", href: "/terms-and-conditions", external: false },
-                { label: "Privacy Policy", href: "/privacy-policy", external: false },
-                { label: "Contact Us", href: "/contact", external: false },
-              ].map((item) => (
-                <li key={item.label}>
-                  {item.external ? (
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[13px] text-muted-foreground hover:text-[#E8607A] transition-colors font-medium inline-flex items-center gap-1"
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <Link
-                      href={item.href}
-                      className="text-[13px] text-muted-foreground hover:text-[#E8607A] transition-colors font-medium inline-flex items-center gap-1"
-                    >
-                      {item.label}
-                    </Link>
-                  )}
-                </li>
-              ))}
-            </ul>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8">
+            {COLUMNS.map((col) => (
+              <div key={col.title}>
+                <h3 className="text-[12px] font-bold uppercase tracking-wider text-foreground">{col.title}</h3>
+                <ul className="mt-4 space-y-2.5">
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <Link href={l.href} className="text-[13.5px] text-muted-foreground hover:text-primary transition-colors">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-
-          {/* Security & Features Column */}
-          <div className="col-span-1 flex flex-col gap-8">
-            <div>
-              <h4 className="text-[14px] font-bold text-foreground mb-4">Security</h4>
-              <ul className="space-y-3">
-                {[
-                  { label: "Protect PDF", href: "/tools/protect-pdf" },
-                  { label: "Unlock PDF", href: "/tools/unlock-pdf" },
-                  { label: "PDF Forms", href: "/tools/pdf-forms" },
-                ].map((item) => (
-                  <li key={item.label}>
-                    <Link href={item.href} className="text-[13px] text-muted-foreground hover:text-[#E8607A] transition-colors font-medium">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div>
-              <h4 className="text-[14px] font-bold text-foreground mb-4">Conversion</h4>
-              <ul className="space-y-3">
-                {[
-                  { label: "JPG to PDF", href: "/tools/jpg-to-pdf" },
-                  { label: "PDF to JPG", href: "/tools/pdf-to-jpg" },
-                  { label: "HTML to PDF", href: "/tools/html-to-pdf" },
-                ].map((item) => (
-                  <li key={item.label}>
-                    <Link href={item.href} className="text-[13px] text-muted-foreground hover:text-[#E8607A] transition-colors font-medium">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
         </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-[13px] text-muted-foreground font-medium">
-            © 2026 BloomPDF. A product by{" "}
-            <a
-              href="https://stemlen.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground font-semibold hover:text-[#E8607A] transition-colors underline underline-offset-4"
-            >
+        <div className="mt-14 pt-6 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-3 text-[12.5px] text-muted-foreground">
+          <p>
+            © {new Date().getFullYear()} BloomPDF · A product by{" "}
+            <a href="https://stemlen.com" target="_blank" rel="noopener" className="font-semibold text-foreground hover:text-primary">
               Stemlen
             </a>
-            . All rights reserved.
           </p>
-          <p className="text-[13px] text-muted-foreground font-medium flex items-center gap-1.5">
-            Made with <span className="text-[#E8607A]">❤️</span> by Stemlen for document productivity.
+          <p className="flex items-center gap-1.5">
+            Made with <Lotus size={16} className="text-primary" /> for everyone who just needs their PDF done.
           </p>
         </div>
-
       </div>
     </footer>
   );

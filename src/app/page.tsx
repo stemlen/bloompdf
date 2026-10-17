@@ -1,511 +1,435 @@
 "use client";
 
-import NextImage from "next/image";
-import { useState, useEffect, useRef } from "react";
-import {
-  Sparkles, Clock, Star,
-  PackageMinus, Image as ImageIcon, FileText,
-  LayoutGrid, ArrowRightLeft, PenLine, ClipboardList,
-  Shield, Zap, Combine, Scissors,
-  MousePointer2, Type, Square, Download, MoreHorizontal, ChevronRight, ChevronLeft, ZoomIn, ZoomOut, CheckCircle2, AlignLeft, Code2, Lock, Globe
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, ChevronDown, Clock, Github, Star as StarIcon } from "lucide-react";
 import { useFavorites } from "@/lib/hooks/useFavorites";
 import { useRecent } from "@/lib/hooks/useRecent";
-import { categories, getCategoryById, getCategoryBgStyle } from "@/lib/categories";
-import { getToolsByCategory, tools as allTools } from "@/lib/tools";
+import { categories } from "@/lib/categories";
+import { getToolBySlug, getToolsByCategory, tools as allTools, type Tool } from "@/lib/tools";
 import { CategorySection } from "@/components/dashboard/CategorySection";
-import { AboutSection } from "@/components/dashboard/AboutSection";
 import { ToolCard } from "@/components/dashboard/ToolCard";
-import { getToolBySlug } from "@/lib/tools";
+import { ToolIcon } from "@/components/icons/ToolIcons";
+import { CategoryIcon } from "@/components/art/CategoryIcon";
+import { HeroIllustration, PrivacyIllustration, StepDownload, StepDrop, StepTweak } from "@/components/art/Illustrations";
+import { CloudOff, CurlyArrow, DottedPath, Heart, Lightning, Lock, Lotus, Shield, Sparkle, Underline } from "@/components/art/Doodles";
+import { LogoMark } from "@/components/art/Logo";
+import { HeroSearch } from "@/components/landing/HeroSearch";
+import { Reveal } from "@/components/landing/Reveal";
+import { SectionHeading } from "@/components/landing/SectionHeading";
 import { cn } from "@/lib/utils";
 
-// ─── Data ──────────────────────────────────────────────────────────────────
+const POPULAR = ["merge-pdf", "compress-pdf", "pdf-to-word", "jpg-to-pdf", "pdf-forms", "split-pdf"];
+const QUICK = ["merge-pdf", "compress-pdf", "pdf-to-word", "protect-pdf"];
 
-const POPULAR_SLUGS = [
-  "merge-pdf", "compress-pdf", "jpg-to-pdf",
-  "pdf-to-word", "edit-pdf", "split-pdf",
+const FAQ = [
+  {
+    q: "Is BloomPDF really free?",
+    a: "Yes. Every tool is free with no limits on how many files you process, no watermarks and no account. BloomPDF is open source, so you can read exactly how it works.",
+  },
+  {
+    q: "Are my files uploaded anywhere?",
+    a: "No. Merging, converting, compressing, signing, protecting — all of it runs inside your browser on your own device. Your documents are never sent to a server, which also means nothing is stored after you close the tab.",
+  },
+  {
+    q: "How can Word, Excel and PowerPoint conversion work without a server?",
+    a: "BloomPDF reads the Office file format directly in your browser and lays the content out as a PDF. Text, tables, images, headings and theme colours come across well; complex extras like charts, SmartArt or unusual fonts may be simplified. We tell you when that happens.",
+  },
+  {
+    q: "Is there a file size limit?",
+    a: "Each file can be up to 100 MB. Because everything happens on your device, very large or very long documents depend on your computer's memory — a laptop handles hundreds of pages comfortably.",
+  },
+  {
+    q: "Does it work on my phone?",
+    a: "Yes. BloomPDF works in any modern browser on iPhone, Android, tablets, Mac, Windows and Linux. Nothing to install.",
+  },
+  {
+    q: "Why does OCR or Scan to PDF download something the first time?",
+    a: "Text recognition and edge detection use open-source engines (Tesseract and OpenCV). Your browser downloads the engine once and caches it — your files still stay on your device.",
+  },
 ];
 
-const categoryIcons: Record<string, LucideIcon> = {
-  organize: LayoutGrid,
-  optimize: PackageMinus,
-  "convert-to": ImageIcon,
-  "convert-from": ArrowRightLeft,
-  edit: PenLine,
-  forms: ClipboardList,
-};
+function Hero() {
+  const reduce = useReducedMotion();
+  const float = (d: number) =>
+    reduce ? {} : { animate: { y: [0, -10, 0] }, transition: { duration: 5 + d, repeat: Infinity, ease: "easeInOut" as const, delay: d } };
 
-const STATS = [
-  { icon: Code2, label: "Open Source", sub: "All in one place", color: "#E8607A", catId: "organize" },
-  { icon: Shield, label: "Private", sub: "No file storage", color: "#2563EB", catId: "security" },
-];
+  const chips: { slug: string; label: string; detail: string; cls: string; d: number }[] = [
+    { slug: "merge-pdf", label: "Merged", detail: "3 files → 1", cls: "left-[-2%] top-[18%]", d: 0 },
+    { slug: "compress-pdf", label: "Compressed", detail: "−72% smaller", cls: "right-[-1%] top-[8%]", d: 0.8 },
+    { slug: "pdf-forms", label: "Signed", detail: "Ready to send", cls: "left-[4%] bottom-[10%]", d: 1.4 },
+    { slug: "protect-pdf", label: "Protected", detail: "AES-256", cls: "right-[2%] bottom-[18%]", d: 0.4 },
+  ];
 
-// ─── Sub-components ────────────────────────────────────────────────────────
-
-function SectionHeading({
-  icon: Icon,
-  iconBg,
-  iconColor,
-  title,
-  count,
-  countColor,
-  countBg,
-}: {
-  icon: LucideIcon;
-  iconBg?: string;
-  iconColor: string;
-  title: string;
-  count?: number;
-  countColor?: string;
-  countBg?: string;
-}) {
   return (
-    <div className="flex items-center gap-3 mb-6">
-      <div
-        className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0"
-        style={iconBg ? { backgroundColor: iconBg } : { backgroundColor: "var(--muted)" }}
-      >
-        <Icon className="w-4 h-4" style={{ color: iconColor }} />
+    <section className="relative overflow-hidden border-b border-border/70">
+      <div aria-hidden className="absolute inset-0 bg-paper opacity-70 [mask-image:radial-gradient(ellipse_at_top,black_30%,transparent_75%)]" />
+      <div aria-hidden className="absolute -top-40 right-[-10%] w-[640px] h-[640px] rounded-full bg-primary/10 blur-[120px] animate-pulse-glow" />
+      <div aria-hidden className="absolute top-40 -left-40 w-[420px] h-[420px] rounded-full bg-sky-400/10 blur-[110px]" />
+
+      <div className="relative max-w-screen-xl mx-auto px-4 sm:px-6 pt-12 pb-16 sm:pt-16 lg:pt-20 lg:pb-24 grid lg:grid-cols-[1.05fr_1fr] gap-12 lg:gap-6 items-center">
+        <div className="relative z-10">
+          <div className="hero-in" style={{ animationDelay: "0ms" }}>
+            <span className="inline-flex items-center gap-2 h-8 pl-2 pr-3.5 rounded-full border border-primary/25 bg-card/80 backdrop-blur text-[12.5px] font-semibold text-foreground shadow-sm">
+              <LogoMark size={20} />
+              {allTools.length} free tools · no sign-up · no uploads
+            </span>
+          </div>
+
+          <div className="hero-in" style={{ animationDelay: "80ms" }}>
+            <h1 className="mt-6 text-[42px] leading-[1.04] sm:text-[56px] lg:text-[64px] font-extrabold tracking-[-0.035em] text-foreground">
+              Every PDF task,
+              <br />
+              <span className="relative inline-block">
+                <span className="relative z-10 bg-gradient-to-r from-bloom-500 via-bloom-400 to-amber-400 bg-clip-text text-transparent">in full bloom.</span>
+                <Underline className="absolute left-0 -bottom-2 w-full h-4 text-primary/70" />
+              </span>
+            </h1>
+          </div>
+
+          <div className="hero-in" style={{ animationDelay: "160ms" }}>
+            <p className="mt-6 max-w-[34rem] text-[17px] leading-relaxed text-muted-foreground">
+              Merge, compress, convert, sign and protect PDFs — free, fast, and right in your browser. Your files never leave your device.
+            </p>
+          </div>
+
+          <div className="hero-in mt-8 relative" style={{ animationDelay: "240ms" }}>
+            <HeroSearch />
+          </div>
+
+          <div className="hero-in" style={{ animationDelay: "320ms" }}>
+            <div className="mt-5 flex flex-wrap items-center gap-2 text-[13px]">
+              <span className="text-muted-foreground mr-1">Popular:</span>
+              {QUICK.map((slug) => {
+                const t = getToolBySlug(slug)!;
+                return (
+                  <Link
+                    key={slug}
+                    href={`/tools/${slug}`}
+                    className="inline-flex items-center gap-1.5 h-8 pl-1.5 pr-3 rounded-full border border-border bg-card hover:border-primary/50 hover:text-primary text-foreground font-medium transition"
+                  >
+                    <ToolIcon slug={slug} size={22} />
+                    {t.name}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="hero-in" style={{ animationDelay: "400ms" }}>
+            <ul className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-xl">
+              {[
+                { Icon: Shield, t: "Private by design", d: "Processed on-device" },
+                { Icon: Lightning, t: "Instant", d: "No queues, no waiting" },
+                { Icon: Heart, t: "Free forever", d: "Open source, no limits" },
+              ].map(({ Icon, t, d }) => (
+                <li key={t} className="flex items-center gap-3">
+                  <span className="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                    <Icon size={22} />
+                  </span>
+                  <span>
+                    <span className="block text-[13.5px] font-bold text-foreground">{t}</span>
+                    <span className="block text-[12px] text-muted-foreground">{d}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="relative mx-auto w-full max-w-[560px]">
+          <div className="hero-in" style={{ animationDelay: "150ms" }}>
+            <HeroIllustration className="w-full h-auto" />
+          </div>
+          <div className="hidden lg:flex absolute left-1/2 -translate-x-[20%] -bottom-4 items-start gap-1 text-primary pointer-events-none select-none">
+            <CurlyArrow className="w-12 h-10 -mt-2 rotate-[200deg]" />
+            <span className="font-hand text-[23px] -rotate-3">made on your device, promise!</span>
+          </div>
+          {chips.map((c) => (
+            <motion.div key={c.slug} className={cn("absolute hidden sm:block", c.cls)} {...float(c.d)}>
+              <div className="flex items-center gap-2.5 pl-2 pr-3.5 py-2 rounded-2xl bg-card/95 backdrop-blur border border-border shadow-[0_12px_30px_-12px_rgba(0,0,0,0.25)]">
+                <ToolIcon slug={c.slug} size={34} />
+                <span>
+                  <span className="block text-[12.5px] font-bold text-foreground leading-tight">{c.label}</span>
+                  <span className="block text-[11px] text-muted-foreground leading-tight">{c.detail}</span>
+                </span>
+              </div>
+            </motion.div>
+          ))}
+        </div>
       </div>
-      <h2 className="text-[17px] font-bold text-foreground tracking-tight flex-1">
+    </section>
+  );
+}
+
+function HowItWorks() {
+  const steps = [
+    { Art: StepDrop, t: "Drop your file", d: "Drag a PDF, image or Office file onto any tool — or tap to pick one." },
+    { Art: StepTweak, t: "Tweak the options", d: "Choose pages, quality, passwords or layout. Previews update as you go." },
+    { Art: StepDownload, t: "Download instantly", d: "Your new file is ready in seconds — made on your device, not a server." },
+  ];
+  return (
+    <section className="relative py-20 sm:py-24">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
+        <Reveal>
+          <SectionHeading eyebrow="easy as 1, 2, 3" title="From file to finished in seconds" subtitle="No accounts, no uploads, no waiting rooms. Just pick a tool and go." />
+        </Reveal>
+        <div className="relative mt-14">
+          <DottedPath className="hidden md:block absolute left-[12%] right-[12%] top-[70px] h-16 w-[76%] text-primary/50" />
+          <ol className="relative grid md:grid-cols-3 gap-6">
+            {steps.map(({ Art, t, d }, i) => (
+              <Reveal key={t} delay={i * 0.1}>
+                <li className="relative flex flex-col items-center text-center px-4">
+                  <div className="relative w-[180px] h-[140px] rounded-[28px] bg-card border border-border shadow-sm flex items-center justify-center">
+                    <Art className="w-[150px] h-[112px]" />
+                    <span className="absolute -top-4 -left-3 w-11 h-11 rounded-full bg-primary text-primary-foreground font-hand text-[26px] leading-none flex items-center justify-center shadow-md rotate-[-8deg]">
+                      {i + 1}
+                    </span>
+                  </div>
+                  <h3 className="mt-6 text-[18px] font-bold text-foreground">{t}</h3>
+                  <p className="mt-2 text-[14px] leading-relaxed text-muted-foreground max-w-[280px]">{d}</p>
+                </li>
+              </Reveal>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PrivacyBand() {
+  const feats = [
+    { Icon: CloudOff, t: "Zero uploads", d: "Files are read and written by your browser — never sent anywhere." },
+    { Icon: Lock, t: "Nothing stored", d: "Close the tab and it's gone. No accounts, no history on our side." },
+    { Icon: Lightning, t: "No queues", d: "Your device does the work, so big jobs start instantly." },
+    { Icon: Heart, t: "Open source", d: "MIT licensed. Inspect it, self-host it, improve it." },
+  ];
+  return (
+    <section className="py-8 sm:py-12">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[32px] border border-primary/15 bg-gradient-to-br from-bloom-50 via-card to-card dark:from-primary/10 dark:via-card dark:to-card px-6 py-12 sm:px-12 lg:px-16">
+            <Sparkle size={28} className="absolute top-8 right-10 text-primary/60 animate-wiggle" />
+            <Lotus size={120} className="absolute -bottom-6 -right-6 text-primary/10" />
+            <div className="relative grid lg:grid-cols-[0.9fr_1.1fr] gap-10 items-center">
+              <PrivacyIllustration className="w-full max-w-[420px] mx-auto" />
+              <div>
+                <SectionHeading
+                  align="left"
+                  eyebrow="your files, your device"
+                  title={<>Private by design. <span className="highlight">Not by promise.</span></>}
+                  subtitle="Most PDF sites upload your documents to their servers. BloomPDF runs entirely in your browser, so there's simply nowhere for your files to go."
+                />
+                <ul className="mt-8 grid sm:grid-cols-2 gap-x-6 gap-y-5">
+                  {feats.map(({ Icon, t, d }) => (
+                    <li key={t} className="flex gap-3">
+                      <span className="w-10 h-10 rounded-xl bg-card border border-border text-primary flex items-center justify-center flex-shrink-0 shadow-sm">
+                        <Icon size={22} />
+                      </span>
+                      <span>
+                        <span className="block text-[14.5px] font-bold text-foreground">{t}</span>
+                        <span className="block text-[13px] leading-relaxed text-muted-foreground">{d}</span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function FaqSection() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+  };
+  return (
+    <section id="faq" className="scroll-mt-24 py-20 sm:py-24">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }} />
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 grid lg:grid-cols-[0.8fr_1.2fr] gap-10 lg:gap-16">
+        <Reveal>
+          <SectionHeading align="left" eyebrow="questions?" title="Good to know" subtitle={<>Still curious? <Link href="/contact" className="text-primary font-semibold hover:underline">Say hello</Link> — a human reads every message.</>} />
+          <div className="hidden lg:block mt-10 text-primary">
+            <CurlyArrow className="w-24 h-20 rotate-[-20deg] opacity-70" />
+          </div>
+        </Reveal>
+        <div className="space-y-3">
+          {FAQ.map((f, i) => (
+            <Reveal key={f.q} delay={i * 0.04}>
+              <details className="group rounded-2xl border border-border bg-card px-5 open:shadow-sm open:border-primary/30 transition" open={i === 0}>
+                <summary className="flex items-center justify-between gap-4 cursor-pointer list-none py-4 text-[15px] font-semibold text-foreground [&::-webkit-details-marker]:hidden">
+                  {f.q}
+                  <ChevronDown className="w-5 h-5 text-muted-foreground flex-shrink-0 transition-transform group-open:rotate-180 group-open:text-primary" />
+                </summary>
+                <p className="pb-5 -mt-1 text-[14px] leading-relaxed text-muted-foreground">{f.a}</p>
+              </details>
+            </Reveal>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FinalCta() {
+  return (
+    <section className="pb-24">
+      <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
+        <Reveal>
+          <div className="relative overflow-hidden rounded-[32px] bg-gradient-to-br from-bloom-500 via-bloom-600 to-bloom-800 px-6 py-14 sm:px-14 text-center text-white">
+            <svg aria-hidden className="absolute inset-3 w-[calc(100%-1.5rem)] h-[calc(100%-1.5rem)]" preserveAspectRatio="none" viewBox="0 0 100 100" fill="none">
+              <rect x="0.5" y="0.5" width="99" height="99" rx="6" stroke="white" strokeOpacity=".35" strokeWidth=".4" strokeDasharray="1 1.6" vectorEffect="non-scaling-stroke" />
+            </svg>
+            <Lotus size={160} className="absolute -left-8 -bottom-10 text-white/15 rotate-12" />
+            <Sparkle size={34} className="absolute right-12 top-10 text-white/70 animate-wiggle" />
+            <Sparkle size={20} className="absolute right-28 top-24 text-white/50" />
+            <p className="relative font-hand text-[26px] text-white/90">ready when you are</p>
+            <h2 className="relative mt-1 text-[32px] sm:text-[44px] font-extrabold tracking-[-0.02em] leading-tight">Make your PDFs bloom.</h2>
+            <p className="relative mt-3 text-[16px] text-white/85 max-w-xl mx-auto">
+              {allTools.length} tools, zero sign-ups, and your files stay with you. Pick one and get it done.
+            </p>
+            <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+              <a href="#tools" className="inline-flex items-center gap-2 h-12 px-6 rounded-xl bg-white text-bloom-700 font-bold text-[14.5px] shadow-lg hover:-translate-y-0.5 transition">
+                Explore all tools <ArrowRight className="w-4 h-4" />
+              </a>
+              <a
+                href="https://github.com/stemlen/bloompdf"
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-2 h-12 px-6 rounded-xl border border-white/40 text-white font-semibold text-[14.5px] hover:bg-white/10 transition"
+              >
+                <Github className="w-4 h-4" /> Star on GitHub
+              </a>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function ToolStrip({ title, icon, tools, favorites, toggle }: { title: string; icon: React.ReactNode; tools: Tool[]; favorites: string[]; toggle: (s: string) => void }) {
+  return (
+    <div>
+      <h3 className="flex items-center gap-2 text-[13px] font-bold uppercase tracking-wider text-muted-foreground mb-3">
+        {icon}
         {title}
-      </h2>
-      {count !== undefined && (
-        <span
-          className="text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums"
-          style={{ backgroundColor: countBg ?? "var(--muted)", color: countColor ?? "var(--muted-foreground)" }}
-        >
-          {count}
-        </span>
-      )}
+      </h3>
+      <div className="flex gap-3 overflow-x-auto scroll-strip pb-2 -mx-1 px-1">
+        {tools.map((t) => (
+          <ToolCard key={t.slug} tool={t} compact isFavorite={favorites.includes(t.slug)} onToggleFavorite={toggle} />
+        ))}
+      </div>
     </div>
   );
 }
 
-// ─── Main Page ─────────────────────────────────────────────────────────────
-
 export default function HomePage() {
-  const { favorites, favoriteTools, toggle, isFavorite, mounted: favMounted } = useFavorites();
+  const { favorites, favoriteTools, toggle, mounted: favMounted } = useFavorites();
   const { recentTools, mounted: recentMounted } = useRecent();
-  const [activeCategory, setActiveCategory] = useState<string>("all");
-
-  const popularTools = POPULAR_SLUGS
-    .map((slug) => getToolBySlug(slug))
-    .filter(Boolean) as NonNullable<ReturnType<typeof getToolBySlug>>[];
-
-  const filteredCategories = activeCategory === "all"
-    ? categories
-    : categories.filter((c) => c.id === activeCategory);
+  const [active, setActive] = useState<string>("all");
+  const popular = POPULAR.map((s) => getToolBySlug(s)).filter(Boolean) as Tool[];
+  const shown = active === "all" ? categories : categories.filter((c) => c.id === active);
 
   return (
-    <div className="min-h-screen bg-muted/40">
+    <div className="relative">
+      <Hero />
 
-      {/* ════════════════════════════════════════════════════
-          HERO
-      ════════════════════════════════════════════════════ */}
-      <section className="relative overflow-hidden bg-card border-b border-border">
-        {/* Fine grid texture */}
-        <div
-          className="absolute inset-0 pointer-events-none"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
-            opacity: 0.35,
-          }}
-        />
-        {/* Right glow accent */}
-        <div
-          className="absolute -right-40 top-0 w-[600px] h-[400px] pointer-events-none"
-          style={{
-            background: "radial-gradient(ellipse at top right, rgba(232,96,122,0.1) 0%, transparent 65%)",
-          }}
-        />
-
-        <div className="relative max-w-screen-xl mx-auto px-4 sm:px-6 pt-8 sm:pt-10 pb-14">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-            
-            {/* Left side: text and badges */}
-            <div className="max-w-2xl">
-              {/* Eyebrow badge */}
-              <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-full px-3.5 py-1.5 mb-6">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#E8607A] flex-shrink-0 animate-bloom-pulse" />
-                <span className="text-[12px] font-semibold text-primary">
-                  {allTools.length} tools · 100% Free & Open Source · No sign-up
-                </span>
-              </div>
-
-              {/* Headline */}
-              <h1 className="text-[40px] sm:text-[52px] font-extrabold text-foreground leading-[1.1] tracking-tight mb-5">
-                One Workspace.
-                <br />
-                <span className="text-[#E8607A]">Every PDF Task.</span>
-              </h1>
-
-              {/* Sub-headline */}
-              <p className="text-[17px] sm:text-[18px] text-muted-foreground leading-relaxed max-w-xl mb-8">
-                Professional document tools — merge, split, compress, convert, and edit PDFs
-                entirely in your browser. 100% open source, fast, private, and completely free.
-              </p>
-
-              {/* Security & Open Source Monochrome Badges (Hero Left Column) */}
-              <div className="flex flex-wrap items-center gap-6 sm:gap-8 pt-2 select-none opacity-85 hover:opacity-100 transition-opacity">
-                {/* 1. SECURE SSL ENCRYPTION */}
-                <div className="flex items-center gap-2.5">
-                  <div className="relative flex items-center justify-center">
-                    <Lock className="w-6 h-6 text-muted-foreground/70" />
-                    <CheckCircle2 className="w-3 h-3 text-muted-foreground/90 absolute -bottom-0.5 -right-0.5 bg-card rounded-full" />
-                  </div>
-                  <div className="leading-tight">
-                    <p className="text-[12px] font-black text-muted-foreground tracking-wider uppercase">SECURE</p>
-                    <p className="text-[8px] font-extrabold text-muted-foreground/80 tracking-widest uppercase">SSL ENCRYPTION</p>
-                  </div>
-                </div>
-
-                {/* 2. 100% FREE & OPEN SOURCE */}
-                <div className="flex items-center gap-2.5">
-                  <Code2 className="w-6 h-6 text-muted-foreground/70" />
-                  <div className="leading-tight">
-                    <p className="text-[12.5px] font-black text-muted-foreground tracking-wider uppercase">100% FREE &</p>
-                    <p className="text-[8.5px] font-extrabold text-muted-foreground/80 tracking-widest uppercase">OPEN SOURCE</p>
-                  </div>
-                </div>
-
-                {/* 3. NO FILE STORAGE */}
-                <div className="flex items-center gap-2.5">
-                  <Shield className="w-6 h-6 text-muted-foreground/70" />
-                  <div className="leading-tight">
-                    <p className="text-[12.5px] font-black text-muted-foreground tracking-wider uppercase">NO FILE</p>
-                    <p className="text-[8.5px] font-extrabold text-muted-foreground/80 tracking-widest uppercase">STORAGE</p>
-                  </div>
-                </div>
-              </div>
+      {/* Popular */}
+      <section className="pt-16 sm:pt-20">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
+          <Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <SectionHeading align="left" eyebrow="most loved" title="Start with a favourite" />
+              <a href="#tools" className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-primary hover:gap-2.5 transition-all">
+                See all {allTools.length} tools <ArrowRight className="w-4 h-4" />
+              </a>
             </div>
-
-            {/* Right side: PDF Workspace Illustration */}
-            <div className="relative w-full aspect-square max-w-[600px] mx-auto lg:ml-auto flex items-center justify-center lg:justify-end mt-10 lg:mt-0">
-              
-              {/* Decorative blobs */}
-              <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-[#E8607A]/15 blur-[100px] rounded-full pointer-events-none" />
-              <div className="absolute bottom-0 right-0 w-[300px] h-[300px] bg-blue-600/10 blur-[80px] rounded-full pointer-events-none" />
-
-              {/* Main PDF Mockup - with floating animation */}
-              <div className="relative z-10 w-[320px] sm:w-[440px] bg-muted rounded-2xl border border-border shadow-2xl overflow-hidden animate-float flex flex-col">
-                
-                {/* Mac-style Window Header */}
-                <div className="h-10 bg-card border-b border-border flex items-center px-4 gap-4 flex-shrink-0">
-                  <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-[#FF5F56] border border-[#E0443E]" />
-                    <div className="w-3 h-3 rounded-full bg-[#FFBD2E] border border-[#DEA123]" />
-                    <div className="w-3 h-3 rounded-full bg-[#27C93F] border border-[#1AAB29]" />
-                  </div>
-                  <div className="flex-1 flex justify-center items-center gap-3">
-                    <span className="text-[11px] font-semibold text-foreground">Q3_Financial_Report_Final.pdf</span>
-                    <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded">PDF/A</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Download className="w-3.5 h-3.5 text-muted-foreground" />
-                    <MoreHorizontal className="w-3.5 h-3.5 text-muted-foreground" />
-                  </div>
-                </div>
-                
-                {/* Toolbar */}
-                <div className="h-11 bg-card border-b border-border flex items-center px-4 justify-between flex-shrink-0">
-                  <div className="flex items-center gap-1.5">
-                    <div className="p-1.5 bg-primary/10 text-primary rounded-lg border border-primary/20 shadow-sm">
-                      <MousePointer2 className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="p-1.5 text-muted-foreground hover:bg-muted rounded-lg">
-                      <Type className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="p-1.5 text-muted-foreground hover:bg-muted rounded-lg">
-                      <ImageIcon className="w-3.5 h-3.5" />
-                    </div>
-                    <div className="p-1.5 text-muted-foreground hover:bg-muted rounded-lg">
-                      <Square className="w-3.5 h-3.5" />
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 border-l border-border pl-3">
-                    <ZoomOut className="w-3.5 h-3.5 text-muted-foreground" />
-                    <span className="text-[11px] font-medium text-foreground">100%</span>
-                    <ZoomIn className="w-3.5 h-3.5 text-muted-foreground" />
-                  </div>
-                </div>
-
-                {/* Workspace Area */}
-                <div className="flex flex-1 min-h-[300px] sm:min-h-[360px] bg-muted/60">
-                  {/* Left Sidebar (Thumbnails) */}
-                  <div className="w-[100px] hidden sm:flex flex-col gap-3 p-3 border-r border-border bg-card/50 overflow-hidden">
-                    <div className="aspect-[3/4] w-full bg-card rounded shadow-sm border-2 border-primary relative p-1">
-                      <div className="w-full h-1 bg-primary/20 mb-1 rounded-sm" />
-                      <div className="w-3/4 h-1 bg-muted-foreground/30 mb-0.5 rounded-sm" />
-                      <div className="w-1/2 h-1 bg-muted-foreground/30 rounded-sm" />
-                      <div className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-primary rounded-full border-2 border-card flex items-center justify-center">
-                        <span className="text-[8px] font-bold text-white leading-none">1</span>
-                      </div>
-                    </div>
-                    <div className="aspect-[3/4] w-full bg-card/60 rounded border border-border p-1">
-                       <div className="w-full h-8 bg-muted mb-1 rounded-sm" />
-                       <div className="w-full h-1 bg-muted-foreground/30 mb-0.5 rounded-sm" />
-                       <div className="w-full h-1 bg-muted-foreground/30 rounded-sm" />
-                    </div>
-                  </div>
-
-                  {/* Main Document Canvas */}
-                  <div className="flex-1 p-4 sm:p-6 overflow-hidden flex justify-center items-start relative">
-                    {/* The Page */}
-                    <div className="w-full max-w-[280px] bg-card aspect-[1/1.4] rounded shadow-md border border-border p-5 sm:p-6 relative">
-                      
-                      {/* Document Header */}
-                      <div className="flex justify-between items-start mb-6">
-                        <div className="w-8 h-8 bg-primary rounded flex items-center justify-center">
-                          <Zap className="w-4 h-4 text-white" />
-                        </div>
-                        <div className="text-right">
-                          <div className="w-16 h-2 bg-muted rounded-full mb-1 ml-auto" />
-                          <div className="w-10 h-1.5 bg-muted rounded-full ml-auto" />
-                        </div>
-                      </div>
-
-                      {/* Document Title */}
-                      <div className="space-y-1.5 mb-5">
-                        <div className="w-full h-4 bg-foreground/80 rounded-md" />
-                        <div className="w-3/4 h-4 bg-foreground/80 rounded-md" />
-                      </div>
-
-                      {/* Highlighted text block */}
-                      <div className="relative mb-4 group">
-                        <div className="absolute -inset-1.5 border border-primary/40 bg-primary/10 rounded" />
-                        <div className="relative space-y-1.5">
-                          <div className="w-full h-2 bg-muted-foreground/50 rounded-full" />
-                          <div className="w-[95%] h-2 bg-muted-foreground/50 rounded-full" />
-                          <div className="w-[85%] h-2 bg-muted-foreground/50 rounded-full" />
-                        </div>
-                        {/* Fake cursor */}
-                        <div className="absolute bottom-0 right-[15%] w-px h-3 bg-primary animate-pulse" />
-                      </div>
-
-                      {/* Chart block */}
-                      <div className="w-full h-20 bg-muted border border-border rounded-lg mb-4 flex items-end p-2 gap-1.5">
-                        <div className="w-1/4 bg-primary/40 h-[40%] rounded-sm" />
-                        <div className="w-1/4 bg-primary/60 h-[70%] rounded-sm" />
-                        <div className="w-1/4 bg-primary/80 h-[50%] rounded-sm" />
-                        <div className="w-1/4 bg-primary h-[90%] rounded-sm relative">
-                           <div className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-card border border-primary" />
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating Action Chips */}
-              
-              {/* Combine / Merge */}
-              <div className="absolute top-[15%] right-[-10px] sm:right-[-30px] z-20 animate-float-delayed">
-                <div className="flex items-center gap-2.5 bg-card border border-border shadow-xl rounded-xl py-2 px-3">
-                  <div className="w-7 h-7 rounded-lg flex items-center justify-center border border-blue-500/30" style={getCategoryBgStyle(getCategoryById("organize"))}>
-                    <Combine className="w-3.5 h-3.5 text-[#2563EB]" />
-                  </div>
-                  <div className="pr-1">
-                    <p className="text-[12px] font-bold text-foreground leading-tight">Merge</p>
-                    <p className="text-[9px] text-muted-foreground leading-tight">2 files</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Compress */}
-              <div className="absolute bottom-[20%] right-[-5px] sm:right-[-20px] z-20 animate-float-fast">
-                <div className="flex items-center gap-2.5 bg-card border border-border shadow-xl rounded-xl py-2 px-3">
-                  <div className="w-7 h-7 rounded-lg flex items-center justify-center border border-teal-500/30" style={getCategoryBgStyle(getCategoryById("optimize"))}>
-                    <PackageMinus className="w-3.5 h-3.5 text-[#0D9488]" />
-                  </div>
-                  <div className="pr-1">
-                    <p className="text-[12px] font-bold text-foreground leading-tight">Compress</p>
-                    <p className="text-[9px] text-[#0D9488] font-medium leading-tight">-85% size</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Split */}
-              <div className="absolute bottom-[10%] left-2 sm:left-[-20px] z-20 animate-float-slow">
-                <div className="flex items-center gap-2 bg-card border border-border shadow-xl rounded-full py-1.5 px-3">
-                  <Scissors className="w-3 h-3 text-amber-500" />
-                  <span className="text-[11px] font-bold text-foreground">Extract pages</span>
-                </div>
-              </div>
-
-              {/* Edit (Hero Chip) */}
-              <div className="absolute top-[40%] left-[-15px] sm:left-[-40px] z-20 animate-float">
-                <div className="flex items-center gap-2.5 bg-card shadow-2xl rounded-xl py-2.5 px-4 border border-border">
-                  <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center shadow-inner">
-                    <PenLine className="w-3.5 h-3.5 text-white" />
-                  </div>
-                  <div>
-                    <span className="block text-[13px] font-bold text-foreground leading-tight">Edit PDF</span>
-                    <span className="block text-[10px] text-muted-foreground leading-tight">Text & Images</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Success badge */}
-              <div className="absolute top-[5%] left-[20%] sm:left-[10%] z-20 animate-fade-in" style={{ animationDelay: '1s', animationFillMode: 'both' }}>
-                 <div className="flex items-center gap-1.5 bg-emerald-500/10 border border-emerald-500/20 shadow-sm rounded-full py-1 px-2.5">
-                   <CheckCircle2 className="w-3 h-3 text-emerald-500" />
-                   <span className="text-[10px] font-semibold text-emerald-500">Auto-saved</span>
-                 </div>
-              </div>
-
-            </div>
+          </Reveal>
+          <div className="mt-8 grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+            {popular.map((t, i) => (
+              <Reveal key={t.slug} delay={i * 0.05}>
+                <ToolCard tool={t} featured isFavorite={favorites.includes(t.slug)} onToggleFavorite={toggle} />
+              </Reveal>
+            ))}
           </div>
+
+          {((favMounted && favoriteTools.length > 0) || (recentMounted && recentTools.length > 0)) && (
+            <div className="mt-12 grid gap-8">
+              {favMounted && favoriteTools.length > 0 && (
+                <ToolStrip title="Your favourites" icon={<StarIcon className="w-4 h-4 text-amber-500 fill-amber-500" />} tools={favoriteTools} favorites={favorites} toggle={toggle} />
+              )}
+              {recentMounted && recentTools.length > 0 && (
+                <ToolStrip title="Recently used" icon={<Clock className="w-4 h-4" />} tools={recentTools} favorites={favorites} toggle={toggle} />
+              )}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* ════════════════════════════════════════════════════
-          MAIN DASHBOARD
-      ════════════════════════════════════════════════════ */}
-      <div className="max-w-screen-xl mx-auto px-4 sm:px-6 pb-24">
+      <HowItWorks />
 
-          {/* ── Favorites ─────────────────────────────────────────── */}
-          {favMounted && favoriteTools.length > 0 && (
-            <section id="favorites" className="scroll-mt-20 pt-10">
-              <SectionHeading
-                icon={Star}
-                iconBg="rgba(245,158,11,0.15)"
-                iconColor="#F59E0B"
-                title="Favorites"
-                count={favoriteTools.length}
-                countColor="#F59E0B"
-                countBg="rgba(245,158,11,0.15)"
-              />
-              <div className="scroll-strip flex gap-3 pb-2">
-                {favoriteTools.map((tool) => (
-                  <ToolCard
-                    key={tool.slug}
-                    tool={tool}
-                    isFavorite={true}
-                    onToggleFavorite={toggle}
-                    compact
-                  />
-                ))}
-              </div>
-            </section>
-          )}
+      {/* All tools */}
+      <section id="tools" className="scroll-mt-20 pb-16">
+        <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
+          <Reveal>
+            <SectionHeading eyebrow="the whole toolbox" title={`All ${allTools.length} PDF tools`} subtitle="Organize, optimize, convert, edit and secure — everything in one calm place." />
+          </Reveal>
 
-          {/* ── Recently Used ──────────────────────────────────────── */}
-          {recentMounted && recentTools.length > 0 && (
-            <section id="recent" className="scroll-mt-20 pt-10">
-              <SectionHeading
-                icon={Clock}
-                iconBg="var(--muted)"
-                iconColor="var(--muted-foreground)"
-                title="Recently Used"
-                count={recentTools.length}
-              />
-              <div className="scroll-strip flex gap-3 pb-2">
-                {recentTools.map((tool) => (
-                  <ToolCard
-                    key={tool.slug}
-                    tool={tool}
-                    isFavorite={isFavorite(tool.slug)}
-                    onToggleFavorite={toggle}
-                    compact
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-
-          {/* ── Popular Tools ──────────────────────────────────────── */}
-          <section id="popular" className="scroll-mt-20 pt-10">
-            <SectionHeading
-              icon={Sparkles}
-              iconBg="rgba(232,96,122,0.15)"
-              iconColor="#E8607A"
-              title="Most Popular"
-            />
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-              {popularTools.map((tool) => (
-                <ToolCard
-                  key={tool.slug}
-                  tool={tool}
-                  isFavorite={isFavorite(tool.slug)}
-                  onToggleFavorite={toggle}
-                  featured
-                />
-              ))}
-            </div>
-          </section>
-
-          {/* ── Category filter + All Tools ──────────────────────────── */}
-          <section className="pt-12">
-            {/* Divider */}
-            <div className="flex items-center gap-4 mb-6">
-              <div className="flex-1 border-t border-border" />
-              <span className="text-[11px] font-bold uppercase tracking-widest text-muted-foreground flex-shrink-0">
-                All Tools by Category
-              </span>
-              <div className="flex-1 border-t border-border" />
-            </div>
-
-            {/* Category filter chips */}
-            <div className="flex flex-wrap gap-2 mb-8">
+          <div className="sticky top-[58px] z-20 -mx-4 sm:mx-0 mt-10 mb-10 px-4 sm:px-0 py-3 bg-background/85 backdrop-blur-md">
+            <div className="flex gap-2 overflow-x-auto scroll-strip sm:flex-wrap sm:justify-center" role="tablist" aria-label="Filter tools by category">
               <button
-                onClick={() => setActiveCategory("all")}
+                type="button"
+                role="tab"
+                aria-selected={active === "all"}
+                onClick={() => setActive("all")}
                 className={cn(
-                  "h-8 px-3.5 rounded-full text-[12px] font-semibold border transition-all duration-150",
-                  activeCategory === "all"
-                    ? "bg-foreground text-background border-foreground shadow-sm font-bold"
-                    : "bg-card text-muted-foreground border-border hover:border-foreground/40 hover:text-foreground"
+                  "flex-shrink-0 inline-flex items-center gap-2 h-10 px-4 rounded-full border text-[13px] font-semibold transition",
+                  active === "all" ? "bg-foreground text-background border-foreground" : "bg-card border-border text-foreground hover:border-primary/40"
                 )}
               >
-                All categories
+                All tools
               </button>
-              {categories.map((cat) => {
-                const Icon = categoryIcons[cat.id] ?? LayoutGrid;
-                const isActive = activeCategory === cat.id;
+              {categories.map((c) => {
+                const on = active === c.id;
                 return (
                   <button
-                    key={cat.id}
-                    onClick={() => setActiveCategory(cat.id)}
+                    key={c.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={on}
+                    onClick={() => setActive(c.id)}
                     className={cn(
-                      "h-8 px-3.5 rounded-full text-[12px] font-semibold border transition-all duration-150 flex items-center gap-1.5",
-                      isActive
-                        ? "text-white shadow-sm"
-                        : "bg-card text-muted-foreground border-border hover:text-foreground"
+                      "flex-shrink-0 inline-flex items-center gap-2 h-10 pl-3 pr-4 rounded-full border text-[13px] font-semibold transition",
+                      on ? "bg-foreground text-background border-foreground" : "bg-card border-border text-foreground hover:border-primary/40"
                     )}
-                    style={
-                      isActive
-                        ? { backgroundColor: cat.color, borderColor: cat.color }
-                        : { ...getCategoryBgStyle(cat), borderColor: 'var(--border)' }
-                    }
                   >
-                    <Icon className="w-3 h-3 flex-shrink-0" style={{ color: isActive ? "#fff" : cat.color }} />
-                    {cat.label}
+                    <CategoryIcon id={c.id} size={17} />
+                    {c.short}
                   </button>
                 );
               })}
             </div>
+          </div>
 
-            {/* Category sections */}
-            <div className="space-y-14">
-              {filteredCategories.map((cat) => {
-                const catTools = getToolsByCategory(cat.id);
-                return (
-                  <CategorySection
-                    key={cat.id}
-                    category={cat}
-                    tools={catTools}
-                    favorites={favorites}
-                    onToggleFavorite={toggle}
-                  />
-                );
-              })}
-            </div>
-          </section>
-
+          <div className="space-y-16">
+            {shown.map((c) => (
+              <CategorySection key={c.id} category={c} tools={getToolsByCategory(c.id)} favorites={favorites} onToggleFavorite={toggle} />
+            ))}
+          </div>
         </div>
+      </section>
+
+      <PrivacyBand />
+      <FaqSection />
+      <FinalCta />
     </div>
   );
 }

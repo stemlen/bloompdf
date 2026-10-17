@@ -1,4 +1,5 @@
 "use client";
+import { UploadDoodle } from "@/components/art/Illustrations";
 
 import {
   useState,
@@ -366,7 +367,7 @@ export function OrganizePDFTool() {
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
           {!pdfInfo ? (
             <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-[#ECFDF5] flex items-center justify-center mb-3">
+              <div className="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center mb-3">
                  <GripVertical className="w-5 h-5 text-[#10B981]" />
               </div>
               <p className="text-[13px] font-bold text-foreground">No file selected</p>
@@ -375,16 +376,16 @@ export function OrganizePDFTool() {
           ) : (
             <div className="flex flex-col gap-6 p-5">
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-[#F8F8F7] border border-[#E5E5E3] rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-[#ECFDF5] rounded-lg flex items-center justify-center flex-shrink-0">
+                  <div className="w-8 h-8 bg-emerald-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
                     <FileText className="w-4 h-4 text-[#10B981]" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
                     <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
                       {formatFileSize(pdfInfo.size)} 
-                      <span className="text-[#D1D1CE]">•</span> 
+                      <span className="text-muted-foreground/50">•</span> 
                       {pages.length} pages
                     </p>
                   </div>
@@ -392,7 +393,7 @@ export function OrganizePDFTool() {
                 <button
                   onClick={handleRemoveFile}
                   disabled={toolState === "processing"}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-[#A1A19D] hover:text-[#10B981] hover:bg-[#ECFDF5] transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#10B981] hover:bg-emerald-500/10 transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -417,7 +418,7 @@ export function OrganizePDFTool() {
                       <button
                         onClick={() => rotateSelected(270)}
                         disabled={selectedCount === 0 || toolState !== "ready"}
-                        className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-[#111111]/30 transition-all disabled:opacity-40"
+                        className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all disabled:opacity-40"
                       >
                         <RotateCcw className="w-4 h-4" />
                         <span className="text-[11px] font-bold text-center leading-tight">Rotate<br/>Left</span>
@@ -425,7 +426,7 @@ export function OrganizePDFTool() {
                       <button
                         onClick={() => rotateSelected(90)}
                         disabled={selectedCount === 0 || toolState !== "ready"}
-                        className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-[#111111]/30 transition-all disabled:opacity-40"
+                        className="flex flex-col items-center justify-center gap-1.5 p-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all disabled:opacity-40"
                       >
                         <RotateCw className="w-4 h-4" />
                         <span className="text-[11px] font-bold text-center leading-tight">Rotate<br/>Right</span>
@@ -450,7 +451,7 @@ export function OrganizePDFTool() {
                       <button
                          onClick={insertBlankPage}
                          disabled={toolState !== "ready"}
-                         className="w-full flex items-center justify-between px-3 py-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-[#111111]/30 transition-all disabled:opacity-50"
+                         className="w-full flex items-center justify-between px-3 py-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all disabled:opacity-50"
                       >
                          <span className="text-[12px] font-bold">Insert Blank Page</span>
                          <FilePlus className="w-4 h-4" />
@@ -458,7 +459,7 @@ export function OrganizePDFTool() {
                       <button
                          onClick={moveSelectedToBeginning}
                          disabled={selectedCount === 0 || toolState !== "ready"}
-                         className="w-full flex items-center justify-between px-3 py-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-[#111111]/30 transition-all disabled:opacity-50"
+                         className="w-full flex items-center justify-between px-3 py-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all disabled:opacity-50"
                       >
                          <span className="text-[12px] font-bold">Move to Beginning</span>
                          <ArrowUpToLine className="w-4 h-4" />
@@ -466,7 +467,7 @@ export function OrganizePDFTool() {
                       <button
                          onClick={moveSelectedToEnd}
                          disabled={selectedCount === 0 || toolState !== "ready"}
-                         className="w-full flex items-center justify-between px-3 py-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-[#111111]/30 transition-all disabled:opacity-50"
+                         className="w-full flex items-center justify-between px-3 py-3 rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground hover:border-foreground/30 transition-all disabled:opacity-50"
                       >
                          <span className="text-[12px] font-bold">Move to End</span>
                          <ArrowDownToLine className="w-4 h-4" />
@@ -476,7 +477,7 @@ export function OrganizePDFTool() {
 
                   {/* Selection Toggles */}
                   {toolState === "ready" && (
-                    <div className="flex bg-[#F3F3F2] rounded-xl p-1 border border-border mt-2">
+                    <div className="flex bg-muted rounded-xl p-1 border border-border mt-2">
                        <button
                          onClick={selectAll}
                          className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg text-[11px] font-bold text-muted-foreground hover:bg-card hover:text-foreground transition-all disabled:opacity-50"
@@ -524,11 +525,9 @@ export function OrganizePDFTool() {
               <div className="absolute inset-0 flex items-center justify-center">
                  <button 
                    onClick={() => inputRef.current?.click()}
-                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-[#D1D1CE] rounded-3xl hover:border-[#10B981] hover:bg-card/50 transition-all cursor-pointer group"
+                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#10B981] hover:bg-card/50 transition-all cursor-pointer group"
                  >
-                    <div className="w-16 h-16 rounded-2xl bg-card shadow-sm border border-border flex items-center justify-center mb-4 group-hover:scale-110 group-hover:shadow-md transition-all">
-                       <GripVertical className="w-7 h-7 text-[#10B981]" />
-                    </div>
+                    <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
                     <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF to start organizing</h3>
                     <p className="text-[14px] text-muted-foreground">Drag & drop your file anywhere in this space</p>
                  </button>
@@ -536,7 +535,7 @@ export function OrganizePDFTool() {
            ) : toolState === "done" && doneSnapshot ? (
              <div className="max-w-xl mx-auto py-10 space-y-6">
                 <div className="bg-card p-8 rounded-2xl border border-border shadow-sm text-center">
-                   <div className="w-16 h-16 rounded-full bg-[#ECFDF5] flex items-center justify-center mx-auto mb-4">
+                   <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
                      <CheckCircle2 className="w-8 h-8 text-[#10B981]" />
                    </div>
                    <h2 className="text-[24px] font-bold text-foreground mb-2">PDF Organized Successfully!</h2>
@@ -585,9 +584,9 @@ export function OrganizePDFTool() {
                         onClick={() => isInteractive && toggleSelect(page.id)}
                       >
                         {isBlank ? (
-                          <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50/50">
-                            <FilePlus className="w-6 h-6 text-[#A1A19D] mb-2 opacity-50" />
-                            <span className="text-[10px] text-[#A1A19D] font-medium uppercase tracking-wider">Blank Page</span>
+                          <div className="w-full h-full flex flex-col items-center justify-center bg-muted/40">
+                            <FilePlus className="w-6 h-6 text-muted-foreground mb-2 opacity-50" />
+                            <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">Blank Page</span>
                           </div>
                         ) : (
                           /* eslint-disable-next-line @next/next/no-img-element */
@@ -640,9 +639,9 @@ export function OrganizePDFTool() {
                            className={cn(
                              "text-[12px] font-bold px-2 py-0.5 rounded-full transition-colors inline-flex items-center gap-1",
                              isSelected
-                               ? "bg-[#ECFDF5] text-[#10B981]"
+                               ? "bg-emerald-500/10 text-[#10B981]"
                                : "bg-muted text-muted-foreground",
-                             isInteractive && !isSelected && "group-hover:bg-[#E4E4E2] group-hover:text-foreground"
+                             isInteractive && !isSelected && "group-hover:bg-border group-hover:text-foreground"
                            )}
                          >
                            {index + 1}
@@ -659,9 +658,9 @@ export function OrganizePDFTool() {
                     length: Math.min((pdfInfo?.totalPages ?? 0) - pages.length, 6),
                   }).map((_, i) => (
                     <div key={`skel-${i}`} className="flex flex-col gap-2 rounded-xl">
-                      <div className="relative aspect-[1/1.4] bg-[#E4E4E2] rounded-xl shadow-sm overflow-hidden animate-pulse" />
+                      <div className="relative aspect-[1/1.4] bg-border rounded-xl shadow-sm overflow-hidden animate-pulse" />
                       <div className="py-2 flex justify-center">
-                        <div className="w-12 h-5 bg-[#E4E4E2] rounded-full animate-pulse" />
+                        <div className="w-12 h-5 bg-border rounded-full animate-pulse" />
                       </div>
                     </div>
                   ))}
@@ -678,7 +677,7 @@ export function OrganizePDFTool() {
               <p className="text-[12px] font-semibold text-foreground leading-tight">
                 {errorMessage}
               </p>
-              <button onClick={handleDismissError} className="p-1 hover:bg-[#FFC5D3] rounded-lg text-[#E8607A]">
+              <button onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]">
                  <X className="w-4 h-4" />
               </button>
             </div>
@@ -724,8 +723,8 @@ export function OrganizePDFTool() {
                   toolState === "processing"
                     ? "bg-[#10B981]/80 text-white cursor-wait"
                     : !canProcess
-                    ? "bg-muted text-[#A1A19D] cursor-not-allowed border border-border"
-                    : "bg-[#111111] hover:bg-[#333333] text-white shadow-md active:scale-[0.98]"
+                    ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
+                    : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
                 )}
               >
                 {toolState === "processing" ? (

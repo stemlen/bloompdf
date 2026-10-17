@@ -1,4 +1,5 @@
 "use client";
+import { UploadDoodle } from "@/components/art/Illustrations";
 
 import { useState, useRef, useEffect } from "react";
 import {
@@ -387,12 +388,6 @@ export function CropPdfTool() {
           pdfH = cH * mediaBox.height;
         }
 
-        console.log(`[CropPDF] Page ${i + 1}: rotation=${rotationAngle}°`, {
-          crop: { top: crop.top, left: crop.left, width: crop.width, height: crop.height },
-          mediaBox,
-          pdfBox: { pdfX, pdfY, pdfW, pdfH },
-        });
-
         page.setCropBox(pdfX, pdfY, pdfW, pdfH);
         page.setMediaBox(pdfX, pdfY, pdfW, pdfH);
       }
@@ -455,7 +450,7 @@ export function CropPdfTool() {
           ) : (
             <>
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-[#F8F8F7] border border-[#E5E5E3] rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
                     <FileText className="w-4 h-4 text-[#E8607A]" />
@@ -463,14 +458,14 @@ export function CropPdfTool() {
                   <div className="min-w-0">
                     <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
                     <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                      {formatFileSize(pdfInfo.size)} <span className="text-[#D1D1CE]">•</span> {pdfInfo.totalPages} pages
+                      {formatFileSize(pdfInfo.size)} <span className="text-muted-foreground/50">•</span> {pdfInfo.totalPages} pages
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={handleReset}
                   disabled={toolState === "processing"}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-[#A1A19D] hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -479,7 +474,7 @@ export function CropPdfTool() {
               {/* Scope Selection */}
               <div className="space-y-3">
                 <label className="text-[12px] font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#A1A19D]" /> Apply Crop To
+                  <Layers className="w-4 h-4 text-muted-foreground" /> Apply Crop To
                 </label>
                 <div className="space-y-2">
                   <button
@@ -496,7 +491,7 @@ export function CropPdfTool() {
                   >
                     <div className={cn(
                       "w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all",
-                      cropScope === "current" ? "border-[#E8607A] bg-[#E8607A]" : "border-[#D1D1CE] bg-card"
+                      cropScope === "current" ? "border-[#E8607A] bg-[#E8607A]" : "border-border bg-card"
                     )}>
                       {cropScope === "current" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </div>
@@ -524,7 +519,7 @@ export function CropPdfTool() {
                   >
                     <div className={cn(
                       "w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all",
-                      cropScope === "all" ? "border-[#E8607A] bg-[#E8607A]" : "border-[#D1D1CE] bg-card"
+                      cropScope === "all" ? "border-[#E8607A] bg-[#E8607A]" : "border-border bg-card"
                     )}>
                       {cropScope === "all" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </div>
@@ -541,8 +536,8 @@ export function CropPdfTool() {
               </div>
 
               {/* Crop Margins Precision Inputs */}
-              <div className="bg-[#F8F8F7] border border-border rounded-xl p-4 shadow-sm space-y-3">
-                <p className="text-[10px] font-bold text-[#A1A19D] uppercase tracking-wider">Crop Margins (%)</p>
+              <div className="bg-muted border border-border rounded-xl p-4 shadow-sm space-y-3">
+                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Crop Margins (%)</p>
                 <div className="grid grid-cols-2 gap-2.5">
                   {/* Top Margin */}
                   <div className="space-y-1">
@@ -615,11 +610,11 @@ export function CropPdfTool() {
               </div>
 
               {/* Crop Bounding Box Dimensions & Reset All */}
-              <div className="bg-[#F8F8F7] border border-border rounded-xl p-4 text-center shadow-sm space-y-3">
+              <div className="bg-muted border border-border rounded-xl p-4 text-center shadow-sm space-y-3">
                 <div>
-                  <p className="text-[10px] font-bold text-[#A1A19D] uppercase tracking-wider mb-1">Crop Area Size</p>
+                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Crop Area Size</p>
                   <div className="text-[18px] font-mono font-bold text-foreground">
-                    {actualW} <span className="text-[#A1A19D] font-normal mx-1">×</span> {actualH} <span className="text-[12px] font-sans text-muted-foreground font-normal ml-1">pts</span>
+                    {actualW} <span className="text-muted-foreground font-normal mx-1">×</span> {actualH} <span className="text-[12px] font-sans text-muted-foreground font-normal ml-1">pts</span>
                   </div>
                 </div>
                 <button
@@ -653,8 +648,8 @@ export function CropPdfTool() {
                   toolState === "processing"
                     ? "bg-[#E8607A]/80 text-white cursor-wait"
                     : !canProcess
-                    ? "bg-muted text-[#A1A19D] cursor-not-allowed border border-border"
-                    : "bg-[#111111] hover:bg-[#333333] text-white cursor-pointer"
+                    ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
+                    : "bg-primary hover:bg-bloom-600 text-white cursor-pointer"
                 )}
               >
                 {toolState === "processing" ? (
@@ -681,7 +676,7 @@ export function CropPdfTool() {
       >
         {isDragOver && (
           <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-[#FECDD3]">
+            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
               <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
               <p className="text-[15px] font-bold text-foreground">Drop PDF file here</p>
             </div>
@@ -692,11 +687,9 @@ export function CropPdfTool() {
           <div className="flex-1 flex flex-col items-center justify-center">
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-[#D1D1CE] rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
+              className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
             >
-              <div className="w-16 h-16 rounded-2xl bg-card shadow-sm border border-border flex items-center justify-center mb-4 group-hover:scale-110 group-hover:shadow-md transition-all">
-                <Crop className="w-7 h-7 text-[#E8607A]" />
-              </div>
+              <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
               <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF Document</h3>
               <p className="text-[14px] text-muted-foreground">Interactively crop pages with precision</p>
             </button>
@@ -704,7 +697,7 @@ export function CropPdfTool() {
         ) : toolState === "done" && resultBlobUrl ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 animate-slide-up">
             <div className="w-full max-w-md bg-card rounded-3xl p-8 border border-border shadow-sm text-center">
-              <div className="w-16 h-16 bg-[#ECFDF5] rounded-2xl flex items-center justify-center mx-auto mb-5 border border-[#10B981]/20 shadow-inner">
+              <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto mb-5 border border-[#10B981]/20 shadow-inner">
                 <CheckCircle2 className="w-8 h-8 text-[#10B981]" />
               </div>
               <h2 className="text-[24px] font-bold text-foreground mb-2">PDF Cropped Successfully!</h2>
@@ -733,7 +726,7 @@ export function CropPdfTool() {
             <div className="px-6 py-3 border-b border-border bg-card flex flex-wrap items-center justify-between gap-3 flex-shrink-0 z-20 shadow-sm">
               <div className="flex items-center gap-2">
                 <h3 className="text-[14px] font-bold text-foreground flex items-center gap-2">
-                  <LayoutGrid className="w-4 h-4 text-[#A1A19D]" /> Page Preview Workspace
+                  <LayoutGrid className="w-4 h-4 text-muted-foreground" /> Page Preview Workspace
                 </h3>
               </div>
 
@@ -741,7 +734,7 @@ export function CropPdfTool() {
               <div className="flex items-center gap-4">
                 {/* Page Selector */}
                 {thumbnails.length > 0 && (
-                  <div className="flex items-center gap-2 bg-[#F8F8F7] border border-border rounded-xl px-2 py-1">
+                  <div className="flex items-center gap-2 bg-muted border border-border rounded-xl px-2 py-1">
                     <button
                       onClick={() => setCurrentPreviewSlide((p) => Math.max(0, p - 1))}
                       disabled={currentPreviewSlide === 0}
@@ -765,7 +758,7 @@ export function CropPdfTool() {
                 )}
 
                 {/* Zoom Controls */}
-                <div className="flex items-center bg-[#F8F8F7] border border-border rounded-xl p-1 gap-1">
+                <div className="flex items-center bg-muted border border-border rounded-xl p-1 gap-1">
                   <button
                     onClick={() => setZoom((z) => Math.max(50, z - 25))}
                     disabled={zoom <= 50}
@@ -788,7 +781,7 @@ export function CropPdfTool() {
                 {zoom !== 100 && (
                   <button
                     onClick={() => setZoom(100)}
-                    className="h-8 px-2.5 bg-[#F8F8F7] border border-border rounded-xl text-[12px] font-bold text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                    className="h-8 px-2.5 bg-muted border border-border rounded-xl text-[12px] font-bold text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
                     title="Reset zoom to fit"
                   >
                     <Maximize2 className="w-3.5 h-3.5" /> Fit
