@@ -7,7 +7,7 @@ import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
 import { formatFileSize } from "@/lib/utils";
 import {
   FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ResultCard, Section,
-  Segmented, Stage, UploadZone, Workspace, inputClass, useJob, PanelIntro,
+  Segmented, Stage, UploadZone, Workspace, inputClass, useJob,
 } from "./kit";
 
 const LEVELS: { value: CompressionLevel; label: string; hint: string }[] = [
@@ -49,6 +49,7 @@ export function CompressPDFTool() {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -73,7 +74,6 @@ export function CompressPDFTool() {
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a PDF to see compression options." />}
           {file && (
             <>
               <FileRow name={file.name} size={file.size} meta={pages ? `${pages} pages` : undefined} onRemove={job.status === "working" ? undefined : reset} />

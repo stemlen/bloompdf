@@ -1,10 +1,10 @@
-# 🌸 BloomPDF — free, private PDF tools in your browser
+# BloomPDF — free, private PDF tools in your browser
 
 BloomPDF is a suite of 29 PDF tools built with **Next.js 15**, **React 19** and **Tailwind CSS**. Every tool runs **entirely in the browser**: files are never uploaded, and there are no servers, API keys or accounts. The site is a static export that deploys to Cloudflare Pages (or any static host).
 
 ---
 
-## ✨ Tools
+## Tools
 
 | Category | Tools |
 | --- | --- |
@@ -26,17 +26,22 @@ Scan to PDF (OpenCV) and OCR (Tesseract) download their open-source engines from
 
 ---
 
-## 🎨 Design system
+## Design system
 
-- Logo, doodles and illustrations are hand-written SVG components in `src/components/art/` (`Logo`, `Doodles`, `Illustrations`, `CategoryIcon`, `PageHero`).
-- Tool icons (`src/components/icons/ToolIcons.tsx`) are tinted with their category colour and brighten automatically in dark mode.
-- Fonts: Inter (UI) + Caveat (hand-written accents), self-hosted via `next/font`.
-- Theme colours are CSS variables in `src/app/globals.css`; Tailwind opacity modifiers (`bg-primary/10`) work through `color-mix`.
-- Tool screens share the building blocks in `src/components/tools/kit.tsx`.
+Plain and document-like: a white page, large readable text, hairline rules, and one accent colour taken from the logo. The aim is that someone who has never edited a PDF can finish a task without help.
+
+- **Home page** (`src/app/page.tsx`, `src/components/landing/`): choose a file and see the tools that fit it. `src/lib/handoff.ts` passes the file on to the tool you pick.
+- **Tool screens** (`src/components/tools/`): the document is on the left, the choices on the right and the main button at the bottom right. Only the start screen shows until a file is chosen. New tools should use the parts in `kit.tsx`; the layout itself is the `.ws` classes in `globals.css`.
+- **Search** (`Ctrl/⌘ + K`): matches everyday words such as "make smaller", using the tags in `src/lib/tools.ts`.
+- **Tool page copy**: the "How it works" steps are in `src/lib/toolSteps.ts`; FAQs and metadata are in `src/lib/seoData.ts`.
+- **Logo and tool icons** are the original artwork (`public/BloomPDF.png`, `public/logo.png`, `src/components/icons/ToolIcons.tsx`). `public/brand/` holds trimmed copies of the logo for the light and dark themes.
+- **Font**: Atkinson Hyperlegible Next, made by the Braille Institute for legibility, served from `src/fonts/` (SIL Open Font License).
+- **Colours** are CSS variables in `src/app/globals.css`, with light and dark values.
+- **Home page screenshots** are taken from the real tools. After changing how a tool looks, run `npm run build && npm run screens && npm run build`.
 
 ---
 
-## 🚀 Development
+## Development
 
 ```bash
 npm install
@@ -53,9 +58,9 @@ No environment variables or API keys are needed.
 
 ---
 
-## ✅ Testing
+## Testing
 
-End-to-end tests drive every tool in a real Chromium against the static build, check the downloaded files (page counts, encryption, DOCX/XLSX/PPTX contents) and smoke-test every page in light, dark and mobile layouts.
+End-to-end tests drive every tool in a real Chromium against the static build, check the downloaded files (page counts, encryption, DOCX/XLSX/PPTX contents) and smoke-test every page in light, dark and mobile layouts. They also run accessibility checks (axe) on the pages and on the tools with a file open.
 
 ```bash
 npm run fixtures            # generate sample PDF/DOCX/XLSX/PPTX/... inputs into tests/fixtures
@@ -68,6 +73,6 @@ The OCR and Scan to PDF tests need network access to download their engines.
 
 ---
 
-## 📄 License
+## License
 
 MIT — see LICENSE. A product by [Stemlen](https://stemlen.com).

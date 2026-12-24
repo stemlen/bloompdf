@@ -7,7 +7,7 @@
 
 import { PDFDocument } from "@cantoo/pdf-lib";
 
-export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024; // 50 MB
+export const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
 
 export interface SplitRange {
   start: number; // 1-indexed
@@ -24,7 +24,7 @@ export function validatePDFFile(file: File): string | null {
     return `"${file.name}" is not a valid PDF file.`;
   }
   if (file.size > MAX_FILE_SIZE_BYTES) {
-    return `"${file.name}" exceeds the maximum file size of 50 MB.`;
+    return `"${file.name}" exceeds the maximum file size of 100 MB.`;
   }
   return null;
 }

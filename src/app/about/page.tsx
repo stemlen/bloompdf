@@ -1,31 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { PageHero } from "@/components/art/PageHero";
-import { GardenIllustration } from "@/components/art/Illustrations";
-import { LogoMark } from "@/components/art/Logo";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { tools } from "@/lib/tools";
-import {
-  ShieldCheck,
-  Zap,
-  Lock,
-  Building2,
-  ExternalLink,
-  Globe,
-  Cpu,
-  CheckCircle2,
-  ArrowRight,
-  Sparkles,
-  Layers,
-  FileCheck,
-  Server,
-  Award,
-  Users,
-  Code2,
-  Mail,
-  Github,
-  Linkedin
-} from "lucide-react";
 
 export const metadata: Metadata = {
   title: "About Us | BloomPDF — A Product by Stemlen",
@@ -33,329 +10,96 @@ export const metadata: Metadata = {
     "Learn about BloomPDF and Stemlen Private Limited. Discover our mission to provide private, high-performance, client-side document tools for everyone.",
 };
 
+const FACTS: [string, React.ReactNode][] = [
+  ["Company", "Stemlen Private Limited"],
+  ["Registered in", "Telangana, India"],
+  ["CIN", "U62011TS2026PTC210559"],
+  ["Website", <a key="w" href="https://stemlen.com" className="link">stemlen.com</a>],
+  ["Source code", <a key="s" href="https://github.com/stemlen/bloompdf" className="link">GitHub, MIT licence</a>],
+];
+
+const PRODUCTS = [
+  {
+    name: "Fairlx",
+    href: "https://fairlx.com",
+    text: "Project management for engineering teams, with AI built in.",
+    logo: <Image src="https://fairlx.com/Logo.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" unoptimized />,
+  },
+  {
+    name: "School Stacker",
+    href: "https://schoolstacker.app",
+    text: "Admissions, exams, fees and parent portals for schools.",
+    logo: <Image src="https://schoolstacker.app/images/SchoolStackerLogo.svg" alt="" width={40} height={40} className="h-10 w-10 object-contain" unoptimized />,
+  },
+];
+
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-background text-foreground">
-      
-      <PageHero
-        eyebrow="hello from stemlen"
-        title="PDF tools that respect"
-        accent="your privacy."
-        subtitle="BloomPDF is Stemlen's free, open-source document toolkit. Every tool runs right in your browser, so your files never leave your device — no uploads, no accounts, no catch."
-        illustration={<GardenIllustration className="w-full h-auto" />}
-      >
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl">
-          {[
-            { v: `${tools.length}`, l: "Browser PDF tools", c: "text-foreground" },
-            { v: "100%", l: "Free & open source", c: "text-emerald-600 dark:text-emerald-400" },
-            { v: "0", l: "Files uploaded", c: "text-primary" },
-            { v: "MIT", l: "Licensed", c: "text-sky-600 dark:text-sky-400" },
-          ].map((m) => (
-            <div key={m.l} className="rounded-2xl border border-border bg-card/80 backdrop-blur px-4 py-3.5 shadow-sm">
-              <p className={`text-[26px] font-extrabold tracking-tight ${m.c}`}>{m.v}</p>
-              <p className="text-[12px] text-muted-foreground font-medium">{m.l}</p>
-            </div>
-          ))}
-        </div>
-      </PageHero>
+    <>
+      <PageHeader title="PDF tools that respect your privacy">
+        BloomPDF is a free set of {tools.length} PDF tools, made by Stemlen. It&apos;s built so that your documents never have to leave your device.
+      </PageHeader>
 
-      {/* ═════════════════════════════════════════════════════════════════════
-          2. THE STEMLEN STORY & CORPORATE MISSION
-      ═════════════════════════════════════════════════════════════════════ */}
-      <section className="py-20 border-b border-border">
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
-          
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            
-            {/* Left side text (7 cols) */}
-            <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 text-primary font-bold text-[13px] uppercase tracking-wider">
-                <Globe className="w-4 h-4" />
-                About STEMLEN
-              </div>
-              
-              <h2 className="text-[32px] sm:text-[42px] font-bold text-foreground tracking-tight leading-tight">
-                Architecting modern software for the digital frontier.
-              </h2>
-              
-              <p className="text-[16px] text-muted-foreground leading-relaxed">
-                Incorporated as <strong>STEMLEN PRIVATE LIMITED</strong> (CIN: U62011TS2026PTC210559), Stemlen is a forward-thinking technology enterprise headquartered in Telangana, India. Our core engineering focus centers on building high-impact software systems, scalable enterprise resource planning (ERP) platforms, and browser-first utility platforms.
-              </p>
-
-              <p className="text-[16px] text-muted-foreground leading-relaxed">
-                We believe that software should be fast, elegant, and uncompromisingly respectful of user privacy. With products ranging from educational management infrastructure (<strong>School Stacker</strong>) to open-source AI project management platforms (<strong>Fairlx</strong>) and professional document workspaces (<strong>BloomPDF</strong>), Stemlen continues to push the boundaries of modern web technologies.
-              </p>
-
-              <div className="pt-4 flex flex-wrap gap-4">
-                <a
-                  href="https://stemlen.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 bg-foreground text-background font-semibold text-[14px] px-6 py-3 rounded-xl shadow-md hover:opacity-90 transition-opacity"
-                >
-                  Visit Official Website (Stemlen.com)
-                  <ExternalLink className="w-4 h-4" />
-                </a>
-              </div>
-            </div>
-
-            {/* Right side glass card (5 cols) */}
-            <div className="lg:col-span-5">
-              <div className="bg-card border border-border/80 rounded-3xl p-8 shadow-2xl relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none" />
-                
-                {/* Stemlen Logo Header */}
-                <div className="mb-6 pb-6 border-b border-border flex flex-col items-start gap-4">
-                  <div className="bg-black p-3.5 rounded-2xl border border-white/10 shadow-md">
-                    <Image
-                      src="https://stemlen.com/logo.png"
-                      alt="Stemlen Logo"
-                      width={180}
-                      height={50}
-                      className="h-12 w-auto object-contain"
-                      unoptimized
-                    />
-                  </div>
-                  <div>
-                    <h3 className="text-[18px] font-extrabold text-foreground tracking-tight">STEMLEN PRIVATE LIMITED</h3>
-                    <p className="text-[12px] text-muted-foreground font-medium mt-0.5">Reg. No: 210559 · Telangana, India</p>
-                  </div>
-                </div>
-
-                <div className="space-y-4 text-[13.5px]">
-                  <div className="flex justify-between py-2 border-b border-border/60">
-                    <span className="text-muted-foreground font-medium">Company Status</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Active Private Limited
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-border/60">
-                    <span className="text-muted-foreground font-medium">Primary Industry</span>
-                    <span className="font-semibold text-foreground">Software Engineering & Tech</span>
-                  </div>
-                  <div className="flex justify-between py-2 border-b border-border/60">
-                    <span className="text-muted-foreground font-medium">Open Source Software</span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400">100% Free & Open Source</span>
-                  </div>
-                  <div className="flex justify-between py-2">
-                    <span className="text-muted-foreground font-medium">Official Portal</span>
-                    <a href="https://stemlen.com" target="_blank" rel="noopener noreferrer" className="font-bold text-primary hover:underline">
-                      stemlen.com
-                    </a>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* ═════════════════════════════════════════════════════════════════════
-          3. BLOOMPDF ARCHITECTURE & PRIVACY MANIFESTO
-      ═════════════════════════════════════════════════════════════════════ */}
-      <section className="py-20 bg-muted/30 border-b border-border">
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
-          
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <div className="inline-flex items-center gap-2 text-emerald-600 dark:text-emerald-400 font-bold text-[13px] uppercase tracking-wider mb-3">
-              <ShieldCheck className="w-4 h-4" />
-              Privacy Manifesto
-            </div>
-            <h2 className="text-[32px] sm:text-[44px] font-extrabold text-foreground tracking-tight">
-              Why BloomPDF is Built Different.
-            </h2>
-            <p className="text-[16.5px] text-muted-foreground mt-4 leading-relaxed">
-              Traditional online PDF tools upload your sensitive legal contracts, tax documents, and personal IDs to third-party cloud servers. BloomPDF changes everything.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            {/* Pillar 1 */}
-            <div className="bg-card border border-border/80 rounded-3xl p-8 shadow-xs hover:shadow-xl transition-all group">
-              <div className="w-12 h-12 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-6 border border-blue-500/20 group-hover:scale-110 transition-transform">
-                <Cpu className="w-6 h-6" />
-              </div>
-              <h3 className="text-[19px] font-bold text-foreground mb-3">WebAssembly Engine</h3>
-              <p className="text-[14px] text-muted-foreground leading-relaxed">
-                All PDF merging, splitting, OCR, compression, and rendering are performed locally inside your web browser using compiled WebAssembly modules for desktop-class speed.
-              </p>
-            </div>
-
-            {/* Pillar 2 */}
-            <div className="bg-card border border-border/80 rounded-3xl p-8 shadow-xs hover:shadow-xl transition-all group">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-6 border border-emerald-500/20 group-hover:scale-110 transition-transform">
-                <Lock className="w-6 h-6" />
-              </div>
-              <h3 className="text-[19px] font-bold text-foreground mb-3">Zero Server Uploads</h3>
-              <p className="text-[14px] text-muted-foreground leading-relaxed">
-                Your PDF bytes never leave your machine memory. No data is stored, cached, or transferred across any external server infrastructure.
-              </p>
-            </div>
-
-            {/* Pillar 3 */}
-            <div className="bg-card border border-border/80 rounded-3xl p-8 shadow-xs hover:shadow-xl transition-all group">
-              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6 border border-primary/20 group-hover:scale-110 transition-transform">
-                <Zap className="w-6 h-6" />
-              </div>
-              <h3 className="text-[19px] font-bold text-foreground mb-3">Zero Friction & Watermarks</h3>
-              <p className="text-[14px] text-muted-foreground leading-relaxed">
-                Enjoy unlimited document operations without mandatory sign-ups, hidden paywalls, subscription tiers, or intrusive branding watermarks.
-              </p>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* ═════════════════════════════════════════════════════════════════════
-          4. STEMLEN PRODUCT ECOSYSTEM SHOWCASE
-      ═════════════════════════════════════════════════════════════════════ */}
-      <section className="py-20 border-b border-border">
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
-          
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-[32px] sm:text-[44px] font-extrabold text-foreground tracking-tight">
-              The Stemlen Product Ecosystem
-            </h2>
-            <p className="text-[16.5px] text-muted-foreground mt-3">
-              Explore our portfolio of digital platforms designed for productivity and enterprise management.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            
-            {/* Product 1: BloomPDF */}
-            <div className="bg-card border border-primary/30 rounded-3xl p-8 shadow-xs flex flex-col justify-between hover:shadow-xl transition-all">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center p-2 shadow-xs">
-                    <LogoMark size={32} />
-                  </div>
-                  <span className="text-[11px] font-extrabold uppercase bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded-full">
-                    PDF Toolkit
-                  </span>
-                </div>
-                <h3 className="text-[22px] font-bold text-foreground mb-2">BloomPDF</h3>
-                <p className="text-[14px] text-muted-foreground leading-relaxed mb-6">
-                  The client-side PDF utility suite with 29+ tools for merging, editing, converting, compressing, and protecting documents.
-                </p>
-              </div>
-              <Link
-                href="/"
-                className="inline-flex items-center gap-2 text-primary font-bold text-[14px] hover:underline"
-              >
-                Launch BloomPDF Workspace <ArrowRight className="w-4 h-4" />
+      <section className="border-t border-border py-14 sm:py-20">
+        <div className="wrap grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <h2 className="h2">Why we made it</h2>
+          <div className="max-w-[62ch] space-y-5 text-[18px]">
+            <p>Most online PDF sites work by copying your file to their computers, changing it there and sending it back. That&apos;s a lot of trust to ask for when the file is a contract, a tax form or a copy of your passport.</p>
+            <p>Modern browsers are powerful enough to do that work themselves. BloomPDF opens, changes and saves your file inside the browser tab. We never receive it, so there&apos;s nothing for us to store or lose.</p>
+            <p>There are no accounts, paid plans or watermarks. The code is open source, so anyone can check that it does what we say.</p>
+            <p>
+              <Link href="/#tools" className="btn-primary mt-2 no-underline">
+                See all the tools
               </Link>
-            </div>
-
-            {/* Product 2: Fairlx (FLAGSHIP - IN MIDDLE - Blue/Purple Theme) */}
-            <div className="bg-card border-2 border-blue-500/40 rounded-3xl p-8 shadow-xl relative overflow-hidden flex flex-col justify-between hover:border-blue-500 transition-all">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl pointer-events-none" />
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center p-2 shadow-xs">
-                    <Image src="https://fairlx.com/Logo.png" alt="Fairlx Logo" width={36} height={36} className="w-8 h-8 object-contain" unoptimized />
-                  </div>
-                  <span className="text-[11px] font-extrabold uppercase bg-blue-600 text-white px-3 py-1 rounded-full shadow-md">
-                    Flagship AI Platform
-                  </span>
-                </div>
-                <h3 className="text-[22px] font-bold text-foreground mb-2">Fairlx</h3>
-                <p className="text-[14px] text-muted-foreground leading-relaxed mb-6">
-                  AI-powered project management platform for modern engineering teams and collaborative task orchestration.
-                </p>
-              </div>
-              <a
-                href="https://fairlx.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-blue-600 dark:text-blue-400 font-bold text-[14px] hover:underline"
-              >
-                Explore Fairlx (fairlx.com) <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-
-            {/* Product 3: School Stacker (Electric Lime #8CFF2E Theme) */}
-            <div className="bg-card border border-[#8CFF2E]/40 rounded-3xl p-8 shadow-xs flex flex-col justify-between hover:shadow-xl transition-all">
-              <div>
-                <div className="flex items-center justify-between mb-6">
-                  <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center p-2 shadow-xs">
-                    <Image src="https://schoolstacker.app/images/SchoolStackerLogo.svg" alt="School Stacker Logo" width={36} height={36} className="w-8 h-8 object-contain" unoptimized />
-                  </div>
-                  <span className="text-[11px] font-extrabold uppercase bg-[#8CFF2E]/15 text-[#67BD01] dark:text-[#8CFF2E] border border-[#8CFF2E]/30 px-3 py-1 rounded-full">
-                    Enterprise ERP
-                  </span>
-                </div>
-                <h3 className="text-[22px] font-bold text-foreground mb-2">School Stacker</h3>
-                <p className="text-[14px] text-muted-foreground leading-relaxed mb-6">
-                  Enterprise school ERP management software empowering educational institutions with admissions, exams, fees, and portals.
-                </p>
-              </div>
-              <a
-                href="https://schoolstacker.app"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 text-[#67BD01] dark:text-[#8CFF2E] font-bold text-[14px] hover:underline"
-              >
-                Explore School Stacker (schoolstacker.app) <ExternalLink className="w-4 h-4" />
-              </a>
-            </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* ═════════════════════════════════════════════════════════════════════
-          5. CORPORATE CONTACT & INQUIRIES
-      ═════════════════════════════════════════════════════════════════════ */}
-      <section className="py-20">
-        <div className="max-w-screen-xl mx-auto px-4 sm:px-6">
-          <div className="bg-gradient-to-r from-card via-card/90 to-muted/40 border border-border rounded-3xl p-8 sm:p-14 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="max-w-2xl space-y-3">
-              <h2 className="text-[28px] sm:text-[36px] font-extrabold text-foreground tracking-tight">
-                Have questions or enterprise inquiries?
-              </h2>
-              <p className="text-[15.5px] text-muted-foreground leading-relaxed">
-                Get in touch with the engineering team at Stemlen Private Limited for custom integrations, partnerships, or corporate support.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3 flex-shrink-0">
-              <a
-                href="mailto:info@stemlen.com"
-                className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground font-bold text-[14px] px-5 py-3 rounded-xl shadow-lg hover:shadow-primary/25 hover:scale-[1.02] transition-all"
-              >
-                <Mail className="w-4 h-4" />
-                info@stemlen.com
-              </a>
-              <a
-                href="https://github.com/stemlen/bloompdf"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-card border border-border text-foreground font-bold text-[14px] px-5 py-3 rounded-xl hover:bg-muted transition-all"
-              >
-                <Github className="w-4 h-4" />
-                GitHub Repo
-              </a>
-              <a
-                href="https://www.linkedin.com/company/stemlen/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 bg-card border border-border text-foreground font-bold text-[14px] px-5 py-3 rounded-xl hover:bg-muted transition-all"
-              >
-                <Linkedin className="w-4 h-4" />
-                LinkedIn
-              </a>
-            </div>
+            </p>
           </div>
         </div>
       </section>
 
-    </div>
+      <section className="border-t border-border bg-muted py-14 sm:py-20">
+        <div className="wrap grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <div>
+            <h2 className="h2">Who we are</h2>
+            <p className="mt-4 max-w-[48ch] text-[17px] text-muted-foreground">Stemlen builds software for businesses and schools, along with browser-based tools like this one. We think software should be fast, clear and careful with people&apos;s privacy.</p>
+          </div>
+          <dl className="self-start border-t border-border">
+            {FACTS.map(([label, value]) => (
+              <div key={label} className="grid gap-x-6 border-b border-border py-4 text-[17px] sm:grid-cols-[180px_1fr]">
+                <dt className="text-muted-foreground">{label}</dt>
+                <dd className="font-semibold">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      </section>
+
+      <section className="border-t border-border py-14 sm:py-20">
+        <div className="wrap grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
+          <h2 className="h2">Our other work</h2>
+          <ul className="-mx-3">
+            {PRODUCTS.map((p) => (
+              <li key={p.name}>
+                <a href={p.href} className="flex items-center gap-5 rounded-xl p-3 hover:bg-muted">
+                  <span className="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-lg border border-border bg-white">{p.logo}</span>
+                  <span>
+                    <span className="block text-[18px] font-semibold">{p.name}</span>
+                    <span className="block text-[16px] text-muted-foreground">{p.text}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="border-t border-border py-14">
+        <div className="wrap flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+          <p className="text-[20px] font-semibold">Questions, or want to work with us?</p>
+          <Link href="/contact" className="btn-secondary">
+            Contact us
+          </Link>
+        </div>
+      </section>
+    </>
   );
 }

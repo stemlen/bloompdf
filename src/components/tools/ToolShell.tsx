@@ -1,160 +1,115 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, type ComponentType } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { LucideIcon } from "lucide-react";
-import {
-  ChevronRight, Star, Info,
-  Combine, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine,
-  PackageMinus, Wrench, ScanText, Image as ImageIcon, FileText, Table, Globe,
-  ImageDown, FileEdit, Monitor, Sheet, Archive, PenLine, RotateCw,
-  Hash, Droplets, Crop, ClipboardList,
-} from "lucide-react";
+import { ChevronRight, Loader2, Star } from "lucide-react";
 import type { Tool } from "@/lib/tools";
-import { getCategoryById, getCategoryBgStyle } from "@/lib/categories";
+import { getCategoryById } from "@/lib/categories";
 import { useFavorites } from "@/lib/hooks/useFavorites";
 import { useRecent } from "@/lib/hooks/useRecent";
-import { MergePDFTool } from "./MergePDFTool";
-import { CompressPDFTool } from "./CompressPDFTool";
-import { ImageToPDFTool } from "./ImageToPDFTool";
-import { SplitPDFTool } from "./SplitPDFTool";
-import { RemovePagesTool } from "./RemovePagesTool";
-import { RotatePDFTool } from "./RotatePDFTool";
-import { ExtractPagesTool } from "./ExtractPagesTool";
-import { OrganizePDFTool } from "./OrganizePDFTool";
-import { AddPageNumbersTool } from "./AddPageNumbersTool";
-import { AddWatermarkTool } from "./AddWatermarkTool";
-import { CropPdfTool } from "./CropPdfTool";
-import { ScanToPDFTool } from "./ScanToPDFTool";
-import { HtmlToPdfTool } from "./HtmlToPdfTool";
-import { PptxToPdfTool } from "./PptxToPdfTool";
-import { WordToPdfTool } from "./WordToPdfTool";
-import { ExcelToPdfTool } from "./ExcelToPdfTool";
-import { OCRPDFTool } from "./OCRPDFTool";
-import { RepairPDFTool } from "./RepairPDFTool";
-import { FormsTool } from "./FormsTool";
-import { MarkdownToPdfTool } from "./MarkdownToPdfTool";
-import { TextToPdfTool } from "./TextToPdfTool";
-import { ProtectPdfTool } from "./ProtectPdfTool";
-import { UnlockPdfTool } from "./UnlockPdfTool";
-import { PdfToImageTool } from "./PdfToImageTool";
-import { PdfToOfficeTool } from "./PdfToOfficeTool";
-import { PdfToPdfaTool } from "./PdfToPdfaTool";
+import { deliverHandoff } from "@/lib/handoff";
 import { ToolIcon } from "@/components/icons/ToolIcons";
-import { cn } from "@/lib/utils";
-import { Shield } from "@/components/art/Doodles";
 import { ToolContext } from "./ToolContext";
+import { cn } from "@/lib/utils";
 
-/** Tools built on the shared kit, which lay out naturally on small screens. */
-const FLOW_TOOLS = new Set([
-  "compress-pdf", "protect-pdf", "unlock-pdf", "word-to-pdf", "powerpoint-to-pdf", "excel-to-pdf",
-  "html-to-pdf", "text-to-pdf", "pdf-to-jpg", "pdf-to-word", "pdf-to-excel", "pdf-to-powerpoint", "pdf-to-pdfa", "pdf-forms",
-]);
+const Loading = () => (
+  <div className="flex min-h-[420px] flex-1 items-center justify-center gap-3 bg-muted text-muted-foreground" role="status">
+    <Loader2 className="h-5 w-5 animate-spin" /> Getting the tool ready…
+  </div>
+);
 
-const iconMap: Record<string, LucideIcon> = {
-  Combine, Scissors, Trash2, FileOutput, LayoutGrid, ScanLine,
-  PackageMinus, Wrench, ScanText, Image: ImageIcon, FileText, Table, Globe,
-  ImageDown, FileEdit, Monitor, Sheet, Archive, PenLine, RotateCw,
-  Hash, Droplets, Crop, ClipboardList,
-  PresentationIcon: Monitor,
+/** Each tool is its own download, so a page only loads the code it needs. */
+const load = (get: () => Promise<ComponentType>) => dynamic(() => get().then((c) => ({ default: c })), { ssr: false, loading: Loading });
+
+const office = (target: "word" | "excel" | "powerpoint") =>
+  load(async () => {
+    const { PdfToOfficeTool } = await import("./PdfToOfficeTool");
+    const Tool = () => <PdfToOfficeTool target={target} />;
+    return Tool;
+  });
+
+const TOOLS: Record<string, ComponentType> = {
+  "merge-pdf": load(async () => (await import("./MergePDFTool")).MergePDFTool),
+  "split-pdf": load(async () => (await import("./SplitPDFTool")).SplitPDFTool),
+  "remove-pages": load(async () => (await import("./RemovePagesTool")).RemovePagesTool),
+  "extract-pages": load(async () => (await import("./ExtractPagesTool")).ExtractPagesTool),
+  "organize-pdf": load(async () => (await import("./OrganizePDFTool")).OrganizePDFTool),
+  "scan-to-pdf": load(async () => (await import("./ScanToPDFTool")).ScanToPDFTool),
+  "compress-pdf": load(async () => (await import("./CompressPDFTool")).CompressPDFTool),
+  "repair-pdf": load(async () => (await import("./RepairPDFTool")).RepairPDFTool),
+  "ocr-pdf": load(async () => (await import("./OCRPDFTool")).OCRPDFTool),
+  "jpg-to-pdf": load(async () => (await import("./ImageToPDFTool")).ImageToPDFTool),
+  "word-to-pdf": load(async () => (await import("./WordToPdfTool")).WordToPdfTool),
+  "powerpoint-to-pdf": load(async () => (await import("./PptxToPdfTool")).PptxToPdfTool),
+  "excel-to-pdf": load(async () => (await import("./ExcelToPdfTool")).ExcelToPdfTool),
+  "html-to-pdf": load(async () => (await import("./HtmlToPdfTool")).HtmlToPdfTool),
+  "markdown-to-pdf": load(async () => (await import("./MarkdownToPdfTool")).MarkdownToPdfTool),
+  "text-to-pdf": load(async () => (await import("./TextToPdfTool")).TextToPdfTool),
+  "pdf-to-jpg": load(async () => (await import("./PdfToImageTool")).PdfToImageTool),
+  "pdf-to-word": office("word"),
+  "pdf-to-excel": office("excel"),
+  "pdf-to-powerpoint": office("powerpoint"),
+  "pdf-to-pdfa": load(async () => (await import("./PdfToPdfaTool")).PdfToPdfaTool),
+  "rotate-pdf": load(async () => (await import("./RotatePDFTool")).RotatePDFTool),
+  "add-page-numbers": load(async () => (await import("./AddPageNumbersTool")).AddPageNumbersTool),
+  "add-watermark": load(async () => (await import("./AddWatermarkTool")).AddWatermarkTool),
+  "crop-pdf": load(async () => (await import("./CropPdfTool")).CropPdfTool),
+  "pdf-forms": load(async () => (await import("./FormsTool")).FormsTool),
+  "protect-pdf": load(async () => (await import("./ProtectPdfTool")).ProtectPdfTool),
+  "unlock-pdf": load(async () => (await import("./UnlockPdfTool")).UnlockPdfTool),
 };
 
-interface ToolShellProps {
-  tool: Tool;
-}
-
-export function ToolShell({ tool }: ToolShellProps) {
+export function ToolShell({ tool }: { tool: Tool }) {
   const category = getCategoryById(tool.categoryId);
-  const { isFavorite, toggle, mounted: favMounted } = useFavorites();
+  const { isFavorite, toggle, mounted } = useFavorites();
   const { addRecent } = useRecent();
+  const frame = useRef<HTMLDivElement>(null);
+  const saved = isFavorite(tool.slug);
+  const Component = TOOLS[tool.slug];
 
-
-  // Track this tool as recently used
   useEffect(() => {
     addRecent(tool.slug);
   }, [tool.slug, addRecent]);
 
-
-  const Icon = iconMap[tool.icon] ?? FileText;
-  const fav = isFavorite(tool.slug);
-
-  const renderTool = () => {
-    if (tool.slug === "merge-pdf") return <MergePDFTool />;
-    if (tool.slug === "compress-pdf") return <CompressPDFTool />;
-    if (tool.slug === "jpg-to-pdf") return <ImageToPDFTool />;
-    if (tool.slug === "split-pdf") return <SplitPDFTool />;
-    if (tool.slug === "remove-pages") return <RemovePagesTool />;
-    if (tool.slug === "rotate-pdf") return <RotatePDFTool />;
-    if (tool.slug === "extract-pages") return <ExtractPagesTool />;
-    if (tool.slug === "organize-pdf") return <OrganizePDFTool />;
-    if (tool.slug === "add-page-numbers") return <AddPageNumbersTool />;
-    if (tool.slug === "add-watermark") return <AddWatermarkTool />;
-    if (tool.slug === "crop-pdf") return <CropPdfTool />;
-    if (tool.slug === "scan-to-pdf") return <ScanToPDFTool />;
-    if (tool.slug === "html-to-pdf") return <HtmlToPdfTool />;
-    if (tool.slug === "powerpoint-to-pdf") return <PptxToPdfTool />;
-    if (tool.slug === "word-to-pdf") return <WordToPdfTool />;
-    if (tool.slug === "excel-to-pdf") return <ExcelToPdfTool />;
-    if (tool.slug === "ocr-pdf") return <OCRPDFTool />;
-    if (tool.slug === "repair-pdf") return <RepairPDFTool />;
-    if (tool.slug === "pdf-forms") return <FormsTool />;
-    if (tool.slug === "markdown-to-pdf") return <MarkdownToPdfTool />;
-    if (tool.slug === "text-to-pdf") return <TextToPdfTool />;
-    if (tool.slug === "protect-pdf") return <ProtectPdfTool />;
-    if (tool.slug === "unlock-pdf") return <UnlockPdfTool />;
-    if (tool.slug === "pdf-to-jpg") return <PdfToImageTool />;
-    if (tool.slug === "pdf-to-word") return <PdfToOfficeTool target="word" />;
-    if (tool.slug === "pdf-to-excel") return <PdfToOfficeTool target="excel" />;
-    if (tool.slug === "pdf-to-powerpoint") return <PdfToOfficeTool target="powerpoint" />;
-    if (tool.slug === "pdf-to-pdfa") return <PdfToPdfaTool />;
-
-    return (
-      <div className="h-full flex items-center justify-center p-10 text-center text-[14px] text-muted-foreground">
-        This tool is coming soon.
-      </div>
-    );
-  };
+  // Files chosen on the home page (or carried over from another tool).
+  useEffect(() => (frame.current ? deliverHandoff(frame.current) : undefined), [tool.slug]);
 
   return (
-    <div className="flex flex-col md:h-[calc(100vh-96px)] md:min-h-[640px] bg-card border border-border rounded-xl sm:rounded-[22px] md:overflow-hidden shadow-[0_20px_60px_-30px_rgba(0,0,0,0.25)]">
-      <div className="relative min-h-[64px] border-b border-border flex items-center px-4 sm:px-6 py-2.5 gap-3 flex-shrink-0 bg-gradient-to-r from-muted/50 via-card to-card">
-        <ToolIcon slug={tool.slug} size={40} />
+    <>
+      <div className="flex items-start gap-4 pb-5 pt-6 sm:pt-8">
+        <ToolIcon slug={tool.slug} size={52} className="mt-1 hidden flex-shrink-0 sm:block" />
         <div className="min-w-0 flex-1">
-          <nav className="flex items-center gap-1.5 text-[10.5px] text-muted-foreground font-bold uppercase tracking-wider" aria-label="Breadcrumb">
-            <Link href="/" className="hover:text-foreground transition-colors">Tools</Link>
-            <ChevronRight className="w-2.5 h-2.5" />
-            <Link href={`/#${tool.categoryId}`} className="hover:text-foreground transition-colors truncate">{category?.label}</Link>
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[15px] text-muted-foreground">
+            <Link href="/#tools" className="hover:text-foreground hover:underline underline-offset-4">
+              All tools
+            </Link>
+            <ChevronRight className="h-4 w-4" aria-hidden />
+            <Link href={`/#${tool.categoryId}`} className="truncate hover:text-foreground hover:underline underline-offset-4">
+              {category?.label}
+            </Link>
           </nav>
-          <h1 className="text-[16px] sm:text-[17px] font-extrabold text-foreground leading-tight tracking-tight truncate">{tool.name}</h1>
+          <h1 className="text-[1.75rem] font-bold leading-tight tracking-[-0.015em] sm:text-[2rem]">{tool.name}</h1>
+          <p className="text-[17px] text-muted-foreground">{tool.description}</p>
         </div>
-        <span className="hidden md:inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-[11.5px] font-semibold">
-          <Shield size={14} /> Runs on your device
-        </span>
-        {favMounted && (
+        {mounted && (
           <button
+            type="button"
             onClick={() => toggle(tool.slug)}
-            className={cn(
-              "flex items-center gap-1.5 h-8 px-3 rounded-full text-[12px] font-semibold transition-all border",
-              fav ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/30" : "bg-card text-muted-foreground border-border hover:text-foreground"
-            )}
-            aria-label={fav ? "Remove from favorites" : "Add to favorites"}
-            aria-pressed={fav}
+            aria-pressed={saved}
+            aria-label={saved ? "Remove from your tools" : "Save to your tools"}
+            title={saved ? "Remove from your tools" : "Save to your tools"}
+            className="flex h-11 flex-shrink-0 items-center gap-2 rounded-lg px-3 text-[16px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
           >
-            <Star className={cn("w-3.5 h-3.5", fav && "fill-current")} />
-            <span className="hidden sm:inline">{fav ? "Favorited" : "Favorite"}</span>
+            <Star className={cn("h-5 w-5", saved && "fill-primary text-primary")} />
+            <span className="hidden sm:inline">{saved ? "Saved" : "Save"}</span>
           </button>
         )}
       </div>
-      <div className="flex-1 min-h-[70vh] md:min-h-0 md:overflow-hidden relative flex flex-col">
-        <ToolContext.Provider value={tool}>
-          {FLOW_TOOLS.has(tool.slug) ? (
-            renderTool()
-          ) : (
-            // Older workspaces are built for a fixed-height frame, so give them one on phones too.
-            <div className="h-[calc(100dvh-140px)] min-h-[620px] md:h-full md:min-h-0 flex flex-col">{renderTool()}</div>
-          )}
-        </ToolContext.Provider>
+
+      <div ref={frame} data-testid="tool-frame" className="flex flex-col rounded-2xl border border-border md:h-[calc(100vh-230px)] md:min-h-[600px] md:overflow-hidden">
+        <ToolContext.Provider value={tool}>{Component ? <Component /> : null}</ToolContext.Provider>
       </div>
-    </div>
+    </>
   );
 }

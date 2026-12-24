@@ -4,36 +4,21 @@ import { cn } from "@/lib/utils";
 /** The BloomPDF app icon (public/logo.png). */
 export function LogoMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
-    <Image
-      src="/logo.png"
-      alt=""
-      aria-hidden
-      width={size}
-      height={size}
-      className={cn("object-contain select-none", className)}
-      style={{ width: size, height: size }}
-    />
+    <Image src="/logo.png" alt="" aria-hidden width={size} height={size} className={cn("object-contain", className)} style={{ width: size, height: size }} />
   );
 }
 
 /**
- * The full BloomPDF logo (public/BloomPDF.png). The artwork has generous
- * transparent margins and a soft glow, so it's scaled up from its left edge
- * exactly as the original header and footer did.
+ * The full BloomPDF logo. Both files are cut from public/BloomPDF.png without
+ * its empty margins; the dark one has the "Bloom" lettering lightened so it can
+ * be read on a dark background.
  */
-export function Logo({ variant = "nav", className }: { variant?: "nav" | "footer"; className?: string }) {
+export function Logo({ className }: { className?: string }) {
+  const shared = cn("h-9 w-auto", className);
   return (
-    <Image
-      src="/BloomPDF.png"
-      alt="BloomPDF"
-      width={variant === "nav" ? 320 : 400}
-      height={variant === "nav" ? 90 : 100}
-      priority={variant === "nav"}
-      className={cn(
-        "w-auto object-contain scale-150 origin-left select-none",
-        variant === "nav" ? "h-16 sm:h-20" : "h-28 sm:h-36",
-        className
-      )}
-    />
+    <>
+      <Image src="/brand/bloompdf-logo.png" alt="BloomPDF" width={407} height={132} priority className={cn(shared, "dark:hidden")} />
+      <Image src="/brand/bloompdf-logo-dark.png" alt="BloomPDF" width={407} height={132} priority className={cn(shared, "hidden dark:block")} />
+    </>
   );
 }

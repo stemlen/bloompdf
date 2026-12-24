@@ -7,7 +7,7 @@ import { renderHtmlToPdf, type PageSizeName } from "@/lib/htmlRender";
 import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
 import {
   FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ReadyCard, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, useJob, PanelIntro,
+  Segmented, Stage, Toggle, UploadZone, Workspace, useJob,
 } from "./kit";
 
 type SizeChoice = "document" | PageSizeName;
@@ -55,6 +55,7 @@ export function WordToPdfTool() {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -81,7 +82,6 @@ export function WordToPdfTool() {
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a .docx file to begin." />}
           {file && (
             <>
               <FileRow name={file.name} size={file.size} onRemove={job.status === "working" ? undefined : reset} />

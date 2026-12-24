@@ -8,7 +8,7 @@ import { baseName, bytesToBlob, friendlyError, MIME } from "@/lib/fileUtils";
 import { cn } from "@/lib/utils";
 import {
   FileRow, Notice, Panel, PrimaryButton, ProgressCard, RangeField, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob, PanelIntro,
+  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob,
 } from "./kit";
 
 interface PageView {
@@ -73,7 +73,7 @@ function SignaturePad({ onChange, color }: { onChange: (png: { data: Uint8Array;
       <canvas
         ref={ref}
         aria-label="Signature drawing area"
-        className="w-full h-32 rounded-xl border border-dashed border-border bg-white touch-none cursor-crosshair"
+        className="w-full h-32 rounded-lg border border-dashed border-border bg-white touch-none cursor-crosshair"
         onPointerDown={(e) => {
           drawing.current = true;
           last.current = pos(e);
@@ -105,7 +105,7 @@ function SignaturePad({ onChange, color }: { onChange: (png: { data: Uint8Array;
           dirty.current = false;
           onChange(null);
         }}
-        className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-muted-foreground hover:text-foreground"
+        className="inline-flex items-center gap-1.5 text-[15px] font-semibold text-muted-foreground hover:text-foreground"
       >
         <Eraser className="w-3.5 h-3.5" /> Clear
       </button>
@@ -247,6 +247,7 @@ export function FormsTool() {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -255,11 +256,11 @@ export function FormsTool() {
               {job.error && <div className="mt-4"><Notice tone="error" onDismiss={() => job.setError(null)}>{job.error}</Notice></div>}
             </div>
           ) : loading ? (
-            <div className="m-auto flex items-center gap-2 text-muted-foreground text-[13px]"><Loader2 className="w-4 h-4 animate-spin" /> Reading form…</div>
+            <div className="m-auto flex items-center gap-2 text-muted-foreground text-[15px]"><Loader2 className="w-4 h-4 animate-spin" /> Reading form…</div>
           ) : (
             <div className="flex flex-col items-center gap-6 pb-10">
               {placing && (
-                <div className="sticky top-0 z-10 flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-[12.5px] font-semibold shadow-lg">
+                <div className="sticky top-0 z-10 flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground text-[15px] font-semibold ">
                   <MousePointerClick className="w-4 h-4" /> Click on a page to place your signature
                 </div>
               )}
@@ -267,7 +268,7 @@ export function FormsTool() {
                 <div
                   key={i}
                   onClick={(e) => place(i, e)}
-                  className={cn("relative w-full max-w-[820px] bg-white shadow-md rounded-sm", placing && "cursor-crosshair ring-2 ring-primary/40")}
+                  className={cn("relative w-full max-w-[820px] bg-white  rounded-sm", placing && "cursor-crosshair ring-2 ring-primary/40")}
                   style={{ aspectRatio: `${p.w} / ${p.h}` }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -293,14 +294,14 @@ export function FormsTool() {
                           }}
                           className={cn(
                             "absolute rounded-[3px] border transition overflow-hidden text-left",
-                            f.readOnly ? "border-transparent" : focus === f.name ? "border-primary bg-primary/20" : filled ? "border-emerald-500/60 bg-emerald-400/15" : "border-sky-500/60 bg-sky-400/15 hover:bg-sky-400/30"
+                            f.readOnly ? "border-transparent" : focus === f.name ? "border-primary bg-primary/20" : filled ? "border-success/30 bg-emerald-400/15" : "border-primary/30 bg-sky-400/15 hover:bg-sky-400/30"
                           )}
                           style={{ left: `${(left / p.w) * 100}%`, top: `${(top / p.h) * 100}%`, width: `${(Math.abs(x2 - x1) / p.w) * 100}%`, height: `${(Math.abs(y2 - y1) / p.h) * 100}%` }}
                         >
-                          {f.kind === "text" && typeof v === "string" && v && (
-                            <span className="block px-0.5 text-[10px] leading-tight text-neutral-900 truncate">{v}</span>
+                          {(f.kind === "text" || f.kind === "dropdown") && typeof v === "string" && v && (
+                            <span className="block px-0.5 text-[13px] leading-tight text-neutral-900 truncate">{v}</span>
                           )}
-                          {f.kind === "checkbox" && v === true && <span className="block text-center text-[11px] font-bold text-neutral-900">✓</span>}
+                          {f.kind === "checkbox" && v === true && <span className="block text-center text-[14px] font-semibold text-neutral-900">✓</span>}
                         </button>
                       );
                     })
@@ -320,14 +321,13 @@ export function FormsTool() {
                             e.stopPropagation();
                             setPlacements((ps) => ps.filter((x) => x.id !== s.id));
                           }}
-                          className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center shadow opacity-0 group-hover:opacity-100 transition"
+                          className="absolute -top-3 -right-3 w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 transition"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     );
                   })}
-                  <span className="absolute -left-8 top-1 text-[11px] font-semibold text-muted-foreground hidden sm:block">{i + 1}</span>
                 </div>
               ))}
             </div>
@@ -346,7 +346,6 @@ export function FormsTool() {
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a PDF. Fillable fields are detected automatically — any PDF can be signed." />}
           {file && (
             <>
               <FileRow name={file.name} size={file.size} meta={loading ? "Reading…" : `${editable.length} fillable field${editable.length === 1 ? "" : "s"}`} onRemove={job.status === "working" ? undefined : reset} />
@@ -359,16 +358,16 @@ export function FormsTool() {
                     {editable.length === 0 ? (
                       <Notice tone="info">This PDF has no fillable fields. You can still sign it below.</Notice>
                     ) : (
-                      <Section label="Form fields" hint="Click a highlighted box on the page to jump to it.">
+                      <Section label="Form fields" hint="Type here, or click a box on the page to jump to it.">
                         <div className="space-y-3">
                           {editable.map((f) => {
                             const v = values[f.name];
                             return (
                               <div key={f.name} className={cn("space-y-1 rounded-lg transition", focus === f.name && "ring-2 ring-primary/30 p-1.5 -m-1.5")}>
-                                {f.kind !== "checkbox" && <label className="block text-[12px] font-semibold text-foreground truncate" title={f.name}>{f.label}</label>}
+                                {f.kind !== "checkbox" && <label className="block text-[15px] font-semibold text-foreground truncate" title={f.name}>{f.label}</label>}
                                 {f.kind === "text" &&
                                   (f.multiline ? (
-                                    <textarea
+                                    <textarea aria-label={f.label}
                                       ref={(el) => { inputRefs.current[f.name] = el; }}
                                       value={String(v ?? "")}
                                       maxLength={f.maxLength}
@@ -378,7 +377,7 @@ export function FormsTool() {
                                       className={cn(inputClass, "h-auto py-2")}
                                     />
                                   ) : (
-                                    <input
+                                    <input aria-label={f.label}
                                       ref={(el) => { inputRefs.current[f.name] = el; }}
                                       value={String(v ?? "")}
                                       maxLength={f.maxLength}
@@ -389,13 +388,13 @@ export function FormsTool() {
                                     />
                                   ))}
                                 {f.kind === "checkbox" && (
-                                  <label className="flex items-center gap-2 text-[13px] text-foreground cursor-pointer" ref={(el) => { inputRefs.current[f.name] = el; }}>
+                                  <label className="flex items-center gap-2 text-[15px] text-foreground cursor-pointer" ref={(el) => { inputRefs.current[f.name] = el; }}>
                                     <input type="checkbox" checked={v === true} onChange={(e) => setVal(f.name, e.target.checked)} className="w-4 h-4 accent-[var(--primary)]" />
                                     {f.label}
                                   </label>
                                 )}
                                 {(f.kind === "radio" || f.kind === "dropdown") && (
-                                  <select
+                                  <select aria-label={f.label}
                                     ref={(el) => { inputRefs.current[f.name] = el; }}
                                     value={String(v ?? "")}
                                     onFocus={() => setFocus(f.name)}
@@ -407,7 +406,7 @@ export function FormsTool() {
                                   </select>
                                 )}
                                 {f.kind === "list" && (
-                                  <select
+                                  <select aria-label={f.label}
                                     multiple
                                     ref={(el) => { inputRefs.current[f.name] = el; }}
                                     value={Array.isArray(v) ? v : []}
@@ -447,14 +446,14 @@ export function FormsTool() {
                         disabled={!sig}
                         onClick={() => setPlacing(!placing)}
                         className={cn(
-                          "w-full h-10 rounded-xl border text-[13px] font-semibold flex items-center justify-center gap-2 transition disabled:opacity-40",
-                          placing ? "border-primary bg-primary/10 text-primary" : "border-border hover:border-primary/60 text-foreground"
+                          "w-full h-10 rounded-lg border text-[15px] font-semibold flex items-center justify-center gap-2 transition disabled:opacity-40",
+                          placing ? "border-primary bg-accent text-primary" : "border-border hover:border-primary/60 text-foreground"
                         )}
                       >
                         {sigMode === "draw" ? <PenLine className="w-4 h-4" /> : <Type className="w-4 h-4" />}
                         {placing ? "Click a page… (cancel)" : placements.length ? "Place another signature" : "Place signature on page"}
                       </button>
-                      {placements.length > 0 && <p className="text-[11.5px] text-muted-foreground">{placements.length} signature{placements.length > 1 ? "s" : ""} placed — hover one to remove it.</p>}
+                      {placements.length > 0 && <p className="text-[14px] text-muted-foreground">{placements.length} signature{placements.length > 1 ? "s" : ""} placed — hover one to remove it.</p>}
                     </Section>
 
                     <Toggle checked={flatten} onChange={setFlatten} label="Flatten form" description="Locks the answers into the page so they can't be edited." />

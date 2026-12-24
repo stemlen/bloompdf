@@ -1,16 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { Eye, EyeOff, Unlock } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, LockKeyholeOpen, Unlock } from "lucide-react";
 import { isPDFEncrypted, unlockPDF } from "@/lib/unlockPdf";
 import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
+import { openPdf } from "@/lib/pdfjs";
 import { cn } from "@/lib/utils";
-import { FileRow, Notice, Panel, PrimaryButton, ProgressCard, ResultCard, Section, Stage, UploadZone, Workspace, inputClass, useJob, PanelIntro } from "./kit";
-import { LockDoodle } from "@/components/art/Illustrations";
+import { FileRow, Notice, Panel, PrimaryButton, ProgressCard, ResultCard, Section, Stage, UploadZone, Workspace, inputClass, useJob } from "./kit";
 
 export function UnlockPdfTool() {
   const [file, setFile] = useState<File | null>(null);
   const [encrypted, setEncrypted] = useState<boolean | null>(null);
+  /** Some PDFs open freely but block editing or printing; those need no password here. */
+  const [needsPw, setNeedsPw] = useState(true);
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
   const job = useJob();
@@ -19,8 +21,14 @@ export function UnlockPdfTool() {
     setFile(f);
     setEncrypted(null);
     job.reset();
+    setNeedsPw(true);
     try {
-      setEncrypted(await isPDFEncrypted(f));
+      const locked = await isPDFEncrypted(f);
+      if (locked) {
+        const opens = await openPdf(f).then((pdf) => (pdf.loadingTask.destroy(), true), () => false);
+        setNeedsPw(!opens);
+      }
+      setEncrypted(locked);
     } catch {
       setEncrypted(null);
     }
@@ -45,6 +53,7 @@ export function UnlockPdfTool() {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -54,11 +63,11 @@ export function UnlockPdfTool() {
             </div>
           ) : (
             <div className="m-auto flex flex-col items-center text-center gap-4 max-w-sm">
-              <LockDoodle open={job.status === "done"} className="w-44 h-44 text-primary" />
-              <p className="text-[15px] font-bold text-foreground">
+              {job.status === "done" ? <LockKeyholeOpen className="h-14 w-14 text-success" aria-hidden /> : <LockKeyhole className="h-14 w-14 text-primary" aria-hidden />}
+              <p className="text-[17px] font-semibold text-foreground">
                 {job.status === "done" ? "Unlocked!" : encrypted === false ? "This PDF isn't encrypted" : "Enter the password to unlock"}
               </p>
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-[15px] text-muted-foreground">
                 {encrypted === false
                   ? "It may still carry permission flags — unlocking will save a clean copy without them."
                   : "Decryption happens right here in your browser. Your password is never sent anywhere."}
@@ -73,13 +82,12 @@ export function UnlockPdfTool() {
           subtitle="Remove a password you know"
           footer={
             file && job.status !== "done" ? (
-              <PrimaryButton onClick={start} disabled={encrypted !== false && !pw} loading={job.status === "working"} icon={<Unlock className="w-5 h-5" />}>
+              <PrimaryButton onClick={start} disabled={encrypted === null || (encrypted && needsPw && !pw)} loading={job.status === "working"} icon={<Unlock className="w-5 h-5" />}>
                 {job.status === "working" ? "Unlocking…" : "Unlock PDF"}
               </PrimaryButton>
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a password-protected PDF." />}
           {file && (
             <>
               <FileRow

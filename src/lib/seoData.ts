@@ -1,3 +1,5 @@
+import { getSteps } from "./toolSteps";
+
 export interface FAQItem {
   question: string;
   answer: string;
@@ -22,12 +24,12 @@ export interface ToolSeoData {
 }
 
 export const defaultCompetitorComparison = {
-  bloompdf: "100% Free & Open Source on GitHub. In-browser execution ensures files never leave your device. Unlimited file sizes, 0 wait times, no paywalls or watermarks.",
+  bloompdf: "100% Free & Open Source on GitHub. In-browser execution ensures files never leave your device. Files up to 100 MB, 0 wait times, no paywalls or watermarks.",
   ilovepdf: "Closed-source, server-side processing requiring uploads of confidential files. Strict file size limits and daily task quotas on free tier.",
   adobeAcrobat: "Proprietary software with expensive monthly subscriptions ($19.99/mo). Requires account registration or cloud uploads.",
 };
 
-export const seoDataMap: Record<string, ToolSeoData> = {
+export const seoDataMap: Record<string, Omit<ToolSeoData, "howToSteps">> = {
   "merge-pdf": {
     seoTitle: "Merge PDF Files Online Free — Fast & 100% Secure | BloomPDF",
     metaDescription:
@@ -41,25 +43,11 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       "BloomPDF merge",
       "iLovePDF alternative merge",
     ],
-    howToSteps: [
-      {
-        name: "Upload PDF Files",
-        text: "Select or drag & drop the PDF files you want to combine into the BloomPDF merge area.",
-      },
-      {
-        name: "Reorder Pages & Files",
-        text: "Drag and drop the uploaded PDF thumbnails to arrange them in your preferred reading order.",
-      },
-      {
-        name: "Merge and Download",
-        text: "Click 'Merge PDF' to instantly join your documents client-side and download the merged PDF file.",
-      },
-    ],
     faqs: [
       {
         question: "Is BloomPDF Merge PDF free to use?",
         answer:
-          "Yes, BloomPDF is 100% free with no file size limits, daily limits, registration, or watermarks.",
+          "Yes, BloomPDF is 100% free with files up to 100 MB each and no daily limits, registration, or watermarks.",
       },
       {
         question: "How is BloomPDF safer than iLovePDF or Smallpdf?",
@@ -78,7 +66,7 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       },
     ],
     competitorComparison: {
-      bloompdf: "Instant client-side merging with zero server uploads. Unlimited file sizes and 100% free.",
+      bloompdf: "Instant client-side merging with zero server uploads. Files up to 100 MB and 100% free.",
       ilovepdf: "Uploads PDFs to cloud servers. Free version limits number of files and total file size.",
       adobeAcrobat: "Requires paid subscription ($19.99/mo) or signing in to access web tools.",
     },
@@ -95,20 +83,6 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       "PDF size reducer",
       "compress PDF free",
       "BloomPDF compress",
-    ],
-    howToSteps: [
-      {
-        name: "Choose Your PDF",
-        text: "Select the PDF file you wish to compress from your device.",
-      },
-      {
-        name: "Select Compression Level",
-        text: "Pick your desired balance between image resolution and file size reduction (Recommended, Extreme, or Low).",
-      },
-      {
-        name: "Download Compressed PDF",
-        text: "Click 'Compress PDF' to process the document and immediately save the optimized file.",
-      },
     ],
     faqs: [
       {
@@ -128,7 +102,7 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       },
     ],
     competitorComparison: {
-      bloompdf: "Zero server storage. Smart client-side raster & stream compression. Free & unlimited.",
+      bloompdf: "Zero server storage. Smart client-side raster & stream compression. Free, up to 100 MB.",
       ilovepdf: "Uploads files to remote servers. Retains files for 2 hours on server storage.",
       adobeAcrobat: "Requires Acrobat Pro license or free tier email registration with strict quota.",
     },
@@ -144,20 +118,6 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       "separate PDF pages",
       "PDF splitter free",
       "divide PDF",
-    ],
-    howToSteps: [
-      {
-        name: "Upload Target PDF",
-        text: "Upload the PDF document you want to split.",
-      },
-      {
-        name: "Set Split Parameters",
-        text: "Specify page numbers (e.g. 1-3, 5, 8-12) or choose 'Extract all pages'.",
-      },
-      {
-        name: "Extract & Download",
-        text: "Click 'Split PDF' to generate separate PDF files or a packaged ZIP archive.",
-      },
     ],
     faqs: [
       {
@@ -185,20 +145,6 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       "add text to PDF",
       "draw on PDF",
       "Adobe Acrobat alternative free",
-    ],
-    howToSteps: [
-      {
-        name: "Open PDF in Editor",
-        text: "Upload your document to launch the BloomPDF Interactive Canvas Editor.",
-      },
-      {
-        name: "Add Text, Drawings & Annotations",
-        text: "Use the toolbar to insert text boxes, draw shapes, highlight sentences, or insert images.",
-      },
-      {
-        name: "Export Edited PDF",
-        text: "Click 'Export PDF' to download your edited file instantly.",
-      },
     ],
     faqs: [
       {
@@ -230,20 +176,6 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       "free PDF to Word converter",
       "BloomPDF to word",
     ],
-    howToSteps: [
-      {
-        name: "Select PDF Document",
-        text: "Upload the PDF you want to convert to Microsoft Word format.",
-      },
-      {
-        name: "Process File",
-        text: "BloomPDF parses text streams, tables, and images into Word-compatible elements.",
-      },
-      {
-        name: "Download DOCX",
-        text: "Save your newly created editable .docx document.",
-      },
-    ],
     faqs: [
       {
         question: "Will the formatting of my PDF remain accurate in Word?",
@@ -269,20 +201,6 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       "Word document to PDF free",
       "BloomPDF word to pdf",
     ],
-    howToSteps: [
-      {
-        name: "Upload DOCX File",
-        text: "Choose your Microsoft Word document.",
-      },
-      {
-        name: "Convert to PDF",
-        text: "Click 'Convert to PDF' to process the document.",
-      },
-      {
-        name: "Download PDF",
-        text: "Download your newly formatted PDF file.",
-      },
-    ],
     faqs: [
       {
         question: "Is there any size limit for Word file conversion?",
@@ -303,20 +221,6 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       "free OCR tool",
       "tesseract PDF OCR",
     ],
-    howToSteps: [
-      {
-        name: "Upload Scanned PDF",
-        text: "Select your scanned document or image PDF.",
-      },
-      {
-        name: "Select Language",
-        text: "Choose the primary language of the text (English, Spanish, French, German, etc.).",
-      },
-      {
-        name: "Run OCR & Download",
-        text: "Click 'Run OCR' to embed a searchable text layer and download the final PDF.",
-      },
-    ],
     faqs: [
       {
         question: "How does BloomPDF OCR preserve my document privacy?",
@@ -330,7 +234,7 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       },
     ],
     competitorComparison: {
-      bloompdf: "WASM-powered client-side OCR. 100% private, free for unlimited pages.",
+      bloompdf: "WASM-powered client-side OCR. 100% private, free, with no page quota.",
       ilovepdf: "OCR is restricted to paid premium subscribers.",
       adobeAcrobat: "Requires Adobe Acrobat Pro subscription ($19.99/mo).",
     },
@@ -346,20 +250,6 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       "lock PDF file",
       "secure PDF document",
       "free PDF password protector",
-    ],
-    howToSteps: [
-      {
-        name: "Select PDF File",
-        text: "Upload the PDF you want to protect with a password.",
-      },
-      {
-        name: "Set Password",
-        text: "Enter a strong password to lock the document.",
-      },
-      {
-        name: "Encrypt & Download",
-        text: "Click 'Protect PDF' to apply encryption and save the protected PDF.",
-      },
     ],
     faqs: [
       {
@@ -385,20 +275,6 @@ export const seoDataMap: Record<string, ToolSeoData> = {
       "unlock security PDF",
       "BloomPDF unlock",
     ],
-    howToSteps: [
-      {
-        name: "Upload Protected PDF",
-        text: "Select your password-protected PDF document.",
-      },
-      {
-        name: "Enter Password",
-        text: "Provide the valid document password.",
-      },
-      {
-        name: "Remove Protection",
-        text: "Click 'Unlock PDF' to download an unencrypted version of your document.",
-      },
-    ],
     faqs: [
       {
         question: "Do I need the password to unlock my PDF?",
@@ -411,7 +287,7 @@ export const seoDataMap: Record<string, ToolSeoData> = {
 
 export function getToolSeoData(slug: string, fallbackName: string, fallbackDesc: string): ToolSeoData {
   if (seoDataMap[slug]) {
-    return seoDataMap[slug];
+    return { ...seoDataMap[slug], howToSteps: getSteps(slug) };
   }
 
   // Generative Fallback for tools without custom manual entries
@@ -430,32 +306,19 @@ export function getToolSeoData(slug: string, fallbackName: string, fallbackDesc:
       "BloomPDF open source tool",
       "free open source PDF tools",
     ],
-    howToSteps: [
-      {
-        name: `Upload Files to ${formattedName}`,
-        text: `Select or drag and drop your files into the ${formattedName} workspace.`,
-      },
-      {
-        name: "Configure Tool Options",
-        text: "Adjust settings, layout, page ranges, or compression levels as needed.",
-      },
-      {
-        name: `Process & Download`,
-        text: `Click the process button to execute ${formattedName} instantly in your browser and download the resulting file.`,
-      },
-    ],
+    howToSteps: getSteps(slug),
     faqs: [
       {
-        question: `Is ${formattedName} on BloomPDF completely free and open source?`,
-        answer: `Yes! ${formattedName} on BloomPDF is 100% free and open source with unlimited file usage, no registration, no watermarks, and open source transparency on GitHub.`,
+        question: `Is ${formattedName} free?`,
+        answer: "Yes. There's no account, no watermark and no daily limit. The code is open source, so anyone can check how it works.",
       },
       {
-        question: `How does BloomPDF ensure my files stay private when using ${formattedName}?`,
-        answer: `BloomPDF executes all PDF processing directly inside your device's web browser using open-source TypeScript and WebAssembly engines. Your files are never uploaded to any remote servers.`,
+        question: "Is my file uploaded?",
+        answer: "No. Your own browser does the work, so the file stays on your device from start to finish.",
       },
       {
-        question: `How does BloomPDF compare to iLovePDF and Adobe Acrobat for ${formattedName}?`,
-        answer: `BloomPDF is 100% open source, provides zero-upload privacy, no file size caps, and instant speed without requiring paid subscriptions or software installation.`,
+        question: "How big can my file be?",
+        answer: "Up to 100 MB. Very large files can be slow on an older phone or computer, because your device is doing the work.",
       },
     ],
     competitorComparison: defaultCompetitorComparison,

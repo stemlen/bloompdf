@@ -1,5 +1,5 @@
 "use client";
-import { UploadDoodle } from "@/components/art/Illustrations";
+import { StartButton } from "./kit";
 
 import {
   useState,
@@ -78,15 +78,15 @@ interface PDFInfo {
 
 function ConfidenceBadge({ value }: { value: number }) {
   const color =
-    value >= 80 ? "text-[#10B981] bg-emerald-500/10 border-[#10B981]/20"
-    : value >= 60 ? "text-[#F59E0B] bg-amber-500/10 border-[#F59E0B]/20"
-    : "text-[#E8607A] bg-primary/10 border-[#E8607A]/20";
+    value >= 80 ? "text-success bg-success-soft border-success/20"
+    : value >= 60 ? "text-amber-700 dark:text-amber-400 bg-amber-500/10 border-amber-600/20"
+    : "text-primary bg-accent border-primary/20";
 
   const label =
     value >= 80 ? "High" : value >= 60 ? "Medium" : "Low";
 
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[12px] font-bold px-3 py-1 rounded-full border", color)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-[15px] font-semibold px-3 py-1 rounded-full border", color)}>
       <BarChart3 className="w-3.5 h-3.5" />
       {label} confidence · {value}%
     </span>
@@ -123,10 +123,10 @@ function LanguageSelector({
         disabled={disabled}
         onClick={() => setOpen((v) => !v)}
         className={cn(
-          "w-full h-11 flex items-center gap-2.5 px-3.5 bg-card border rounded-xl text-[13px] font-bold text-foreground transition-all",
+          "w-full h-11 flex items-center gap-2.5 px-3.5 bg-card border rounded-lg text-[15px] font-semibold text-foreground transition-all",
           disabled
             ? "opacity-50 cursor-not-allowed border-border"
-            : "border-border hover:border-[#E8607A]/50 hover:bg-muted/40 cursor-pointer"
+            : "border-border hover:border-primary/50 hover:bg-muted/40 cursor-pointer"
         )}
       >
         <span className="text-[18px]">{selected.flag}</span>
@@ -135,22 +135,22 @@ function LanguageSelector({
       </button>
 
       {open && (
-        <div className="absolute z-50 top-full left-0 right-0 mt-1.5 bg-card border border-border rounded-xl shadow-xl overflow-hidden animate-scale-in max-h-64 overflow-y-auto custom-scrollbar">
+        <div className="absolute z-50 top-full left-0 right-0 mt-1.5 bg-card border border-border rounded-lg shadow-pop overflow-hidden animate-scale-in max-h-64 overflow-y-auto custom-scrollbar">
           {OCR_LANGUAGES.map((lang) => (
             <button
               key={lang.value}
               type="button"
               onClick={() => { onChange(lang.value); setOpen(false); }}
               className={cn(
-                "w-full flex items-center gap-3 px-4 py-3 text-[13px] text-left transition-colors",
+                "w-full flex items-center gap-3 px-4 py-3 text-[15px] text-left transition-colors",
                 lang.value === value
-                  ? "bg-primary/10 text-[#E8607A] font-bold"
+                  ? "bg-accent text-primary font-semibold"
                   : "text-foreground hover:bg-muted font-medium"
               )}
             >
               <span className="text-[18px]">{lang.flag}</span>
               {lang.label}
-              {lang.value === value && <CheckCircle2 className="w-4 h-4 ml-auto text-[#E8607A]" />}
+              {lang.value === value && <CheckCircle2 className="w-4 h-4 ml-auto text-primary" />}
             </button>
           ))}
         </div>
@@ -182,16 +182,16 @@ function EnhancementToggle({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all w-full",
+        "flex items-start gap-3 p-3.5 rounded-lg border text-left transition-all w-full",
         checked
-          ? "border-[#E8607A] bg-primary/10 shadow-sm"
-          : "border-border bg-card hover:border-[#E8607A]/40",
+          ? "border-primary bg-accent "
+          : "border-border bg-card hover:border-primary/40",
         disabled && "opacity-50 cursor-not-allowed"
       )}
     >
       <div className={cn(
         "w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all",
-        checked ? "bg-[#E8607A] border-[#E8607A]" : "border-border bg-card"
+        checked ? "bg-primary border-primary" : "border-border bg-card"
       )}>
         {checked && <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 12 12">
           <path d="M2 6l3 3 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
@@ -199,10 +199,10 @@ function EnhancementToggle({
       </div>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
-          <Icon className={cn("w-4 h-4", checked ? "text-[#E8607A]" : "text-muted-foreground")} />
-          <span className={cn("text-[13px] font-bold", checked ? "text-[#E8607A]" : "text-foreground")}>{label}</span>
+          <Icon className={cn("w-4 h-4", checked ? "text-primary" : "text-muted-foreground")} />
+          <span className={cn("text-[15px] font-semibold", checked ? "text-primary" : "text-foreground")}>{label}</span>
         </div>
-        <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">{description}</p>
+        <p className="text-[14px] text-muted-foreground mt-1 leading-relaxed">{description}</p>
       </div>
     </button>
   );
@@ -263,7 +263,7 @@ function PageOverlay({
   const scaleY = dim.height > 0 && page.height > 0 ? dim.height / page.height : 1;
 
   return (
-    <div ref={containerRef} className="relative w-full shadow-md rounded-xl overflow-hidden bg-white border border-border">
+    <div ref={containerRef} className="relative w-full rounded-lg overflow-hidden bg-white border border-border">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={page.imageDataUrl}
@@ -288,7 +288,7 @@ function PageOverlay({
               className={cn(
                 "absolute pointer-events-none rounded-[2px] transition-all duration-200",
                 isActive
-                  ? "bg-[#E8607A]/85 border-2 border-[#E8607A] ring-4 ring-[#E8607A]/30 z-20 shadow-lg animate-pulse"
+                  ? "bg-primary/85 border-2 border-primary ring-4 ring-primary/30 z-20  animate-pulse"
                   : "bg-yellow-300/60 border border-yellow-500/60 z-10"
               )}
               style={{
@@ -396,24 +396,24 @@ function SearchablePDFViewer({ ocrResult }: { ocrResult: OCRResult }) {
   };
 
   return (
-    <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden flex flex-col w-full">
+    <div className="bg-card rounded-2xl border border-border overflow-hidden flex flex-col w-full">
       {/* Search Toolbar */}
       <div className="p-4 border-b border-border bg-muted flex flex-wrap items-center justify-between gap-3 sticky top-0 z-30">
         {/* Search Input Box */}
         <div className="flex items-center gap-2 flex-1 min-w-[240px] max-w-md">
           <div className="relative flex-1 flex items-center">
             <Search className="w-4 h-4 text-muted-foreground absolute left-3 pointer-events-none" />
-            <input
+            <input aria-label="Find a word"
               ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="Search words in searchable PDF..."
-              className="w-full h-9 pl-9 pr-8 bg-card border border-border rounded-xl text-[13px] font-medium focus:outline-none focus:border-[#E8607A] focus:ring-2 focus:ring-[#E8607A]/20"
+              placeholder="Find a word"
+              className="w-full h-11 pl-9 pr-8 bg-card border border-input rounded-lg text-[15px] font-medium focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20"
             />
             {searchQuery && (
-              <button
+              <button aria-label="Remove file"
                 onClick={() => setSearchQuery("")}
                 className="absolute right-2.5 text-muted-foreground hover:text-foreground"
               >
@@ -424,15 +424,15 @@ function SearchablePDFViewer({ ocrResult }: { ocrResult: OCRResult }) {
 
           {/* Match Counter & Prev/Next */}
           {searchQuery.trim().length > 0 && (
-            <div className="flex items-center gap-1 bg-card border border-border rounded-xl px-2.5 py-1 flex-shrink-0">
+            <div className="flex items-center gap-1 bg-card border border-border rounded-lg px-2.5 py-1 flex-shrink-0">
               <span className={cn(
-                "text-[12px] font-bold px-1",
-                searchHits.length > 0 ? "text-[#E8607A]" : "text-muted-foreground"
+                "text-[15px] font-semibold px-1",
+                searchHits.length > 0 ? "text-primary" : "text-muted-foreground"
               )}>
                 {searchHits.length > 0 ? `${activeMatchIndex + 1} of ${searchHits.length}` : "0 matches"}
               </span>
               <div className="h-3 w-[1px] bg-border mx-0.5" />
-              <button
+              <button aria-label="Previous match (Shift+Enter)"
                 onClick={handlePrev}
                 disabled={searchHits.length === 0}
                 title="Previous match (Shift+Enter)"
@@ -440,7 +440,7 @@ function SearchablePDFViewer({ ocrResult }: { ocrResult: OCRResult }) {
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <button
+              <button aria-label="Next match (Enter)"
                 onClick={handleNext}
                 disabled={searchHits.length === 0}
                 title="Next match (Enter)"
@@ -454,8 +454,8 @@ function SearchablePDFViewer({ ocrResult }: { ocrResult: OCRResult }) {
 
         {/* Zoom Controls */}
         <div className="flex items-center gap-2">
-          <div className="flex items-center bg-card border border-border rounded-xl p-1 gap-1">
-            <button
+          <div className="flex items-center bg-card border border-border rounded-lg p-1 gap-1">
+            <button aria-label="Zoom out"
               onClick={() => setZoom((z) => Math.max(50, z - 25))}
               disabled={zoom <= 50}
               className="p-1.5 hover:bg-muted rounded-lg text-foreground disabled:opacity-40"
@@ -463,8 +463,8 @@ function SearchablePDFViewer({ ocrResult }: { ocrResult: OCRResult }) {
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[12px] font-bold w-12 text-center text-foreground">{zoom}%</span>
-            <button
+            <span className="text-[15px] font-semibold w-12 text-center text-foreground">{zoom}%</span>
+            <button aria-label="Zoom in"
               onClick={() => setZoom((z) => Math.min(250, z + 25))}
               disabled={zoom >= 250}
               className="p-1.5 hover:bg-muted rounded-lg text-foreground disabled:opacity-40"
@@ -476,7 +476,7 @@ function SearchablePDFViewer({ ocrResult }: { ocrResult: OCRResult }) {
           {zoom !== 100 && (
             <button
               onClick={() => setZoom(100)}
-              className="h-9 px-3 bg-card border border-border rounded-xl text-[12px] font-bold text-muted-foreground hover:text-foreground flex items-center gap-1"
+              className="h-9 px-3 bg-card border border-border rounded-lg text-[15px] font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1"
               title="Reset Zoom"
             >
               <Maximize2 className="w-3.5 h-3.5" /> Reset
@@ -490,9 +490,9 @@ function SearchablePDFViewer({ ocrResult }: { ocrResult: OCRResult }) {
         {ocrResult.pages.map((page, idx) => (
           <div key={page.pageNumber} className="flex flex-col items-center transition-all duration-300" style={{ width: `${zoom}%`, maxWidth: "100%" }}>
             <div className="w-full flex items-center justify-between mb-2 px-1">
-              <span className="text-[12px] font-bold text-muted-foreground">Page {page.pageNumber} of {ocrResult.pages.length}</span>
+              <span className="text-[15px] font-semibold text-muted-foreground">Page {page.pageNumber} of {ocrResult.pages.length}</span>
               {page.confidence > 0 && (
-                <span className="text-[11px] font-semibold text-muted-foreground">{page.confidence}% confidence</span>
+                <span className="text-[14px] font-semibold text-muted-foreground">{page.confidence}% confidence</span>
               )}
             </div>
             <PageOverlay
@@ -713,46 +713,34 @@ export function OCRPDFTool() {
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-full bg-muted relative">
+    <div className="ws" data-empty={!pdfInfo}>
       <input ref={inputRef} type="file" accept="application/pdf,.pdf" onChange={handleInputChange} className="hidden" aria-hidden />
 
       {/* ── Left Panel: Sidebar ────────────────────────────────────────────── */}
-      <div className="w-full md:w-[320px] lg:w-[360px] bg-card border-r border-border flex flex-col flex-shrink-0 z-20 shadow-[4px_0_24px_rgba(0,0,0,0.02)] h-[40vh] md:h-full">
-        <div className="px-5 py-4 border-b border-border flex-shrink-0 bg-muted/40">
-          <h2 className="text-[14px] font-bold text-foreground">OCR PDF</h2>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-medium">Extract text from scanned documents</p>
-        </div>
+      <div className="ws-panel">
 
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
-          {!pdfInfo ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
-                 <ScanText className="w-5 h-5 text-[#E8607A]" />
-              </div>
-              <p className="text-[13px] font-bold text-foreground">No file selected</p>
-              <p className="text-[12px] text-muted-foreground mt-1">Upload a scanned PDF to begin</p>
-            </div>
-          ) : (
+          {pdfInfo && (
             <div className="p-5 flex flex-col gap-6">
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-lg ">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-4 h-4 text-[#E8607A]" />
+                  <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-4 h-4 text-primary" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
-                    <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <p className="text-[15px] font-semibold text-foreground truncate">{pdfInfo.name}</p>
+                    <p className="text-[14px] text-muted-foreground flex items-center gap-1.5">
                       {formatFileSize(pdfInfo.size)} 
                       <span className="text-muted-foreground/50">•</span> 
                       {pdfInfo.totalPages} pages
                     </p>
                   </div>
                 </div>
-                <button
+                <button aria-label="Remove file"
                   onClick={handleRemoveFile}
                   disabled={isProcessing}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -762,7 +750,7 @@ export function OCRPDFTool() {
               <div className="space-y-6">
                  {/* OCR Language */}
                  <div className="space-y-3">
-                    <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                       <Languages className="w-4 h-4 text-muted-foreground" /> Language
                     </h3>
                     <LanguageSelector value={language} onChange={setLanguage} disabled={isProcessing || toolState === "done"} />
@@ -770,12 +758,12 @@ export function OCRPDFTool() {
 
                  {/* Page Selection */}
                  <div className="space-y-3">
-                    <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider flex items-center justify-between gap-2">
+                    <h3 className="text-[15px] font-semibold text-foreground flex items-center justify-between gap-2">
                        <div className="flex items-center gap-2">
                          <FileText className="w-4 h-4 text-muted-foreground" /> Pages
                        </div>
                        {selectedPages.length > 0 && (
-                         <span className="text-[10px] font-bold text-[#E8607A] bg-primary/10 px-2 py-0.5 rounded-full">
+                         <span className="text-[13px] font-semibold text-primary bg-accent px-2 py-0.5 rounded-full">
                            {selectedPages.length} selected
                          </span>
                        )}
@@ -788,10 +776,10 @@ export function OCRPDFTool() {
                           onClick={() => setPageMode(m)}
                           disabled={isProcessing || toolState === "done"}
                           className={cn(
-                            "flex-1 h-10 rounded-xl border text-[13px] font-bold transition-all",
+                            "flex-1 h-10 rounded-lg border text-[15px] font-semibold transition-all",
                             pageMode === m
-                              ? "bg-[#E8607A] text-white border-[#E8607A] shadow-sm"
-                              : "bg-card text-muted-foreground border-border hover:border-[#E8607A]/50",
+                              ? "bg-primary text-white border-primary "
+                              : "bg-card text-muted-foreground border-border hover:border-primary/50",
                             (isProcessing || toolState === "done") && "opacity-50 cursor-not-allowed"
                           )}
                         >
@@ -803,7 +791,7 @@ export function OCRPDFTool() {
                     {pageMode === "custom" && (
                       <div className="flex items-center gap-3 animate-fade-in pt-1">
                         <div className="flex-1">
-                          <input
+                          <input aria-label="First page"
                             type="number"
                             min={1}
                             max={pdfInfo.totalPages}
@@ -812,16 +800,16 @@ export function OCRPDFTool() {
                             disabled={isProcessing || toolState === "done"}
                             placeholder="From"
                             className={cn(
-                              "w-full h-10 px-3 border rounded-xl text-[13px] text-center font-bold focus:outline-none transition-all",
+                              "w-full h-11 px-3 border rounded-lg text-[15px] text-center font-semibold focus:outline-none transition-all",
                               pageRangeError
                                 ? "border-red-400 bg-red-500/10 text-red-600"
-                                : "border-border focus:border-[#E8607A] focus:ring-2 focus:ring-[#E8607A]/20"
+                                : "border-input focus:border-primary focus:ring-2 focus:ring-primary/20"
                             )}
                           />
                         </div>
-                        <div className="text-muted-foreground font-bold">→</div>
+                        <div className="text-muted-foreground font-semibold">→</div>
                         <div className="flex-1">
-                          <input
+                          <input aria-label="Last page"
                             type="number"
                             min={1}
                             max={pdfInfo.totalPages}
@@ -830,17 +818,17 @@ export function OCRPDFTool() {
                             disabled={isProcessing || toolState === "done"}
                             placeholder="To"
                             className={cn(
-                              "w-full h-10 px-3 border rounded-xl text-[13px] text-center font-bold focus:outline-none transition-all",
+                              "w-full h-11 px-3 border rounded-lg text-[15px] text-center font-semibold focus:outline-none transition-all",
                               pageRangeError
                                 ? "border-red-400 bg-red-500/10 text-red-600"
-                                : "border-border focus:border-[#E8607A] focus:ring-2 focus:ring-[#E8607A]/20"
+                                : "border-input focus:border-primary focus:ring-2 focus:ring-primary/20"
                             )}
                           />
                         </div>
                       </div>
                     )}
                     {pageRangeError && (
-                      <p className="text-[11px] font-medium text-red-500 flex items-center gap-1.5 animate-fade-in">
+                      <p className="text-[14px] font-medium text-red-500 flex items-center gap-1.5 animate-fade-in">
                         <AlertCircle className="w-3.5 h-3.5" /> {pageRangeError}
                       </p>
                     )}
@@ -848,7 +836,7 @@ export function OCRPDFTool() {
 
                  {/* Output Mode */}
                  <div className="space-y-3">
-                    <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                        <FileDown className="w-4 h-4 text-muted-foreground" /> Output
                     </h3>
                     <div className="space-y-2">
@@ -856,14 +844,14 @@ export function OCRPDFTool() {
                          {
                            value: "searchable-pdf" as const,
                            label: "Searchable PDF",
-                           desc: "Add hidden text layer. Keeps original look.",
+                           desc: "Looks the same, but you can search and copy the words.",
                            icon: ScanText,
                            badge: "Recommended",
                          },
                          {
                            value: "extract-text" as const,
-                           label: "Extract Text",
-                           desc: "Export recognized text as a raw .txt file.",
+                           label: "Text only",
+                           desc: "Just the words, as a text file.",
                            icon: FileText,
                            badge: null,
                          },
@@ -874,45 +862,45 @@ export function OCRPDFTool() {
                            disabled={isProcessing || toolState === "done"}
                            onClick={() => setOutputMode(opt.value)}
                            className={cn(
-                             "w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all",
+                             "w-full flex items-start gap-3 p-3.5 rounded-lg border text-left transition-all",
                              outputMode === opt.value
-                               ? "border-[#E8607A] bg-primary/10 shadow-sm"
-                               : "border-border bg-card hover:border-[#E8607A]/40",
+                               ? "border-primary bg-accent "
+                               : "border-border bg-card hover:border-primary/40",
                              (isProcessing || toolState === "done") && "opacity-60 cursor-not-allowed"
                            )}
                          >
                            <div className={cn(
                              "w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors",
-                             outputMode === opt.value ? "bg-[#E8607A]" : "bg-muted"
+                             outputMode === opt.value ? "bg-primary" : "bg-muted"
                            )}>
                              <opt.icon className={cn("w-4 h-4", outputMode === opt.value ? "text-white" : "text-muted-foreground")} />
                            </div>
                            <div className="flex-1 min-w-0">
                              <div className="flex items-center gap-2">
-                               <span className={cn("text-[13px] font-bold", outputMode === opt.value ? "text-[#E8607A]" : "text-foreground")}>
+                               <span className={cn("text-[15px] font-semibold", outputMode === opt.value ? "text-primary" : "text-foreground")}>
                                  {opt.label}
                                </span>
                                {opt.badge && (
-                                 <span className="text-[9px] font-bold bg-[#E8607A] text-white px-2 py-0.5 rounded-full">{opt.badge}</span>
+                                 <span className="text-[13px] font-semibold bg-primary text-white px-2 py-0.5 rounded-full">{opt.badge}</span>
                                )}
                              </div>
-                             <p className="text-[11px] text-muted-foreground mt-1 leading-relaxed">{opt.desc}</p>
+                             <p className="text-[14px] text-muted-foreground mt-1 leading-relaxed">{opt.desc}</p>
                            </div>
                          </button>
                        ))}
                     </div>
                  </div>
 
-                 {/* Enhancements */}
+                 {/* Improve a poor scan */}
                  <div className="space-y-3">
-                    <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider flex items-center justify-between gap-2">
+                    <h3 className="text-[15px] font-semibold text-foreground flex items-center justify-between gap-2">
                        <div className="flex items-center gap-2">
-                         <Wand2 className="w-4 h-4 text-muted-foreground" /> Enhancements
+                         <Wand2 className="w-4 h-4 text-muted-foreground" /> Improve a poor scan
                        </div>
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <EnhancementToggle
-                        label="Auto Enhance"
+                        label="Automatic"
                         description="Improve contrast"
                         checked={enhancements.autoEnhance}
                         onChange={setEnhancement("autoEnhance")}
@@ -928,7 +916,7 @@ export function OCRPDFTool() {
                         icon={Zap}
                       />
                       <EnhancementToggle
-                        label="Denoise"
+                        label="Remove specks"
                         description="Clean dirty scans"
                         checked={enhancements.removeNoise}
                         onChange={setEnhancement("removeNoise")}
@@ -936,7 +924,7 @@ export function OCRPDFTool() {
                         icon={Shield}
                       />
                       <EnhancementToggle
-                        label="Deskew"
+                        label="Straighten"
                         description="Straighten pages"
                         checked={enhancements.deskew}
                         onChange={setEnhancement("deskew")}
@@ -953,45 +941,38 @@ export function OCRPDFTool() {
 
       {/* ── Right Panel: Canvas & Action Bar ───────────────────────────────── */}
       <div 
-         className="flex-1 flex flex-col relative min-h-0 h-full bg-muted"
+         className="ws-main"
          onDrop={handleDrop}
          onDragOver={handleDragOver}
          onDragLeave={handleDragLeave}
       >
         {isDragOver && (
-          <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
-              <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
-              <p className="text-[15px] font-bold text-foreground">Drop scanned PDF here</p>
+          <div className="absolute inset-0 z-50 bg-accent border-4 border-dashed border-primary m-4 rounded-2xl flex items-center justify-center pointer-events-none">
+            <div className="bg-card px-6 py-4 rounded-lg flex flex-col items-center border border-primary/30">
+              <Upload className="w-8 h-8 text-primary mb-2 " />
+              <p className="text-[17px] font-semibold text-foreground">Drop scanned PDF here</p>
             </div>
           </div>
         )}
 
         {/* Canvas Area */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 relative custom-scrollbar flex flex-col">
+        <div className="ws-canvas custom-scrollbar p-4 md:p-8 flex flex-col">
            
            {!pdfInfo ? (
               <div className="flex-1 flex flex-col items-center justify-center">
-                 <button 
-                   onClick={() => inputRef.current?.click()}
-                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
-                 >
-                    <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
-                    <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a Scanned PDF</h3>
-                    <p className="text-[14px] text-muted-foreground">Extract text using advanced OCR</p>
-                 </button>
+                 <StartButton onClick={() => inputRef.current?.click()} title="Choose a scanned PDF" />
               </div>
            ) : toolState === "done" && ocrResult ? (
               <div className="flex-1 flex flex-col w-full max-w-4xl mx-auto space-y-6 animate-slide-up pb-8">
                  {/* Success Header */}
-                 <div className="bg-card rounded-3xl border border-border shadow-sm p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 justify-between">
+                 <div className="bg-card rounded-2xl border border-border p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6 justify-between">
                     <div className="flex items-center gap-5">
-                       <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center border border-[#10B981]/20 shadow-inner">
-                         <CheckCircle2 className="w-8 h-8 text-[#10B981]" />
+                       <div className="w-16 h-16 bg-success-soft rounded-2xl flex items-center justify-center border border-success/20 ">
+                         <CheckCircle2 className="w-8 h-8 text-success" />
                        </div>
                        <div>
-                         <h2 className="text-[24px] font-bold text-foreground mb-1">OCR Complete!</h2>
-                         <p className="text-[14px] text-muted-foreground">
+                         <h2 className="text-[24px] font-semibold text-foreground mb-1">Your text is ready</h2>
+                         <p className="text-[16px] text-muted-foreground">
                            Processed <strong className="text-foreground">{ocrResult.pages.length}</strong> {ocrResult.pages.length === 1 ? "page" : "pages"} successfully.
                          </p>
                        </div>
@@ -1003,15 +984,15 @@ export function OCRPDFTool() {
                  {ocrResult.outputMode === "searchable-pdf" ? (
                     <SearchablePDFViewer ocrResult={ocrResult} />
                  ) : (
-                    <div className="bg-card rounded-3xl border border-border shadow-sm overflow-hidden flex flex-col">
+                    <div className="bg-card rounded-2xl border border-border overflow-hidden flex flex-col">
                        <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-muted">
-                          <h3 className="text-[14px] font-bold text-foreground flex items-center gap-2">
-                             <FileText className="w-4 h-4 text-[#E8607A]" /> Extracted Text Preview
+                          <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-2">
+                             <FileText className="w-4 h-4 text-primary" /> The text we found
                           </h3>
                           <div className="flex items-center gap-2">
-                             <span className="text-[12px] font-bold text-muted-foreground">Page</span>
-                             <select 
-                               className="h-8 px-2 border border-border rounded-lg text-[13px] font-bold focus:outline-none focus:border-[#E8607A]"
+                             <span className="text-[15px] font-semibold text-muted-foreground">Page</span>
+                             <select aria-label="Page to show" 
+                               className="h-11 px-2 border border-input rounded-lg text-[15px] font-semibold focus:outline-none focus:border-primary"
                                value={previewPage}
                                onChange={(e) => setPreviewPage(Number(e.target.value))}
                              >
@@ -1022,10 +1003,10 @@ export function OCRPDFTool() {
                           </div>
                        </div>
                        <div className="p-6 bg-muted/40 min-h-[300px]">
-                          <textarea
+                          <textarea aria-label="Text found on this page"
                             readOnly
                             value={ocrResult.pages[previewPage]?.text || "No text detected."}
-                            className="w-full h-64 p-4 border border-border rounded-xl font-mono text-[13px] leading-relaxed resize-none bg-card focus:outline-none"
+                            className="w-full h-64 p-4 border border-input rounded-lg font-mono text-[15px] leading-relaxed resize-none bg-card focus:outline-none"
                           />
                        </div>
                     </div>
@@ -1033,18 +1014,18 @@ export function OCRPDFTool() {
               </div>
            ) : (
               // Document Canvas / Thumbnails
-              <div className="flex-1 w-full bg-card rounded-3xl border border-border shadow-sm overflow-hidden flex flex-col">
+              <div className="flex-1 w-full bg-card rounded-2xl border border-border overflow-hidden flex flex-col">
                  <div className="px-6 py-4 border-b border-border bg-muted flex items-center justify-between sticky top-0 z-10">
-                    <h3 className="text-[14px] font-bold text-foreground">Document Preview</h3>
+                    <h3 className="text-[16px] font-semibold text-foreground">Your pages</h3>
                     <div className="flex gap-2">
-                       <span className="text-[12px] font-bold text-muted-foreground bg-card px-3 py-1 rounded-full border border-border">
+                       <span className="text-[15px] font-semibold text-muted-foreground bg-card px-3 py-1 rounded-full border border-border">
                          {thumbnails.length} / {pdfInfo.totalPages} Loaded
                        </span>
                     </div>
                  </div>
                  
                  <div className="p-6 overflow-y-auto custom-scrollbar flex-1 bg-muted/40">
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6">
+                    <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 sm:gap-6">
                       {thumbnails.map((thumb) => {
                         const pageNum = thumb.index + 1;
                         const inRange =
@@ -1062,8 +1043,8 @@ export function OCRPDFTool() {
                             )}
                           >
                             <div className={cn(
-                              "relative w-full aspect-[1/1.4] bg-card border-2 rounded-xl shadow-sm overflow-hidden transition-all duration-300",
-                              inRange ? "border-[#E8607A] ring-4 ring-[#E8607A]/10 shadow-md" : "border-border"
+                              "relative w-full aspect-[1/1.4] bg-card border-2 rounded-lg  overflow-hidden transition-all duration-300",
+                              inRange ? "border-primary ring-4 ring-primary/10 " : "border-border"
                             )}>
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img
@@ -1073,12 +1054,12 @@ export function OCRPDFTool() {
                                 className="w-full h-full object-cover"
                               />
                               {inRange && (
-                                <div className="absolute top-2 right-2 w-6 h-6 bg-[#E8607A] rounded-full flex items-center justify-center text-white shadow-sm scale-0 group-hover:scale-100 transition-transform">
+                                <div className="absolute top-2 right-2 w-6 h-6 bg-primary rounded-full flex items-center justify-center text-white scale-0  transition-transform">
                                   <CheckCircle2 className="w-4 h-4" />
                                 </div>
                               )}
                             </div>
-                            <span className="mt-3 text-[13px] font-bold text-muted-foreground">Page {pageNum}</span>
+                            <span className="mt-3 text-[15px] font-semibold text-muted-foreground">Page {pageNum}</span>
                           </div>
                         );
                       })}
@@ -1086,7 +1067,7 @@ export function OCRPDFTool() {
                       {toolState === "loading_thumbnails" && thumbnails.length < pdfInfo.totalPages &&
                         Array.from({ length: Math.min(pdfInfo.totalPages - thumbnails.length, 12) }).map((_, i) => (
                           <div key={`sk-${i}`} className="flex flex-col items-center">
-                            <div className="w-full aspect-[1/1.4] bg-muted rounded-xl border-2 border-transparent animate-pulse" />
+                            <div className="w-full aspect-[1/1.4] bg-muted rounded-lg border-2 border-transparent animate-pulse" />
                             <div className="w-12 h-4 bg-muted rounded mt-3 animate-pulse" />
                           </div>
                         ))}
@@ -1095,16 +1076,16 @@ export function OCRPDFTool() {
 
                  {/* OCR Processing Overlay */}
                  {toolState === "processing" && (
-                    <div className="absolute inset-0 z-20 bg-card/80 backdrop-blur-sm flex flex-col items-center justify-center rounded-3xl border border-[#E8607A]/20">
+                    <div className="absolute inset-0 z-20 bg-card/80 flex flex-col items-center justify-center rounded-2xl border border-primary/20">
                        <div className="w-24 h-24 relative mb-6">
-                          <div className="absolute inset-0 bg-[#E8607A]/20 rounded-full animate-ping" />
-                          <div className="relative w-full h-full bg-card rounded-full flex items-center justify-center shadow-xl border border-[#E8607A]/30">
-                            <ScanText className="w-10 h-10 text-[#E8607A] animate-pulse" />
+                          <div className="absolute inset-0 bg-primary/20 rounded-full " />
+                          <div className="relative w-full h-full bg-card rounded-full flex items-center justify-center shadow-pop border border-primary/30">
+                            <ScanText className="w-10 h-10 text-primary animate-pulse" />
                           </div>
                        </div>
-                       <h2 className="text-[28px] font-bold text-foreground mb-2">{currentProgress}%</h2>
-                       <p className="text-[16px] font-bold text-[#E8607A] tracking-wider uppercase mb-1">{currentPhaseLabel}</p>
-                       <p className="text-[14px] text-muted-foreground">Please do not close this window.</p>
+                       <h2 className="text-[28px] font-semibold text-foreground mb-2">{currentProgress}%</h2>
+                       <p className="text-[18px] font-semibold text-primary mb-1">{currentPhaseLabel}</p>
+                       <p className="text-[16px] text-muted-foreground">Please do not close this window.</p>
                     </div>
                  )}
               </div>
@@ -1112,15 +1093,15 @@ export function OCRPDFTool() {
         </div>
 
         {/* Sticky Action Bar */}
-        <div className="bg-card border-t border-border h-[80px] px-6 flex items-center justify-between flex-shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.02)] z-30 relative">
+        <div className="ws-bar">
           
           {errorMessage && toolState === "error" && (
-            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-primary/10 rounded-xl border border-[#E8607A]/20 shadow-lg animate-slide-up max-w-sm">
-              <AlertCircle className="w-5 h-5 text-[#E8607A] flex-shrink-0" />
-              <p className="text-[12px] font-semibold text-foreground leading-tight">
+            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-accent rounded-lg border border-primary/20 animate-slide-up max-w-sm">
+              <AlertCircle className="w-5 h-5 text-primary flex-shrink-0" />
+              <p className="text-[15px] font-semibold text-foreground leading-tight">
                 {errorMessage}
               </p>
-              <button onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]">
+              <button aria-label="Close message" onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-primary">
                  <X className="w-4 h-4" />
               </button>
             </div>
@@ -1131,13 +1112,13 @@ export function OCRPDFTool() {
              {toolState === "processing" && (
                 <div className="space-y-1.5 w-full pr-8 animate-fade-in">
                   <div className="flex items-center justify-between">
-                    <span className="text-[12px] font-bold text-[#E8607A] uppercase tracking-wider">
+                    <span className="text-[15px] font-semibold text-primary">
                       {currentPhaseLabel}
                     </span>
                   </div>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
-                      className="h-full bg-gradient-to-r from-[#E8607A] to-[#D94D6A] rounded-full transition-all duration-300 ease-out"
+                      className="h-full bg-gradient-to-r from-primary to-primary rounded-full transition-all duration-300 ease-out"
                       style={{ width: `${currentProgress}%` }}
                     />
                   </div>
@@ -1151,14 +1132,14 @@ export function OCRPDFTool() {
               <>
                  <button
                    onClick={handleReset}
-                   className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-xl font-bold text-[14px] transition-colors flex items-center gap-2 w-full md:w-auto justify-center"
+                   className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-lg font-semibold text-[16px] transition-colors flex items-center gap-2 w-full md:w-auto justify-center"
                  >
                    <RefreshCw className="w-4 h-4" />
                    Start over
                  </button>
                  <button
                    onClick={handleDownload}
-                   className="flex-1 md:flex-none h-11 px-8 bg-[#E8607A] hover:bg-[#D94D6A] text-white rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-colors shadow-md w-full md:w-auto"
+                   className="flex-1 md:flex-none h-11 px-8 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-[16px] flex items-center justify-center gap-2 transition-colors w-full md:w-auto"
                  >
                    <Download className="w-4 h-4" />
                    {ocrResult?.outputMode === "searchable-pdf" ? "Download PDF" : "Download Text"}
@@ -1169,12 +1150,12 @@ export function OCRPDFTool() {
                 onClick={handleRunOCR}
                 disabled={!canProcess || isProcessing}
                 className={cn(
-                  "flex-1 md:flex-none h-11 px-8 rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-all w-full md:w-auto",
+                  "flex-1 md:flex-none h-11 px-8 rounded-lg font-semibold text-[16px] flex items-center justify-center gap-2 transition-all w-full md:w-auto",
                   isProcessing
-                    ? "bg-[#E8607A]/80 text-white cursor-wait"
+                    ? "bg-primary/80 text-white cursor-wait"
                     : !canProcess
                     ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
-                    : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
+                    : "bg-primary hover:bg-primary-hover text-white  "
                 )}
               >
                 {toolState === "loading_thumbnails" ? (
@@ -1185,12 +1166,12 @@ export function OCRPDFTool() {
                 ) : toolState === "processing" ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Running OCR...
+                    Reading…
                   </>
                 ) : (
                   <>
                     <ScanText className="w-4 h-4" />
-                    Start OCR
+                    Read the text
                   </>
                 )}
               </button>

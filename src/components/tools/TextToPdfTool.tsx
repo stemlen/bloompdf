@@ -65,11 +65,11 @@ export function TextToPdfTool() {
           ) : (
             <>
               <div className="flex items-center justify-between gap-3">
-                <label className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-border bg-card text-[12.5px] font-semibold text-foreground cursor-pointer hover:border-primary/60 transition">
+                <label className="inline-flex items-center gap-2 h-9 px-3.5 rounded-full border border-border bg-card text-[15px] font-semibold text-foreground cursor-pointer hover:border-primary/60 transition">
                   <Upload className="w-4 h-4 text-primary" /> Open .txt file
                   <input type="file" accept=".txt,.text,.md,.csv,.log" className="sr-only" data-testid="file-input" onChange={(e) => { load(e.target.files?.[0]); e.target.value = ""; }} />
                 </label>
-                <span className="text-[11.5px] text-muted-foreground tabular-nums">{stats.words.toLocaleString()} words · {stats.chars.toLocaleString()} characters</span>
+                <span className="text-[14px] text-muted-foreground tabular-nums">{stats.words.toLocaleString()} words · {stats.chars.toLocaleString()} characters</span>
               </div>
               <div className="flex-1 flex justify-center">
                 <textarea
@@ -79,7 +79,7 @@ export function TextToPdfTool() {
                   aria-label="Text to convert"
                   data-testid="text-input"
                   className={cn(
-                    "w-full max-w-[720px] min-h-[460px] h-full rounded-xl border border-border bg-white text-neutral-900 p-10 shadow-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    "w-full max-w-[720px] min-h-[460px] h-full rounded-lg border border-input bg-white text-neutral-900 p-10  resize-none focus:outline-none focus:ring-2 focus:ring-primary/20"
                   )}
                   style={{ fontFamily: family, fontSize: `${size}pt`, lineHeight, textAlign: align }}
                 />

@@ -6,7 +6,7 @@ import { pdfToPdfa, type PdfaReport } from "@/lib/pdfConvert";
 import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
 import {
   FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ResultCard, Section,
-  Segmented, Stage, UploadZone, Workspace, useJob, PanelIntro,
+  Segmented, Stage, UploadZone, Workspace, useJob,
 } from "./kit";
 
 export function PdfToPdfaTool() {
@@ -32,6 +32,7 @@ export function PdfToPdfaTool() {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -56,7 +57,6 @@ export function PdfToPdfaTool() {
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a PDF to begin." />}
           {file && (
             <>
               <FileRow name={file.name} size={file.size} onRemove={job.status === "working" ? undefined : reset} />

@@ -6,20 +6,22 @@
  */
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Download, Info, Loader2, RotateCcw, TriangleAlert, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { AlertCircle, ArrowRight, CheckCircle2, Download, Info, Loader2, RotateCcw, TriangleAlert, X } from "lucide-react";
 import { cn, formatFileSize } from "@/lib/utils";
 import { MAX_FILE_BYTES, downloadBlob, friendlyError, matchesAccept } from "@/lib/fileUtils";
 import { openPdf } from "@/lib/pdfjs";
-import { ConvertDoodle, UploadDoodle } from "@/components/art/Illustrations";
-import { CloudOff, Heart, Lightning } from "@/components/art/Doodles";
+import { setHandoff } from "@/lib/handoff";
+import { getToolBySlug } from "@/lib/tools";
+import { ToolIcon } from "@/components/icons/ToolIcons";
 import { useCurrentTool } from "./ToolContext";
 
 // ─── Layout ──────────────────────────────────────────────────────────────────
 
-export function Workspace({ main, panel, className }: { main: ReactNode; panel: ReactNode; className?: string }) {
+export function Workspace({ main, panel, empty = false, className }: { main: ReactNode; panel: ReactNode; /** True until a file is chosen: only the start screen shows. */ empty?: boolean; className?: string }) {
   return (
-    <div className={cn("flex flex-col md:flex-row w-full flex-1 md:h-full min-h-0 bg-muted/40 relative", className)}>
-      <div className="md:flex-1 min-h-[300px] md:min-h-0 md:overflow-y-auto custom-scrollbar bg-dots relative flex flex-col">{main}</div>
+    <div className={cn("ws", className)} data-empty={empty}>
+      <div className="ws-canvas custom-scrollbar flex flex-col">{main}</div>
       {panel}
     </div>
   );
@@ -27,23 +29,19 @@ export function Workspace({ main, panel, className }: { main: ReactNode; panel: 
 
 export function Panel({
   title,
-  subtitle,
   children,
   footer,
 }: {
+  /** Names the panel for screen readers; the page heading already shows it. */
   title: string;
   subtitle?: string;
   children: ReactNode;
   footer?: ReactNode;
 }) {
   return (
-    <aside className="w-full md:w-[340px] lg:w-[370px] flex-shrink-0 bg-card border-t md:border-t-0 md:border-l border-border flex flex-col md:min-h-0 md:h-full">
-      <div className="px-5 py-4 border-b border-border">
-        <h2 className="text-[14px] font-bold text-foreground">{title}</h2>
-        {subtitle && <p className="text-[12px] text-muted-foreground mt-0.5">{subtitle}</p>}
-      </div>
-      <div className="md:flex-1 md:overflow-y-auto custom-scrollbar p-5 space-y-6">{children}</div>
-      {footer && <div className="sticky bottom-0 z-10 p-4 border-t border-border bg-card/95 backdrop-blur md:static md:bg-muted/30">{footer}</div>}
+    <aside className="ws-panel" aria-label={`${title}: options`}>
+      <div className="custom-scrollbar space-y-7 p-5 sm:p-6 md:flex-1 md:overflow-y-auto">{children}</div>
+      {footer && <div className="sticky bottom-0 z-10 border-t border-border bg-card p-4 md:static md:px-6">{footer}</div>}
     </aside>
   );
 }
@@ -52,8 +50,8 @@ export function Section({ label, hint, children }: { label: string; hint?: strin
   return (
     <div className="space-y-2.5">
       <div>
-        <h3 className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">{label}</h3>
-        {hint && <p className="text-[12px] text-muted-foreground/80 mt-0.5 leading-snug">{hint}</p>}
+        <h3 className="text-[16px] font-semibold">{label}</h3>
+        {hint && <p className="text-[15px] text-muted-foreground mt-0.5 leading-snug">{hint}</p>}
       </div>
       {children}
     </div>
@@ -108,8 +106,6 @@ export function UploadZone({
     [accept, multiple, onFiles, onError]
   );
 
-  const types = accept.map((a) => a.replace(".", "").toUpperCase()).join(" · ");
-
   return (
     <label
       htmlFor={id}
@@ -125,12 +121,7 @@ export function UploadZone({
         setOver(false);
         take(e.dataTransfer.files);
       }}
-      className={cn(
-        "group relative flex flex-col items-center justify-center text-center cursor-pointer rounded-3xl transition-all",
-        "border-2 border-dashed bg-card/80 backdrop-blur-sm",
-        compact ? "p-6 gap-2" : "p-8 sm:p-12 gap-3 min-h-[320px]",
-        over ? "border-primary bg-primary/5 scale-[1.01]" : "border-border hover:border-primary/60 hover:bg-card"
-      )}
+      className={cn(START_BOX, over && "border-primary bg-primary/15", compact && "min-h-0 py-8")}
     >
       <input
         id={id}
@@ -145,18 +136,40 @@ export function UploadZone({
           e.target.value = "";
         }}
       />
-      {!compact && <UploadDoodle active={over} className="w-40 h-32 sm:w-48 sm:h-36 text-primary" />}
-      <div>
-        <p className={cn("font-bold text-foreground", compact ? "text-[14px]" : "text-[19px] sm:text-[21px]")}>
-          {title ?? (multiple ? "Drop your files here" : "Drop your file here")}
-        </p>
-        <p className="text-[13px] text-muted-foreground mt-1">{hint ?? "or click to browse from your device"}</p>
-      </div>
-      <span className="inline-flex items-center gap-2 mt-1 h-10 px-5 rounded-full bg-primary text-primary-foreground text-[13px] font-semibold shadow-sm group-hover:shadow-md transition-shadow">
-        Choose {multiple ? "files" : "file"}
-      </span>
-      <p className="text-[11px] text-muted-foreground/80 font-medium tracking-wide">{types} · stays on your device</p>
+      <StartText title={title ?? (multiple ? "Choose your files" : "Choose a file")} button={multiple ? "Choose files" : "Choose file"} note={hint} over={over} accept={accept} />
     </label>
+  );
+}
+
+const START_BOX = cn(
+  "flex min-h-[360px] w-full cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-primary/45 bg-accent px-6 py-12 text-center transition-colors hover:border-primary",
+  "focus-within:outline focus-within:outline-[3px] focus-within:outline-offset-2 focus-within:outline-ring"
+);
+
+/** Everyday names for the file types a tool accepts. */
+function describeTypes(accept: string[]) {
+  const names = accept.map((a) => a.replace(".", "").toUpperCase()).filter((a) => !["JPEG", "HTM", "TIF", "TEXT", "MARKDOWN", "DOC", "XLS", "PPT"].includes(a));
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} or ${names[names.length - 1]}` : names[0];
+}
+
+function StartText({ title, button, note, over, accept }: { title: string; button: string; note?: string; over?: boolean; accept?: string[] }) {
+  return (
+    <>
+      <span className="block text-[1.5rem] font-bold leading-tight sm:text-[1.75rem]">{over ? "Drop it here" : title}</span>
+      {note && <span className="mt-2 block text-[17px] text-muted-foreground">{note}</span>}
+      <span className="btn-primary pointer-events-none mt-6 h-14 px-8 text-[18px]">{button}</span>
+      <span className="mt-4 block text-[17px] font-medium [@media(pointer:coarse)]:hidden">or drag it here</span>
+      <span className="mt-6 block text-[15px] text-muted-foreground">{accept ? `${describeTypes(accept)}, up to 100 MB. ` : "PDF, up to 100 MB. "}It stays on your device.</span>
+    </>
+  );
+}
+
+/** The same start screen for tools that manage their own file input. */
+export function StartButton({ onClick, title, note, button = "Choose file", accept, className }: { className?: string; onClick: () => void; title: string; note?: string; button?: string; accept?: string[] }) {
+  return (
+    <button type="button" onClick={onClick} className={cn(START_BOX, "m-4 max-w-2xl", className)}>
+      <StartText title={title} note={note} button={button} accept={accept} />
+    </button>
   );
 }
 
@@ -174,20 +187,20 @@ export function FileRow({
   thumb?: string;
 }) {
   return (
-    <div className="flex items-center gap-3 p-3 rounded-xl border border-border bg-muted/40">
+    <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/40">
       {thumb ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={thumb} alt="" className="w-10 h-12 object-cover rounded-md border border-border bg-white flex-shrink-0" />
       ) : (
-        <div className="w-10 h-12 rounded-md bg-primary/10 text-primary flex items-center justify-center text-[10px] font-bold flex-shrink-0">
+        <div className="w-10 h-12 rounded-md bg-accent text-primary flex items-center justify-center text-[13px] font-semibold flex-shrink-0">
           {name.split(".").pop()?.toUpperCase().slice(0, 4)}
         </div>
       )}
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] font-semibold text-foreground truncate" title={name}>
+        <p className="text-[15px] font-semibold text-foreground truncate" title={name}>
           {name}
         </p>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-[14px] text-muted-foreground">
           {[size !== undefined ? formatFileSize(size) : null, meta].filter(Boolean).join(" · ")}
         </p>
       </div>
@@ -229,12 +242,12 @@ export function Segmented<T extends string | number>({
             aria-pressed={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "rounded-xl border px-3 py-2 text-left transition-all",
-              active ? "border-primary bg-primary/10 ring-1 ring-primary/30" : "border-border bg-card hover:border-primary/40"
+              "min-h-[48px] rounded-lg border px-3 py-2 text-left",
+              active ? "border-primary bg-accent ring-1 ring-primary" : "border-input bg-card hover:border-foreground"
             )}
           >
-            <span className={cn("block text-[12.5px] font-semibold", active ? "text-primary" : "text-foreground")}>{o.label}</span>
-            {o.hint && <span className="block text-[11px] text-muted-foreground leading-snug mt-0.5">{o.hint}</span>}
+            <span className={cn("block text-[15px] font-semibold", active ? "text-primary" : "text-foreground")}>{o.label}</span>
+            {o.hint && <span className="block text-[14px] text-muted-foreground leading-snug mt-0.5">{o.hint}</span>}
           </button>
         );
       })}
@@ -262,18 +275,18 @@ export function Toggle({
       className="w-full flex items-start justify-between gap-3 text-left group"
     >
       <span>
-        <span className="block text-[13px] font-semibold text-foreground">{label}</span>
-        {description && <span className="block text-[11.5px] text-muted-foreground leading-snug mt-0.5">{description}</span>}
+        <span className="block text-[15px] font-semibold text-foreground">{label}</span>
+        {description && <span className="block text-[14px] text-muted-foreground leading-snug mt-0.5">{description}</span>}
       </span>
       <span
         className={cn(
           "relative mt-0.5 inline-flex h-5 w-9 flex-shrink-0 rounded-full transition-colors",
-          checked ? "bg-primary" : "bg-border"
+          checked ? "bg-primary" : "bg-input"
         )}
       >
         <span
           className={cn(
-            "absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform",
+            "absolute top-0.5 h-4 w-4 rounded-full bg-white  transition-transform",
             checked ? "translate-x-[18px]" : "translate-x-0.5"
           )}
         />
@@ -301,9 +314,9 @@ export function RangeField({
 }) {
   return (
     <div className="space-y-1.5">
-      <div className="flex justify-between text-[12.5px]">
+      <div className="flex justify-between text-[15px]">
         <span className="font-semibold text-foreground">{label}</span>
-        <span className="font-mono text-primary font-semibold">{format(value)}</span>
+        <span className="font-semibold tabular-nums">{format(value)}</span>
       </div>
       <input
         type="range"
@@ -320,7 +333,7 @@ export function RangeField({
 }
 
 export const inputClass =
-  "w-full h-10 px-3 rounded-xl border border-border bg-card text-[13px] text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition";
+  "w-full h-12 px-3.5 rounded-lg border border-input bg-card text-[16px] text-foreground placeholder:text-muted-foreground focus:border-primary";
 
 export function SelectField<T extends string>({
   value,
@@ -365,11 +378,7 @@ export function PrimaryButton({
       data-testid="process-btn"
       onClick={onClick}
       disabled={disabled || loading}
-      className={cn(
-        "w-full h-12 rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-all",
-        "bg-primary text-primary-foreground shadow-[0_6px_20px_-6px_rgba(232,96,122,0.6)] hover:brightness-105 active:scale-[0.99]",
-        "disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed"
-      )}
+      className="btn-primary h-14 w-full text-[18px]"
     >
       {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : icon}
       {children}
@@ -387,14 +396,14 @@ export function Notice({
   onDismiss?: () => void;
 }) {
   const styles = {
-    info: "bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20",
-    error: "bg-red-500/10 text-red-700 dark:text-red-300 border-red-500/25",
+    info: "bg-muted text-foreground border-border",
+    error: "bg-destructive/5 text-destructive border-destructive/40",
     warn: "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/25",
-    success: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/25",
+    success: "bg-success-soft text-success border-success/30",
   }[tone];
   const Icon = { info: Info, error: AlertCircle, warn: TriangleAlert, success: CheckCircle2 }[tone];
   return (
-    <div role={tone === "error" ? "alert" : "status"} data-testid={tone === "error" ? "error-notice" : undefined} className={cn("flex gap-2.5 items-start rounded-xl border px-3.5 py-3 text-[12.5px] leading-snug", styles)}>
+    <div role={tone === "error" ? "alert" : "status"} data-testid={tone === "error" ? "error-notice" : undefined} className={cn("flex gap-2.5 items-start rounded-lg border px-3.5 py-3 text-[15px] leading-snug", styles)}>
       <Icon className="w-4 h-4 mt-px flex-shrink-0" />
       <div className="flex-1 font-medium">{children}</div>
       {onDismiss && (
@@ -409,13 +418,13 @@ export function Notice({
 export function ProgressCard({ pct, stage }: { pct: number; stage?: string }) {
   return (
     <div className="space-y-2" aria-live="polite">
-      <div className="flex justify-between text-[12px] font-semibold">
+      <div className="flex justify-between text-[15px] font-semibold">
         <span className="text-foreground truncate pr-2">{stage ?? "Working…"}</span>
         <span className="text-primary tabular-nums">{Math.round(pct)}%</span>
       </div>
       <div className="h-2 rounded-full bg-muted overflow-hidden">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-bloom-400 to-primary transition-[width] duration-300"
+          className="h-full rounded-full bg-primary transition-[width] duration-300"
           style={{ width: `${Math.max(3, Math.min(100, pct))}%` }}
         />
       </div>
@@ -451,20 +460,20 @@ export function ResultCard({
   return (
     <div className="space-y-4" data-testid="result-card">
       <div className="flex items-start gap-3">
-        <div className="w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center flex-shrink-0">
+        <div className="w-10 h-10 rounded-full bg-success-soft text-success flex items-center justify-center flex-shrink-0">
           <CheckCircle2 className="w-5 h-5" />
         </div>
         <div>
-          <p className="text-[15px] font-bold text-foreground">{title}</p>
-          {description && <p className="text-[12.5px] text-muted-foreground mt-0.5 leading-snug">{description}</p>}
+          <p className="text-[17px] font-semibold text-foreground">{title}</p>
+          {description && <p className="text-[15px] text-muted-foreground mt-0.5 leading-snug">{description}</p>}
         </div>
       </div>
       {stats && stats.length > 0 && (
         <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${stats.length}, minmax(0,1fr))` }}>
           {stats.map((s) => (
-            <div key={s.label} className="rounded-xl border border-border bg-muted/40 px-3 py-2.5">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">{s.label}</p>
-              <p className={cn("text-[16px] font-bold tabular-nums", s.accent ? "text-primary" : "text-foreground")}>{s.value}</p>
+            <div key={s.label} className="rounded-lg border border-border bg-muted/40 px-3 py-2.5">
+              <p className="text-[13px] font-semibold text-muted-foreground">{s.label}</p>
+              <p className={cn("text-[18px] font-semibold tabular-nums", s.accent ? "text-primary" : "text-foreground")}>{s.value}</p>
             </div>
           ))}
         </div>
@@ -475,7 +484,7 @@ export function ResultCard({
           type="button"
           data-testid="download-btn"
           onClick={() => downloadBlob(main.blob, main.name)}
-          className="w-full h-12 rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 bg-primary text-primary-foreground shadow-[0_6px_20px_-6px_rgba(232,96,122,0.6)] hover:brightness-105 active:scale-[0.99] transition"
+          className="btn-primary h-14 w-full text-[18px]"
         >
           <Download className="w-5 h-5" />
           {primaryLabel ?? `Download ${main.name.split(".").pop()?.toUpperCase()}`}
@@ -488,7 +497,7 @@ export function ResultCard({
               key={o.name}
               type="button"
               onClick={() => downloadBlob(o.blob, o.name)}
-              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-border text-[12.5px] hover:border-primary/50 hover:bg-primary/5 transition"
+              className="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg border border-border text-[15px] hover:border-primary/50 hover:bg-primary/5 transition"
             >
               <span className="truncate text-foreground">{o.name}</span>
               <span className="flex items-center gap-1 text-muted-foreground flex-shrink-0">
@@ -498,13 +507,48 @@ export function ResultCard({
           ))}
         </div>
       )}
+      {main && <NextTools file={main} />}
       <button
         type="button"
         onClick={onReset}
-        className="w-full h-10 rounded-xl text-[13px] font-semibold text-muted-foreground hover:text-foreground hover:bg-muted flex items-center justify-center gap-2 transition"
+        className="w-full h-10 rounded-lg text-[15px] font-semibold text-muted-foreground hover:text-foreground hover:bg-muted flex items-center justify-center gap-2 transition"
       >
         <RotateCcw className="w-4 h-4" /> {resetLabel}
       </button>
+    </div>
+  );
+}
+
+const NEXT = ["compress-pdf", "pdf-forms", "protect-pdf", "merge-pdf"];
+
+/** Lets people carry the finished PDF straight into another tool. */
+function NextTools({ file }: { file: OutputFile }) {
+  const router = useRouter();
+  const current = useCurrentTool();
+  if (!file.name.endsWith(".pdf") || current?.slug === "protect-pdf") return null;
+  return (
+    <div className="border-t border-border pt-4">
+      <p className="text-[15px] text-muted-foreground">Do something else with this file</p>
+      <ul className="mt-1">
+        {NEXT.filter((s) => s !== current?.slug).slice(0, 3).map((slug) => {
+          const tool = getToolBySlug(slug)!;
+          return (
+            <li key={slug}>
+              <button
+                type="button"
+                onClick={() => {
+                  setHandoff([new File([file.blob], file.name, { type: "application/pdf" })]);
+                  router.push(`/tools/${slug}`);
+                }}
+                className="-mx-2 flex min-h-[44px] w-[calc(100%+1rem)] items-center gap-3 rounded-lg px-2 text-left text-[16px] font-medium hover:bg-muted"
+              >
+                <ToolIcon slug={slug} size={26} />
+                {tool.name}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }
@@ -634,10 +678,10 @@ export function PdfThumbs({
   }, [source, max, scale]);
 
   if (!source) return null;
-  if (failed) return <p className="text-[13px] text-muted-foreground text-center py-10">Preview isn&apos;t available for this file.</p>;
+  if (failed) return <p className="text-[15px] text-muted-foreground text-center py-10">Preview isn&apos;t available for this file.</p>;
 
   return (
-    <div className={cn("grid gap-4 grid-cols-[repeat(auto-fill,minmax(120px,1fr))]", className)}>
+    <div className={cn("grid gap-4 grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]", className)}>
       {Array.from({ length: Math.min(total || 1, max) }).map((_, i) => {
         const src = thumbs[i];
         const isSel = selected?.has(i + 1);
@@ -654,9 +698,9 @@ export function PdfThumbs({
           >
             <div
               className={cn(
-                "w-full aspect-[3/4] rounded-lg bg-white border shadow-sm overflow-hidden flex items-center justify-center transition",
+                "w-full aspect-[3/4] rounded-lg bg-white border  overflow-hidden flex items-center justify-center transition",
                 isSel ? "border-primary ring-2 ring-primary/40" : "border-border",
-                onToggle && "group-hover:-translate-y-0.5 group-hover:shadow-md"
+                onToggle && " "
               )}
             >
               {src ? (
@@ -666,12 +710,12 @@ export function PdfThumbs({
                 <Loader2 className="w-5 h-5 text-muted-foreground animate-spin" />
               )}
             </div>
-            <span className={cn("text-[11px] font-semibold", isSel ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>
+            <span className={cn("text-[14px] font-semibold", isSel ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>
           </button>
         );
       })}
       {total > max && (
-        <div className="flex items-center justify-center text-[12px] text-muted-foreground aspect-[3/4] rounded-lg border border-dashed border-border">
+        <div className="flex items-center justify-center text-[15px] text-muted-foreground aspect-[3/4] rounded-lg border border-dashed border-border">
           +{total - max} more
         </div>
       )}
@@ -684,41 +728,25 @@ export function Stage({ children, className }: { children: ReactNode; className?
   return <div className={cn("w-full flex-1 p-4 sm:p-8 flex flex-col", className)}>{children}</div>;
 }
 
-/** Main-area card shown after a file is picked but before the output exists. */
+/** Main-area message shown after a file is picked but before the result exists. */
 export function ReadyCard({ from, to = "PDF", title, note, working }: { from: string; to?: string; title: string; note?: ReactNode; working?: boolean }) {
   return (
-    <div className="m-auto flex flex-col items-center text-center gap-3 max-w-md py-10">
-      <ConvertDoodle from={from} to={to} working={working} className="w-64 h-44 text-primary" />
-      <p className="text-[16px] font-bold text-foreground break-all">{title}</p>
-      {note && <p className="text-[13px] text-muted-foreground leading-relaxed">{note}</p>}
+    <div className="m-auto flex max-w-md flex-col items-center gap-2 px-4 py-10 text-center" aria-live="polite">
+      <div className="mb-3 flex items-center gap-4" aria-hidden>
+        <PageBadge label={from} />
+        {working ? <Loader2 className="h-6 w-6 animate-spin text-primary" /> : <ArrowRight className="h-6 w-6 text-muted-foreground" />}
+        <PageBadge label={to} filled />
+      </div>
+      <p className="break-all text-[18px] font-semibold">{title}</p>
+      {note && <p className="text-[16px] text-muted-foreground">{note}</p>}
     </div>
   );
 }
 
-/** What a tool does + privacy reassurance, shown in the panel before a file is picked. */
-export function PanelIntro({ hint }: { hint: string }) {
-  const tool = useCurrentTool();
+function PageBadge({ label, filled }: { label: string; filled?: boolean }) {
   return (
-    <div className="space-y-5">
-      <p className="text-[13px] font-semibold text-foreground">{hint}</p>
-      {tool && <p className="text-[13px] leading-relaxed text-muted-foreground">{tool.longDescription}</p>}
-      <ul className="space-y-3 pt-1">
-        {[
-          { Icon: CloudOff, t: "Never uploaded", d: "Processed by your browser, on your device." },
-          { Icon: Lightning, t: "Instant", d: "No queues or waiting for a server." },
-          { Icon: Heart, t: "Free, no sign-up", d: "No limits, watermarks or accounts." },
-        ].map(({ Icon, t, d }) => (
-          <li key={t} className="flex gap-3">
-            <span className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
-              <Icon size={18} />
-            </span>
-            <span>
-              <span className="block text-[12.5px] font-semibold text-foreground">{t}</span>
-              <span className="block text-[11.5px] text-muted-foreground">{d}</span>
-            </span>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <span className={cn("flex h-24 w-[72px] items-end justify-center rounded-md border-2 pb-3 text-[15px] font-bold", filled ? "border-primary bg-primary text-primary-foreground" : "border-input bg-card")}>
+      {label}
+    </span>
   );
 }

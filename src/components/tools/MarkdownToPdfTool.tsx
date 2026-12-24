@@ -56,6 +56,30 @@ import { renderMermaidInElement } from "@/lib/mermaidRenderer";
 // ─── Preset Templates ─────────────────────────────────────────────────────────
 
 const SAMPLE_TEMPLATES: Record<string, { label: string; description: string; content: string }> = {
+  basics: {
+    label: "The basics",
+    description: "A short tour of Markdown",
+    content: `# Meeting notes
+
+Start a line with **#** to make a heading. Put two stars around words to make them **bold**.
+
+## What we agreed
+
+- Order the new chairs
+- Move the Friday meeting to 10:00
+- Ask Priya to check the budget
+
+## Who is doing what
+
+| Task | Person | By |
+| --- | --- | --- |
+| Order chairs | Sam | 12 March |
+| Update calendar | Lee | Today |
+| Budget check | Priya | 15 March |
+
+> Replace this text with your own, or open a file.
+`,
+  },
   readme: {
     label: "Project README",
     description: "Standard GitHub documentation layout",
@@ -286,7 +310,7 @@ Results-driven Software Architect with 8+ years of expertise designing high-thro
 // ─── Main Component ──────────────────────────────────────────────────────────
 
 export function MarkdownToPdfTool() {
-  const [markdown, setMarkdown] = useState<string>(SAMPLE_TEMPLATES.readme.content);
+  const [markdown, setMarkdown] = useState<string>(SAMPLE_TEMPLATES.basics.content);
   const [viewMode, setViewMode] = useState<"split" | "write" | "preview">("split");
   const [fileInfo, setFileInfo] = useState<{ name: string; size: number } | null>(null);
 
@@ -319,6 +343,11 @@ export function MarkdownToPdfTool() {
   }, [markdown]);
 
   // Render Mermaid diagrams into SVGs inside preview container
+  // Side by side is unreadable on a phone, so start there with the text alone.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setViewMode("write");
+  }, []);
+
   useEffect(() => {
     if (previewContainerRef.current && (viewMode === "preview" || viewMode === "split")) {
       const timer = setTimeout(() => {
@@ -440,7 +469,7 @@ export function MarkdownToPdfTool() {
       }
     } catch (err) {
       console.warn("[BloomPDF] Markdown conversion failed:", err);
-      setError(err instanceof Error ? `Couldn't create the PDF: ${err.message}` : "Couldn't create the PDF. Try 'Print / Vector' instead.");
+      setError(err instanceof Error ? `Couldn't create the PDF: ${err.message}` : "Couldn't create the PDF. Try Print instead.");
     } finally {
       setConverting(false);
     }
@@ -519,13 +548,13 @@ export function MarkdownToPdfTool() {
     >
       {/* ── Drag & Drop Overlay ────────────────────────────────────────────── */}
       {isDragOver && (
-        <div className="absolute inset-0 z-50 bg-[#E8607A]/10 backdrop-blur-[4px] border-4 border-dashed border-[#E8607A] m-4 rounded-3xl flex items-center justify-center pointer-events-none">
-          <div className="bg-card px-10 py-6 rounded-3xl shadow-2xl border border-primary/30 flex flex-col items-center gap-3 text-center animate-scale-in">
-            <div className="w-14 h-14 rounded-2xl bg-primary/10 dark:bg-[#E8607A]/20 flex items-center justify-center">
-              <Upload className="w-7 h-7 text-[#E8607A] animate-bounce" />
+        <div className="absolute inset-0 z-50 bg-accent border-4 border-dashed border-primary m-4 rounded-2xl flex items-center justify-center pointer-events-none">
+          <div className="bg-card px-10 py-6 rounded-2xl border border-primary/30 flex flex-col items-center gap-3 text-center animate-scale-in">
+            <div className="w-14 h-14 rounded-2xl bg-accent dark:bg-primary/20 flex items-center justify-center">
+              <Upload className="w-7 h-7 text-primary " />
             </div>
-            <h4 className="text-[17px] font-bold text-foreground">Drop your Markdown file here</h4>
-            <p className="text-[13px] text-muted-foreground">Accepts .md, .markdown, or .txt</p>
+            <h4 className="text-[18px] font-semibold text-foreground">Drop your Markdown file here</h4>
+            <p className="text-[15px] text-muted-foreground">Accepts .md, .markdown, or .txt</p>
           </div>
         </div>
       )}
@@ -539,57 +568,57 @@ export function MarkdownToPdfTool() {
       />
 
       {/* ── Top Header Toolbar ─────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between border-b border-border bg-card px-4 sm:px-6 py-2.5 flex-shrink-0 gap-3 flex-wrap z-20">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-card px-4 py-3 sm:px-6 flex-shrink-0 z-20">
         {/* Left: View Mode Toggle & File Pill */}
-        <div className="flex items-center gap-3">
-          <div className="flex bg-muted p-1 rounded-xl gap-0.5 border border-border/50">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex bg-muted p-1 rounded-lg gap-0.5 border border-border/50">
             <button
               onClick={() => setViewMode("split")}
               className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all",
+                "hidden md:flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-[15px] font-semibold transition-all",
                 viewMode === "split"
-                  ? "bg-card text-foreground shadow-sm"
+                  ? "bg-card text-foreground "
                   : "text-muted-foreground hover:text-foreground"
               )}
               title="Side-by-Side Split View"
             >
               <Columns className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Split</span>
+              <span>Split</span>
             </button>
             <button
               onClick={() => setViewMode("write")}
               className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all",
+                "flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-[15px] font-semibold transition-all",
                 viewMode === "write"
-                  ? "bg-card text-foreground shadow-sm"
+                  ? "bg-card text-foreground "
                   : "text-muted-foreground hover:text-foreground"
               )}
               title="Editor View"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Write</span>
+              <span>Write</span>
             </button>
             <button
               onClick={() => setViewMode("preview")}
               className={cn(
-                "flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[13px] font-semibold transition-all",
+                "flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-[15px] font-semibold transition-all",
                 viewMode === "preview"
-                  ? "bg-card text-foreground shadow-sm"
+                  ? "bg-card text-foreground "
                   : "text-muted-foreground hover:text-foreground"
               )}
               title="Full Preview"
             >
               <Eye className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Preview</span>
+              <span>Preview</span>
             </button>
           </div>
 
           {/* Theme Selector Pill */}
           <div className="relative flex items-center">
-            <select
+            <select aria-label="Style"
               value={theme}
               onChange={(e) => setTheme(e.target.value as MarkdownTheme)}
-              className="appearance-none bg-muted hover:bg-muted/80 text-foreground text-[12px] font-bold px-3 py-1.5 pr-7 rounded-xl border border-border cursor-pointer transition-all outline-none"
+              className="appearance-none bg-muted hover:bg-muted/80 text-foreground text-[15px] font-semibold min-h-[44px] px-3 pr-7 rounded-lg border border-input cursor-pointer transition-all outline-none"
             >
               {Object.entries(THEME_CONFIGS).map(([key, item]) => (
                 <option key={key} value={key}>
@@ -604,22 +633,22 @@ export function MarkdownToPdfTool() {
           <button
             onClick={() => setShowOptions(!showOptions)}
             className={cn(
-              "flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[12px] font-bold border transition-all",
+              "flex items-center gap-1.5 min-h-[40px] px-3 rounded-lg text-[15px] font-semibold border transition-all",
               showOptions
-                ? "bg-[#E8607A]/10 text-[#E8607A] border-[#E8607A]/30"
+                ? "bg-accent text-primary border-primary/30"
                 : "bg-muted text-muted-foreground hover:text-foreground border-border"
             )}
           >
             <Sliders className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">Page Settings</span>
+            <span>Page setup</span>
           </button>
         </div>
 
         {/* Right: Upload, Templates, and Conversion Action Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Templates Dropdown */}
           <div className="relative">
-            <select
+            <select aria-label="Start from a template"
               onChange={(e) => {
                 if (e.target.value && SAMPLE_TEMPLATES[e.target.value]) {
                   setMarkdown(SAMPLE_TEMPLATES[e.target.value].content);
@@ -630,7 +659,7 @@ export function MarkdownToPdfTool() {
                 e.target.value = "";
               }}
               defaultValue=""
-              className="appearance-none bg-muted hover:bg-muted/80 text-foreground text-[12px] font-bold px-3 py-2 pr-7 rounded-xl border border-border cursor-pointer transition-all outline-none"
+              className="appearance-none bg-muted hover:bg-muted/80 text-foreground text-[15px] font-semibold min-h-[44px] px-3 pr-7 rounded-lg border border-input cursor-pointer transition-all outline-none"
             >
               <option value="" disabled>
                 Templates
@@ -647,22 +676,22 @@ export function MarkdownToPdfTool() {
           {/* Upload Button */}
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-1.5 px-3 py-2 bg-muted hover:bg-muted/80 text-foreground border border-border rounded-xl text-[12px] font-bold transition-colors"
+            className="flex items-center gap-1.5 min-h-[44px] px-3 bg-muted hover:bg-muted/80 text-foreground border border-border rounded-lg text-[15px] font-semibold transition-colors"
             title="Upload Markdown File"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span className="hidden lg:inline">Upload</span>
+            <span>Open file</span>
           </button>
 
           {/* Print / Vector PDF Button */}
           <button
             onClick={handlePrintVector}
             disabled={!markdown.trim()}
-            className="flex items-center gap-1.5 px-3 py-2 bg-muted hover:bg-muted/80 text-foreground border border-border rounded-xl text-[12px] font-bold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-            title="Print or Save as Vector PDF"
+            className="flex items-center gap-1.5 min-h-[44px] px-3 bg-muted hover:bg-muted/80 text-foreground border border-border rounded-lg text-[15px] font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+            title="Print, or save with your browser's own print window"
           >
-            <Printer className="w-3.5 h-3.5 text-[#E8607A]" />
-            <span className="hidden sm:inline">Print / Vector</span>
+            <Printer className="w-3.5 h-3.5 text-primary" />
+            <span>Print</span>
           </button>
 
           {/* Primary Convert & Download PDF Button */}
@@ -670,14 +699,14 @@ export function MarkdownToPdfTool() {
             onClick={handleConvertDownload}
             disabled={converting || !markdown.trim()}
             className={cn(
-              "flex items-center gap-2 px-5 py-2 rounded-xl font-bold text-[13px] transition-all shadow-sm active:scale-[0.98]",
+              "flex items-center gap-2 min-h-[44px] px-5 rounded-lg font-semibold text-[15px] transition-all  ",
               converting
-                ? "bg-[#E8607A]/80 text-white cursor-wait"
+                ? "bg-primary/80 text-white cursor-wait"
                 : !markdown.trim()
                 ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
                 : converted
-                ? "bg-[#10B981] hover:bg-[#059669] text-white"
-                : "bg-[#E8607A] hover:bg-[#D94D6A] text-white"
+                ? "bg-success hover:bg-primary-hover text-white"
+                : "bg-primary hover:bg-primary-hover text-white"
             )}
           >
             {converting ? (
@@ -702,15 +731,15 @@ export function MarkdownToPdfTool() {
 
       {/* ── Optional Page Settings Bar ─────────────────────────────────────── */}
       {showOptions && (
-        <div className="border-b border-border bg-card/80 backdrop-blur-sm px-4 sm:px-6 py-3 flex items-center justify-between gap-4 flex-wrap z-10 animate-fade-in">
-          <div className="flex items-center gap-4 flex-wrap text-[12px]">
+        <div className="border-b border-border bg-card/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-4 flex-wrap z-10 animate-fade-in">
+          <div className="flex items-center gap-4 flex-wrap text-[15px]">
             {/* Page Size */}
             <div className="flex items-center gap-1.5">
               <span className="text-muted-foreground font-medium">Page:</span>
-              <select
+              <select aria-label="Page"
                 value={pageSize}
                 onChange={(e) => setPageSize(e.target.value as PageFormat)}
-                className="bg-muted text-foreground font-semibold px-2 py-1 rounded-lg border border-border outline-none cursor-pointer"
+                className="bg-muted text-foreground font-semibold px-2 py-1 rounded-lg border border-input outline-none cursor-pointer"
               >
                 <option value="A4">A4 (210 × 297 mm)</option>
                 <option value="Letter">US Letter (8.5 × 11 in)</option>
@@ -721,10 +750,10 @@ export function MarkdownToPdfTool() {
             {/* Orientation */}
             <div className="flex items-center gap-1.5">
               <span className="text-muted-foreground font-medium">Layout:</span>
-              <select
+              <select aria-label="Layout"
                 value={orientation}
                 onChange={(e) => setOrientation(e.target.value as PageOrientation)}
-                className="bg-muted text-foreground font-semibold px-2 py-1 rounded-lg border border-border outline-none cursor-pointer"
+                className="bg-muted text-foreground font-semibold px-2 py-1 rounded-lg border border-input outline-none cursor-pointer"
               >
                 <option value="portrait">Portrait</option>
                 <option value="landscape">Landscape</option>
@@ -734,10 +763,10 @@ export function MarkdownToPdfTool() {
             {/* Margins */}
             <div className="flex items-center gap-1.5">
               <span className="text-muted-foreground font-medium">Margins:</span>
-              <select
+              <select aria-label="Margins"
                 value={margins}
                 onChange={(e) => setMargins(e.target.value as PageMargin)}
-                className="bg-muted text-foreground font-semibold px-2 py-1 rounded-lg border border-border outline-none cursor-pointer"
+                className="bg-muted text-foreground font-semibold px-2 py-1 rounded-lg border border-input outline-none cursor-pointer"
               >
                 <option value="none">None (0 mm)</option>
                 <option value="small">Small (10 mm)</option>
@@ -749,10 +778,10 @@ export function MarkdownToPdfTool() {
             {/* Font Size */}
             <div className="flex items-center gap-1.5">
               <span className="text-muted-foreground font-medium">Text Size:</span>
-              <select
+              <select aria-label="Text Size"
                 value={fontSize}
                 onChange={(e) => setFontSize(e.target.value as "small" | "medium" | "large")}
-                className="bg-muted text-foreground font-semibold px-2 py-1 rounded-lg border border-border outline-none cursor-pointer"
+                className="bg-muted text-foreground font-semibold px-2 py-1 rounded-lg border border-input outline-none cursor-pointer"
               >
                 <option value="small">Compact (14px)</option>
                 <option value="medium">Standard (16px)</option>
@@ -766,7 +795,7 @@ export function MarkdownToPdfTool() {
                 type="checkbox"
                 checked={showPageNumbers}
                 onChange={(e) => setShowPageNumbers(e.target.checked)}
-                className="rounded accent-[#E8607A] w-3.5 h-3.5"
+                className="rounded accent-primary w-3.5 h-3.5"
               />
               <span>Page Numbers</span>
             </label>
@@ -774,30 +803,30 @@ export function MarkdownToPdfTool() {
             {/* Header Title Input */}
             <div className="flex items-center gap-1.5">
               <span className="text-muted-foreground font-medium">Header:</span>
-              <input
+              <input aria-label="Header"
                 type="text"
                 value={headerTitle}
                 onChange={(e) => setHeaderTitle(e.target.value)}
                 placeholder="Optional document title"
-                className="bg-muted text-foreground font-medium px-2.5 py-1 rounded-lg border border-border outline-none text-[12px] w-40 focus:border-[#E8607A]"
+                className="bg-muted text-foreground font-medium px-2.5 py-1 rounded-lg border border-input outline-none text-[15px] w-40 focus:border-primary"
               />
             </div>
           </div>
 
           {/* Zoom Controls for Preview */}
           {(viewMode === "preview" || viewMode === "split") && (
-            <div className="flex items-center gap-1 bg-muted p-1 rounded-xl border border-border">
-              <button
+            <div className="flex items-center gap-1 bg-muted p-1 rounded-lg border border-border">
+              <button aria-label="Zoom Out"
                 onClick={() => setZoomLevel((z) => Math.max(50, z - 10))}
                 className="p-1 hover:bg-card rounded-lg text-muted-foreground hover:text-foreground"
                 title="Zoom Out"
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
-              <span className="text-[11px] font-bold px-1.5 min-w-[40px] text-center text-foreground">
+              <span className="text-[14px] font-semibold px-1.5 min-w-[40px] text-center text-foreground">
                 {zoomLevel}%
               </span>
-              <button
+              <button aria-label="Zoom In"
                 onClick={() => setZoomLevel((z) => Math.min(150, z + 10))}
                 className="p-1 hover:bg-card rounded-lg text-muted-foreground hover:text-foreground"
                 title="Zoom In"
@@ -806,7 +835,7 @@ export function MarkdownToPdfTool() {
               </button>
               <button
                 onClick={() => setZoomLevel(100)}
-                className="text-[11px] font-semibold px-2 py-0.5 hover:bg-card rounded-lg text-muted-foreground hover:text-foreground"
+                className="text-[14px] font-semibold px-2 py-0.5 hover:bg-card rounded-lg text-muted-foreground hover:text-foreground"
                 title="Reset Zoom"
               >
                 Reset
@@ -820,21 +849,21 @@ export function MarkdownToPdfTool() {
       {(viewMode === "write" || viewMode === "split") && (
         <div className="border-b border-border bg-card/60 px-4 sm:px-6 py-1.5 flex items-center justify-between gap-2 overflow-x-auto custom-scrollbar flex-shrink-0 z-10">
           <div className="flex items-center gap-1 text-muted-foreground">
-            <button
+            <button aria-label="Heading 1"
               onClick={() => insertText("# ", "", "Heading 1")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Heading 1"
             >
               <Heading1 className="w-4 h-4" />
             </button>
-            <button
+            <button aria-label="Heading 2"
               onClick={() => insertText("## ", "", "Heading 2")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Heading 2"
             >
               <Heading2 className="w-4 h-4" />
             </button>
-            <button
+            <button aria-label="Heading 3"
               onClick={() => insertText("### ", "", "Heading 3")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Heading 3"
@@ -844,21 +873,21 @@ export function MarkdownToPdfTool() {
 
             <div className="w-px h-4 bg-border mx-1" />
 
-            <button
+            <button aria-label="Bold"
               onClick={() => insertText("**", "**", "bold text")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Bold"
             >
               <Bold className="w-4 h-4" />
             </button>
-            <button
+            <button aria-label="Italic"
               onClick={() => insertText("*", "*", "italic text")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Italic"
             >
               <Italic className="w-4 h-4" />
             </button>
-            <button
+            <button aria-label="Strikethrough"
               onClick={() => insertText("~~", "~~", "strikethrough text")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Strikethrough"
@@ -868,21 +897,21 @@ export function MarkdownToPdfTool() {
 
             <div className="w-px h-4 bg-border mx-1" />
 
-            <button
+            <button aria-label="Bullet List"
               onClick={() => insertText("- ", "", "List item")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Bullet List"
             >
               <List className="w-4 h-4" />
             </button>
-            <button
+            <button aria-label="Numbered List"
               onClick={() => insertText("1. ", "", "List item")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Numbered List"
             >
               <ListOrdered className="w-4 h-4" />
             </button>
-            <button
+            <button aria-label="Task List"
               onClick={() => insertText("- [ ] ", "", "Task item")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Task List"
@@ -892,14 +921,14 @@ export function MarkdownToPdfTool() {
 
             <div className="w-px h-4 bg-border mx-1" />
 
-            <button
+            <button aria-label="Blockquote"
               onClick={() => insertText("> ", "", "Blockquote")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Blockquote"
             >
               <Quote className="w-4 h-4" />
             </button>
-            <button
+            <button aria-label="Inline Code"
               onClick={() => insertText("`", "`", "code")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Inline Code"
@@ -908,12 +937,12 @@ export function MarkdownToPdfTool() {
             </button>
             <button
               onClick={() => insertText("```typescript\n", "\n```", "const hello = 'world';")}
-              className="px-2 py-1 hover:bg-muted hover:text-foreground rounded-lg text-[11px] font-mono font-bold transition-colors"
+              className="px-2 py-1 hover:bg-muted hover:text-foreground rounded-lg text-[14px] font-mono font-semibold transition-colors"
               title="Code Block"
             >
               &lt;/&gt;
             </button>
-            <button
+            <button aria-label="Insert Table"
               onClick={() =>
                 insertText(
                   "\n| Header 1 | Header 2 | Header 3 |\n| :--- | :--- | :--- |\n| Cell 1 | Cell 2 | Cell 3 |\n| Cell 4 | Cell 5 | Cell 6 |\n"
@@ -924,14 +953,14 @@ export function MarkdownToPdfTool() {
             >
               <TableIcon className="w-4 h-4" />
             </button>
-            <button
+            <button aria-label="Insert Link"
               onClick={() => insertText("[", "](https://example.com)", "link title")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Insert Link"
             >
               <Link2 className="w-4 h-4" />
             </button>
-            <button
+            <button aria-label="Horizontal Divider"
               onClick={() => insertText("\n---\n")}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Horizontal Divider"
@@ -941,22 +970,22 @@ export function MarkdownToPdfTool() {
           </div>
 
           {/* Quick Utility Actions */}
-          <div className="flex items-center gap-1.5 text-muted-foreground text-[12px]">
+          <div className="flex items-center gap-1.5 text-muted-foreground text-[15px]">
             <button
               onClick={handleCopyMarkdown}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Copy Markdown Text"
             >
-              {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+              {copied ? <CheckCircle2 className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
             </button>
-            <button
+            <button aria-label="Download .md File"
               onClick={handleDownloadMarkdown}
               className="p-1.5 hover:bg-muted hover:text-foreground rounded-lg transition-colors"
               title="Download .md File"
             >
               <FileText className="w-3.5 h-3.5" />
             </button>
-            <button
+            <button aria-label="Clear Editor"
               onClick={handleClear}
               className="p-1.5 hover:bg-muted hover:text-destructive rounded-lg transition-colors"
               title="Clear Editor"
@@ -969,14 +998,14 @@ export function MarkdownToPdfTool() {
 
       {/* ── Error Banner ───────────────────────────────────────────────────── */}
       {error && (
-        <div className="mx-4 sm:mx-6 mt-3 flex items-center justify-between gap-3 px-4 py-3 bg-red-500/10 dark:bg-[#EF4444]/10 rounded-2xl border border-[#E8607A]/20 text-[#E8607A] shadow-sm flex-shrink-0 z-20">
+        <div className="mx-4 sm:mx-6 mt-3 flex items-center justify-between gap-3 px-4 py-3 bg-red-500/10 dark:bg-[#EF4444]/10 rounded-2xl border border-primary/20 text-primary flex-shrink-0 z-20">
           <div className="flex items-center gap-2.5">
             <AlertCircle className="w-4 h-4 flex-shrink-0" />
-            <p className="text-[13px] font-semibold">{error}</p>
+            <p className="text-[15px] font-semibold">{error}</p>
           </div>
           <button
             onClick={() => setError(null)}
-            className="text-[12px] font-bold underline hover:opacity-80"
+            className="text-[15px] font-semibold underline hover:opacity-80"
           >
             Dismiss
           </button>
@@ -984,29 +1013,29 @@ export function MarkdownToPdfTool() {
       )}
 
       {/* ── Main Workspace Area (Split / Write / Preview) ─────────────────── */}
-      <div className="flex-1 flex overflow-hidden relative min-h-0">
+      <div className="relative flex min-h-[60vh] flex-1 overflow-hidden md:min-h-0">
         {/* Editor Pane (Shown in 'write' or 'split' view) */}
         {(viewMode === "write" || viewMode === "split") && (
           <div
             className={cn(
-              "flex flex-col h-full relative border-r border-border bg-card",
+              "flex flex-col relative border-r border-border bg-card",
               viewMode === "split" ? "w-1/2" : "w-full"
             )}
           >
             {!markdown && (
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none z-10">
-                <div className="flex flex-col items-center text-center px-8 py-10 rounded-3xl max-w-sm">
-                  <div className="w-14 h-14 rounded-2xl bg-primary/10 dark:bg-[#E8607A]/15 border border-primary/30 dark:border-[#E8607A]/30 flex items-center justify-center mb-3">
-                    <Edit3 className="w-6 h-6 text-[#E8607A]" />
+                <div className="flex flex-col items-center text-center px-8 py-10 rounded-2xl max-w-sm">
+                  <div className="w-14 h-14 rounded-2xl bg-accent dark:bg-primary/15 border border-primary/30 dark:border-primary/30 flex items-center justify-center mb-3">
+                    <Edit3 className="w-6 h-6 text-primary" />
                   </div>
-                  <h3 className="text-[16px] font-bold text-foreground mb-1">Start writing Markdown</h3>
-                  <p className="text-[13px] text-muted-foreground mb-4">
-                    Type directly, choose a template above, or drag and drop any <code className="text-[12px] bg-muted px-1.5 py-0.5 rounded font-mono">.md</code> file.
+                  <h3 className="text-[18px] font-semibold text-foreground mb-1">Start writing Markdown</h3>
+                  <p className="text-[15px] text-muted-foreground mb-4">
+                    Type directly, choose a template above, or drag and drop any <code className="text-[15px] bg-muted px-1.5 py-0.5 rounded font-mono">.md</code> file.
                   </p>
                 </div>
               </div>
             )}
-            <textarea
+            <textarea aria-label="Markdown text"
               ref={textareaRef}
               value={markdown}
               onChange={(e) => {
@@ -1016,12 +1045,12 @@ export function MarkdownToPdfTool() {
               }}
               placeholder="Write your Markdown here..."
               spellCheck={false}
-              className="w-full h-full p-6 sm:p-8 resize-none outline-none text-[13.5px] font-mono leading-[1.7] text-foreground bg-transparent custom-scrollbar z-20"
+              className="w-full min-h-0 flex-1 p-5 sm:p-8 resize-none outline-none text-[15px] font-mono leading-[1.7] text-foreground bg-transparent custom-scrollbar z-20"
               style={{ tabSize: 2 }}
             />
 
             {/* Bottom Editor Status Bar */}
-            <div className="flex items-center justify-between border-t border-border/70 px-4 py-2 bg-muted/40 text-[11px] text-muted-foreground font-medium flex-shrink-0 z-20">
+            <div className="flex items-center justify-between border-t border-border/70 px-4 py-2 bg-muted/40 text-[14px] text-muted-foreground font-medium flex-shrink-0 z-20">
               <div className="flex items-center gap-3">
                 <span>{stats.words.toLocaleString()} words</span>
                 <span>·</span>
@@ -1039,33 +1068,33 @@ export function MarkdownToPdfTool() {
         {/* Preview Pane (Shown in 'preview' or 'split' view) */}
         {(viewMode === "preview" || viewMode === "split") && (
           <div
-            className={cn(
-              "flex-1 h-full overflow-y-auto custom-scrollbar p-4 sm:p-8 flex flex-col items-center bg-muted/50",
+            tabIndex={0} role="region" aria-label="Preview" className={cn(
+              "min-w-0 flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-8 flex flex-col items-center bg-muted/50",
               theme === "obsidian" ? "dark bg-[#030304]" : "bg-border/40"
             )}
           >
             {markdown.trim() ? (
               <div
-                className="w-full flex flex-col items-center transition-transform duration-150 origin-top"
+                className="w-full flex flex-col items-center [container-type:inline-size] transition-transform duration-150 origin-top"
                 style={{ transform: `scale(${zoomLevel / 100})` }}
               >
                 <style dangerouslySetInnerHTML={{ __html: currentThemeCss }} />
 
                 {/* Paginated Document Representation */}
                 <div
-                  className="markdown-container shadow-2xl transition-all relative border border-border/80 rounded-md"
+                  className="markdown-container transition-all relative border border-border/80 rounded-md"
                   style={{
                     width: "100%",
                     maxWidth: `${sheetDimensions.width}px`,
                     minHeight: `${sheetDimensions.height}px`,
                     background: theme === "obsidian" ? "#0a0b0e" : theme === "crimson" ? "#fcfbf9" : "#ffffff",
-                    padding: margins === "none" ? "20px" : margins === "small" ? "36px" : margins === "large" ? "72px" : "54px",
+                    padding: `min(8cqw, ${{ none: 20, small: 36, medium: 54, large: 72 }[margins]}px)`,
                     boxSizing: "border-box",
                   }}
                 >
                   {/* Optional Document Header */}
                   {headerTitle && (
-                    <div className="flex items-center justify-between border-b border-border/60 pb-3 mb-6 text-[11px] text-muted-foreground font-medium">
+                    <div className="flex items-center justify-between border-b border-border/60 pb-3 mb-6 text-[14px] text-muted-foreground font-medium">
                       <span>{headerTitle}</span>
                       <span>{pageSize} · {orientation}</span>
                     </div>
@@ -1080,7 +1109,7 @@ export function MarkdownToPdfTool() {
 
                   {/* Optional Document Footer / Page Number */}
                   {showPageNumbers && (
-                    <div className="flex items-center justify-between border-t border-border/60 pt-4 mt-8 text-[11px] text-muted-foreground font-medium">
+                    <div className="flex items-center justify-between border-t border-border/60 pt-4 mt-8 text-[14px] text-muted-foreground font-medium">
                       <span>{THEME_CONFIGS[theme].name} Theme</span>
                       <span>Page 1 of {stats.estimatedPages}</span>
                     </div>
@@ -1092,9 +1121,9 @@ export function MarkdownToPdfTool() {
                 <div className="w-12 h-12 rounded-2xl bg-card border border-border flex items-center justify-center mb-3">
                   <Eye className="w-6 h-6 opacity-50 text-foreground" />
                 </div>
-                <h4 className="text-[15px] font-bold text-foreground mb-1">Live Preview Ready</h4>
-                <p className="text-[13px] text-muted-foreground max-w-xs text-center">
-                  Start typing Markdown on the left to see the instant live preview here.
+                <h4 className="text-[17px] font-semibold text-foreground mb-1">Preview</h4>
+                <p className="text-[15px] text-muted-foreground max-w-xs text-center">
+                  Start typing and your page appears here.
                 </p>
               </div>
             )}

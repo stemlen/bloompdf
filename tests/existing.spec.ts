@@ -11,9 +11,9 @@ test.describe("existing tools", () => {
     await openTool(page, "merge-pdf");
     await fileInput(page).setInputFiles([fx("sample.pdf"), fx("form.pdf")]);
     await expect(page.getByText("Reading…")).toHaveCount(0, { timeout: 30_000 });
-    await btn(page, "Merge PDF").click();
-    await expect(page.getByText("Merge complete!")).toBeVisible({ timeout: 60_000 });
-    const out = await download(page, btn(page, "Download Merged PDF"));
+    await btn(page, "Merge PDFs").click();
+    await expect(page.getByTestId("result-card")).toBeVisible({ timeout: 60_000 });
+    const out = await download(page, page.getByTestId("download-btn"));
     expect(await pdfPages(out.bytes)).toBe(4);
     expect(errors).toEqual([]);
   });
@@ -23,7 +23,7 @@ test.describe("existing tools", () => {
     await openTool(page, "split-pdf");
     await fileInput(page).setInputFiles(fx("sample.pdf"));
     await btn(page, "Split PDF").click();
-    await expect(page.getByText("PDF Split Successfully!")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Your PDF is split")).toBeVisible({ timeout: 60_000 });
     const out = await download(page, page.locator("button:has(svg.lucide-download)").first());
     expect(magic(out.bytes)).toBe("pdf");
     expect(errors).toEqual([]);
@@ -35,7 +35,7 @@ test.describe("existing tools", () => {
     await fileInput(page).setInputFiles(fx("sample.pdf"));
     await page.getByRole("checkbox").first().click({ timeout: 30_000 });
     await btn(page, /^Remove 1 Page/).click();
-    await expect(page.getByText("Pages Removed!")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("The pages are gone")).toBeVisible({ timeout: 60_000 });
     const out = await download(page, btn(page, /^Download PDF/));
     expect(await pdfPages(out.bytes)).toBe(2);
     expect(errors).toEqual([]);
@@ -46,7 +46,7 @@ test.describe("existing tools", () => {
     await openTool(page, "extract-pages");
     await fileInput(page).setInputFiles(fx("sample.pdf"));
     await btn(page, /^Extract \d+ Pages?/).click({ timeout: 30_000 });
-    await expect(page.getByText("Extraction Complete!")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Your pages are ready")).toBeVisible({ timeout: 60_000 });
     const out = await download(page, page.locator("button:has(svg.lucide-download)").first());
     expect(await pdfPages(out.bytes)).toBe(3);
     expect(errors).toEqual([]);
@@ -56,9 +56,9 @@ test.describe("existing tools", () => {
     const errors = trackErrors(page);
     await openTool(page, "organize-pdf");
     await fileInput(page).setInputFiles(fx("sample.pdf"));
-    await btn(page, "Apply Changes").click({ timeout: 30_000 });
-    await expect(page.getByText("PDF Organized Successfully!")).toBeVisible({ timeout: 60_000 });
-    const out = await download(page, btn(page, "Download Organized PDF"));
+    await btn(page, "Save new PDF").click({ timeout: 30_000 });
+    await expect(page.getByText("Your PDF is ready")).toBeVisible({ timeout: 60_000 });
+    const out = await download(page, btn(page, "Download PDF"));
     expect(await pdfPages(out.bytes)).toBe(3);
     expect(errors).toEqual([]);
   });
@@ -67,10 +67,12 @@ test.describe("existing tools", () => {
     const errors = trackErrors(page);
     await openTool(page, "repair-pdf");
     await fileInput(page).setInputFiles(fx("sample.pdf"));
-    await expect(page.getByText("Health Analysis Report")).toBeVisible({ timeout: 60_000 });
-    await btn(page, "Start Repair").click();
-    await expect(page.getByText("Repair Successful!")).toBeVisible({ timeout: 60_000 });
-    const out = await download(page, btn(page, "Download Repaired PDF"));
+    await expect(page.getByText("What we found")).toBeVisible({ timeout: 60_000 });
+    // This file is healthy and larger than 2 MB, so nothing structural may be reported.
+    await expect(page.getByText(/Missing cross-reference|missing trailer|mismatch/i)).toHaveCount(0);
+    await btn(page, "Repair PDF").click();
+    await expect(page.getByText("Your PDF is repaired")).toBeVisible({ timeout: 60_000 });
+    const out = await download(page, btn(page, "Download PDF"));
     expect(await pdfPages(out.bytes)).toBe(3);
     expect(errors).toEqual([]);
   });
@@ -98,9 +100,9 @@ test.describe("existing tools", () => {
     const errors = trackErrors(page);
     await openTool(page, "rotate-pdf");
     await fileInput(page).setInputFiles(fx("sample.pdf"));
-    await btn(page, /90° clockwise/).click({ timeout: 30_000 });
+    await btn(page, "Turn right").click({ timeout: 30_000 });
     await btn(page, /^Rotate \d+ Pages?/).click();
-    await expect(page.getByText("Rotation Applied!")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Your pages are turned")).toBeVisible({ timeout: 60_000 });
     const out = await download(page, btn(page, /^Download PDF/));
     const doc = await PDFDocument.load(out.bytes);
     expect(doc.getPage(0).getRotation().angle % 360).toBe(90);
@@ -111,9 +113,9 @@ test.describe("existing tools", () => {
     const errors = trackErrors(page);
     await openTool(page, "add-page-numbers");
     await fileInput(page).setInputFiles(fx("sample.pdf"));
-    await expect(page.getByText("Generating preview...")).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByText("Loading preview…")).toHaveCount(0, { timeout: 30_000 });
     await btn(page, "Add Page Numbers").click();
-    await expect(page.getByText("Numbers Added!")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Page numbers added")).toBeVisible({ timeout: 60_000 });
     const out = await download(page, btn(page, "Download PDF"));
     expect(await pdfPages(out.bytes)).toBe(3);
     expect(errors).toEqual([]);
@@ -125,7 +127,7 @@ test.describe("existing tools", () => {
     await fileInput(page).setInputFiles(fx("sample.pdf"));
     await expect(page.locator('img[alt="Preview"]')).toBeVisible({ timeout: 30_000 });
     await btn(page, "Add Watermark").click();
-    await expect(page.getByText("Watermark Added!")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Watermark added")).toBeVisible({ timeout: 60_000 });
     const out = await download(page, btn(page, "Download PDF"));
     expect(await pdfPages(out.bytes)).toBe(3);
     expect(errors).toEqual([]);
@@ -135,10 +137,10 @@ test.describe("existing tools", () => {
     const errors = trackErrors(page);
     await openTool(page, "crop-pdf");
     await fileInput(page).setInputFiles(fx("sample.pdf"));
-    await expect(page.getByText("Rendering full page preview...")).toHaveCount(0, { timeout: 30_000 });
+    await expect(page.getByText("Loading pages…")).toHaveCount(0, { timeout: 30_000 });
     await page.locator('input[type="number"]').first().fill("10");
     await btn(page, "Crop PDF").click();
-    await expect(page.getByText("PDF Cropped Successfully!")).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText("Your PDF is cropped")).toBeVisible({ timeout: 60_000 });
     const out = await download(page, btn(page, "Download PDF").first());
     expect(await pdfPages(out.bytes)).toBe(3);
     expect(errors).toEqual([]);
@@ -147,10 +149,12 @@ test.describe("existing tools", () => {
   test("scan-to-pdf (needs network for OpenCV)", async ({ page }) => {
     const errors = trackErrors(page);
     await openTool(page, "scan-to-pdf");
-    await expect(page.getByText("Upload images to scan")).toBeVisible({ timeout: 90_000 });
+    await expect(page.getByText("find the edges and straighten")).toBeVisible({ timeout: 90_000 });
     await fileInput(page).setInputFiles(fx("small.png"));
-    await expect(btn(page, "Generate PDF")).toBeEnabled({ timeout: 60_000 });
-    const out = await download(page, btn(page, "Generate PDF"));
+    await expect(btn(page, "Save as PDF")).toBeEnabled({ timeout: 60_000 });
+    // The photo has to be visible on the crop screen.
+    await expect.poll(() => page.locator('img[alt="Original"]').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+    const out = await download(page, btn(page, "Save as PDF"));
     expect(await pdfPages(out.bytes)).toBe(1);
     expect(errors).toEqual([]);
   });
@@ -160,8 +164,8 @@ test.describe("existing tools", () => {
     const errors = trackErrors(page);
     await openTool(page, "ocr-pdf");
     await fileInput(page).setInputFiles(fx("sample.pdf"));
-    await btn(page, "Start OCR").click({ timeout: 60_000 });
-    await expect(page.getByText("OCR Complete!")).toBeVisible({ timeout: 240_000 });
+    await btn(page, "Read the text").click({ timeout: 60_000 });
+    await expect(page.getByText("Your text is ready")).toBeVisible({ timeout: 240_000 });
     const out = await download(page, btn(page, "Download PDF"));
     expect(magic(out.bytes)).toBe("pdf");
     expect(errors).toEqual([]);

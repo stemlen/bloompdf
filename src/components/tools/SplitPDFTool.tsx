@@ -1,5 +1,5 @@
 "use client";
-import { UploadDoodle } from "@/components/art/Illustrations";
+import { StartButton } from "./kit";
 
 import { useState, useCallback, useRef, useMemo } from "react";
 import {
@@ -195,7 +195,7 @@ export function SplitPDFTool() {
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-full bg-muted relative">
+    <div className="ws" data-empty={!pdfInfo}>
       <input
         ref={inputRef}
         type="file"
@@ -206,43 +206,30 @@ export function SplitPDFTool() {
       />
 
       {/* ── Left Panel: Sidebar ────────────────────────────────────────────── */}
-      <div className="w-full md:w-[320px] lg:w-[360px] bg-card border-r border-border flex flex-col flex-shrink-0 z-20 shadow-[4px_0_24px_rgba(0,0,0,0.02)] h-[40vh] md:h-full">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-border flex-shrink-0 bg-muted/40">
-          <h2 className="text-[14px] font-bold text-foreground">Split Settings</h2>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-medium">Configure how to divide your document</p>
-        </div>
+      <div className="ws-panel">
 
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
-          {!pdfInfo ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-muted flex items-center justify-center mb-3">
-                 <Scissors className="w-5 h-5 text-muted-foreground" />
-              </div>
-              <p className="text-[13px] font-bold text-foreground">No file selected</p>
-              <p className="text-[12px] text-muted-foreground mt-1">Upload a PDF to configure split options</p>
-            </div>
-          ) : (
+          {pdfInfo && (
             <div className="p-5 flex flex-col gap-6">
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-lg ">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-4 h-4 text-[#E8607A]" />
+                  <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-4 h-4 text-primary" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
-                    <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <p className="text-[15px] font-semibold text-foreground truncate">{pdfInfo.name}</p>
+                    <p className="text-[14px] text-muted-foreground flex items-center gap-1.5">
                       {formatFileSize(pdfInfo.size)} 
                       <span className="text-muted-foreground/50">•</span> 
                       {pdfInfo.totalPages} pages
                     </p>
                   </div>
                 </div>
-                <button
+                <button aria-label="Remove file"
                   onClick={handleRemoveFile}
                   disabled={splitState === "splitting"}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -250,23 +237,23 @@ export function SplitPDFTool() {
 
               {/* Mode Selection */}
               <div className="space-y-3">
-                <h3 className="text-[13px] font-bold text-foreground">Split Mode</h3>
+                <h3 className="text-[15px] font-semibold text-foreground">How should it be split?</h3>
                 
-                <div className="flex bg-muted rounded-xl p-1 border border-border">
+                <div className="flex bg-muted rounded-lg p-1 border border-border">
                   <button
                     onClick={() => setMode("custom")}
                     className={cn(
-                      "flex-1 text-[11px] font-bold py-1.5 rounded-lg transition-all",
-                      mode === "custom" ? "bg-card text-foreground shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground"
+                      "flex-1 text-[14px] font-semibold py-1.5 rounded-lg transition-all",
+                      mode === "custom" ? "bg-card text-foreground  border border-border/50" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
-                    Ranges
+                    By range
                   </button>
                   <button
                     onClick={() => setMode("specific")}
                     className={cn(
-                      "flex-1 text-[11px] font-bold py-1.5 rounded-lg transition-all",
-                      mode === "specific" ? "bg-card text-foreground shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground"
+                      "flex-1 text-[14px] font-semibold py-1.5 rounded-lg transition-all",
+                      mode === "specific" ? "bg-card text-foreground  border border-border/50" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     Specific
@@ -274,8 +261,8 @@ export function SplitPDFTool() {
                   <button
                     onClick={() => setMode("fixed")}
                     className={cn(
-                      "flex-1 text-[11px] font-bold py-1.5 rounded-lg transition-all",
-                      mode === "fixed" ? "bg-card text-foreground shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground"
+                      "flex-1 text-[14px] font-semibold py-1.5 rounded-lg transition-all",
+                      mode === "fixed" ? "bg-card text-foreground  border border-border/50" : "text-muted-foreground hover:text-foreground"
                     )}
                   >
                     Fixed
@@ -285,15 +272,15 @@ export function SplitPDFTool() {
                 {/* Input for Custom */}
                 {mode === "custom" && (
                   <div className="space-y-2 animate-fade-in">
-                    <label className="text-[12px] font-medium text-muted-foreground">
-                      Enter page ranges (e.g., 1-5, 8-10)
+                    <label className="text-[15px] font-medium text-muted-foreground">
+                      Pages for each new file, such as 1-5, 8-10
                     </label>
-                    <input
+                    <input aria-label="Pages for each new file, such as 1-5, 8-10"
                       type="text"
                       value={customInput}
                       onChange={(e) => setCustomInput(e.target.value)}
                       disabled={splitState === "splitting"}
-                      className="w-full h-10 px-3 border border-border rounded-lg text-[13px] focus:outline-none focus:border-[#E8607A] focus:ring-1 focus:ring-[#E8607A]"
+                      className="w-full h-11 px-3 border border-input rounded-lg text-[15px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                     />
                   </div>
                 )}
@@ -301,15 +288,15 @@ export function SplitPDFTool() {
                 {/* Input for Specific */}
                 {mode === "specific" && (
                   <div className="space-y-2 animate-fade-in">
-                    <label className="text-[12px] font-medium text-muted-foreground">
-                      Select pages on the right or enter below
+                    <label className="text-[15px] font-medium text-muted-foreground">
+                      Click pages, or type their numbers
                     </label>
-                    <input
+                    <input aria-label="Click pages, or type their numbers"
                       type="text"
                       value={specificInput}
                       onChange={(e) => setSpecificInput(e.target.value)}
                       disabled={splitState === "splitting"}
-                      className="w-full h-10 px-3 border border-border rounded-lg text-[13px] focus:outline-none focus:border-[#E8607A] focus:ring-1 focus:ring-[#E8607A]"
+                      className="w-full h-11 px-3 border border-input rounded-lg text-[15px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                     />
                   </div>
                 )}
@@ -317,16 +304,16 @@ export function SplitPDFTool() {
                 {/* Input for Fixed */}
                 {mode === "fixed" && (
                   <div className="space-y-2 animate-fade-in">
-                    <label className="text-[12px] font-medium text-muted-foreground">
-                      Split document every N pages
+                    <label className="text-[15px] font-medium text-muted-foreground">
+                      Pages in each new file
                     </label>
-                    <input
+                    <input aria-label="Pages in each new file"
                       type="number"
                       min="1"
                       value={fixedInput}
                       onChange={(e) => setFixedInput(e.target.value)}
                       disabled={splitState === "splitting"}
-                      className="w-full h-10 px-3 border border-border rounded-lg text-[13px] focus:outline-none focus:border-[#E8607A] focus:ring-1 focus:ring-[#E8607A]"
+                      className="w-full h-11 px-3 border border-input rounded-lg text-[15px] focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"
                     />
                   </div>
                 )}
@@ -334,34 +321,34 @@ export function SplitPDFTool() {
 
               {/* Output Preview */}
               <div className="pt-4 border-t border-border flex-1 flex flex-col min-h-[150px]">
-                <h3 className="text-[13px] font-bold text-foreground mb-3 flex items-center gap-2">
+                <h3 className="text-[15px] font-semibold text-foreground mb-3 flex items-center gap-2">
                   <Layers className="w-4 h-4 text-muted-foreground" />
-                  Generated Files ({rangesToGenerate.length})
+                  New files ({rangesToGenerate.length})
                 </h3>
                 
                 <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-2">
                   {validationError ? (
-                    <div className="p-3 bg-primary/10 text-[#E8607A] text-[12px] font-medium rounded-lg border border-[#E8607A]/20">
+                    <div className="p-3 bg-accent text-primary text-[15px] font-medium rounded-lg border border-primary/20">
                       {validationError}
                     </div>
                   ) : rangesToGenerate.length > 0 ? (
                     rangesToGenerate.map((r, i) => (
-                      <div key={i} className="flex items-center justify-between p-2.5 bg-card border border-border rounded-lg shadow-sm">
+                      <div key={i} className="flex items-center justify-between p-2.5 bg-card border border-border rounded-lg ">
                         <div className="flex items-center gap-2.5 min-w-0">
                           <div className="w-6 h-6 bg-muted rounded flex items-center justify-center flex-shrink-0">
                             <FileOutput className="w-3 h-3 text-muted-foreground" />
                           </div>
-                          <span className="text-[12px] font-bold text-foreground truncate">
+                          <span className="text-[15px] font-semibold text-foreground truncate">
                             File {i + 1}
                           </span>
                         </div>
-                        <span className="text-[10px] text-muted-foreground font-bold bg-muted px-2 py-0.5 rounded-full flex-shrink-0 border border-border/50">
+                        <span className="text-[13px] text-muted-foreground font-semibold bg-muted px-2 py-0.5 rounded-full flex-shrink-0 border border-border/50">
                           {r.start === r.end ? `Page ${r.start}` : `p. ${r.start}-${r.end}`}
                         </span>
                       </div>
                     ))
                   ) : (
-                    <p className="text-[12px] text-muted-foreground text-center mt-6 font-medium">No ranges specified</p>
+                    <p className="text-[15px] text-muted-foreground text-center mt-6 font-medium">No pages chosen yet</p>
                   )}
                 </div>
               </div>
@@ -372,69 +359,62 @@ export function SplitPDFTool() {
 
       {/* ── Right Panel: Canvas & Action Bar ───────────────────────────────── */}
       <div 
-         className="flex-1 flex flex-col relative min-h-0 h-full"
+         className="ws-main"
          onDrop={handleDrop}
          onDragOver={handleDragOver}
          onDragLeave={handleDragLeave}
       >
         {isDragOver && (
-          <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
-              <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
-              <p className="text-[15px] font-bold text-foreground">Drop PDF here</p>
+          <div className="absolute inset-0 z-50 bg-accent border-4 border-dashed border-primary m-4 rounded-2xl flex items-center justify-center pointer-events-none">
+            <div className="bg-card px-6 py-4 rounded-lg flex flex-col items-center border border-primary/30">
+              <Upload className="w-8 h-8 text-primary mb-2 " />
+              <p className="text-[17px] font-semibold text-foreground">Drop PDF here</p>
             </div>
           </div>
         )}
 
         {/* Canvas Area */}
-        <div className="flex-1 overflow-y-auto p-6 md:p-10 relative custom-scrollbar bg-muted">
+        <div className="ws-canvas custom-scrollbar p-6 md:p-10">
            
            {!pdfInfo ? (
               <div className="absolute inset-0 flex items-center justify-center">
-                 <button 
-                   onClick={() => inputRef.current?.click()}
-                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
-                 >
-                    <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
-                    <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF to split</h3>
-                    <p className="text-[14px] text-muted-foreground">Drag & drop your file anywhere in this space</p>
-                 </button>
+                 <StartButton onClick={() => inputRef.current?.click()} title="Choose a PDF to split" />
               </div>
            ) : splitState === "done" ? (
              <div className="max-w-3xl mx-auto py-10 space-y-6">
-                <div className="bg-card p-8 rounded-2xl border border-border shadow-sm text-center">
-                   <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mx-auto mb-4">
-                     <CheckCircle2 className="w-8 h-8 text-[#2F9E44]" />
+                <div className="bg-card p-8 rounded-2xl border border-border text-center">
+                   <div className="w-16 h-16 rounded-full bg-success-soft flex items-center justify-center mx-auto mb-4">
+                     <CheckCircle2 className="w-8 h-8 text-success" />
                    </div>
-                   <h2 className="text-[24px] font-bold text-foreground mb-2">PDF Split Successfully!</h2>
-                   <p className="text-muted-foreground text-[14px] mb-6">Generated {results.length} files from your document.</p>
+                   <h2 className="text-[24px] font-semibold text-foreground mb-2">Your PDF is split</h2>
+                   <p className="text-muted-foreground text-[16px] mb-6">{results.length} {results.length === 1 ? "file is" : "files are"} ready.</p>
                    
                    {results.length > 1 && (
                      <button
                        onClick={handleDownloadAll}
-                       className="h-11 px-6 bg-primary hover:bg-bloom-600 text-white rounded-xl font-bold text-[14px] transition-all shadow-md mx-auto flex items-center gap-2"
+                       className="h-11 px-6 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-[16px] transition-all mx-auto flex items-center gap-2"
                      >
                        <Download className="w-4 h-4" />
-                       Download All Files
+                       Download all
                      </button>
                    )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {results.map((res, i) => (
-                    <div key={i} className="bg-card p-4 rounded-xl border border-border shadow-sm flex items-center justify-between">
+                    <div key={i} className="bg-card p-4 rounded-lg border border-border flex items-center justify-between">
                        <div className="flex items-center gap-3 min-w-0">
-                         <div className="w-10 h-10 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                           <FileOutput className="w-5 h-5 text-[#E8607A]" />
+                         <div className="w-10 h-10 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                           <FileOutput className="w-5 h-5 text-primary" />
                          </div>
                          <div className="min-w-0">
-                           <p className="text-[13px] font-bold text-foreground truncate">{res.name}</p>
-                           <p className="text-[11px] text-muted-foreground font-medium">{formatFileSize(res.bytes.byteLength)}</p>
+                           <p className="text-[15px] font-semibold text-foreground truncate">{res.name}</p>
+                           <p className="text-[14px] text-muted-foreground font-medium">{formatFileSize(res.bytes.byteLength)}</p>
                          </div>
                        </div>
-                       <button
+                       <button aria-label="Download this file"
                          onClick={() => downloadFile(res.bytes, res.name)}
-                         className="w-8 h-8 rounded-lg bg-muted hover:bg-[#E8607A] hover:text-white text-muted-foreground flex items-center justify-center transition-colors flex-shrink-0 ml-2"
+                         className="w-8 h-8 rounded-lg bg-muted hover:bg-primary-hover hover:text-white text-muted-foreground flex items-center justify-center transition-colors flex-shrink-0 ml-2"
                        >
                          <Download className="w-4 h-4" />
                        </button>
@@ -444,7 +424,7 @@ export function SplitPDFTool() {
              </div>
            ) : (
              <div 
-               className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-6 max-w-6xl mx-auto py-4"
+               className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 sm:gap-6"
                style={{ transform: `scale(${zoom / 100})`, transformOrigin: "top left", transition: "transform 0.2s ease" }}
              >
                 {Array.from({ length: pdfInfo.totalPages }).map((_, i) => {
@@ -467,11 +447,11 @@ export function SplitPDFTool() {
                         onClick={() => handlePageClick(pageNum)}
                         disabled={mode !== "specific"}
                         className={cn(
-                          "w-full aspect-[1/1.414] rounded-xl shadow-sm border p-2 flex flex-col relative overflow-hidden transition-all text-left bg-card group",
+                          "w-full aspect-[1/1.414] rounded-lg  border p-2 flex flex-col relative overflow-hidden transition-all text-left bg-card group",
                           isSelected
-                            ? "border-[#E8607A] shadow-[0_4px_16px_rgba(232,96,122,0.15)] ring-2 ring-[#E8607A]"
+                            ? "border-primary  ring-2 ring-primary"
                             : "border-border opacity-70 hover:opacity-100",
-                          mode === "specific" && "cursor-pointer hover:border-[#E8607A]/50 hover:shadow-md",
+                          mode === "specific" && "cursor-pointer hover:border-primary/50 ",
                           mode !== "specific" && "cursor-default"
                         )}
                       >
@@ -492,15 +472,15 @@ export function SplitPDFTool() {
                          </div>
 
                          {isSelected && mode === "specific" && (
-                           <div className="absolute top-2 right-2 w-5 h-5 bg-[#E8607A] text-white rounded-full flex items-center justify-center shadow-md">
+                           <div className="absolute top-2 right-2 w-5 h-5 bg-primary text-white rounded-full flex items-center justify-center ">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                            </div>
                          )}
                       </button>
 
                       <span className={cn(
-                        "text-[12px] font-bold px-2.5 py-0.5 rounded-full transition-colors",
-                        isSelected ? "bg-[#E8607A] text-white" : "text-muted-foreground"
+                        "text-[15px] font-semibold px-2.5 py-0.5 rounded-full transition-colors",
+                        isSelected ? "bg-primary text-white" : "text-muted-foreground"
                       )}>
                         Page {pageNum}
                       </span>
@@ -508,8 +488,8 @@ export function SplitPDFTool() {
                       {/* Visual Split Marker for fixed mode */}
                       {showCutMarker && (
                         <div className="absolute -right-3 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 hidden sm:flex flex-col items-center gap-1">
-                          <Scissors className="w-4 h-4 text-[#E8607A]" />
-                          <div className="w-[1px] h-12 border-l-2 border-dashed border-[#E8607A]/50" />
+                          <Scissors className="w-4 h-4 text-primary" />
+                          <div className="w-[1px] h-12 border-l-2 border-dashed border-primary/50" />
                         </div>
                       )}
                     </div>
@@ -520,15 +500,15 @@ export function SplitPDFTool() {
         </div>
 
         {/* Sticky Action Bar */}
-        <div className="bg-card border-t border-border h-[80px] px-6 flex items-center justify-between flex-shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.02)] z-30 relative">
+        <div className="ws-bar">
           
           {errorMessage && splitState === "error" && (
-            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-primary/10 rounded-xl border border-[#E8607A]/20 shadow-lg animate-slide-up max-w-sm">
-              <AlertCircle className="w-5 h-5 text-[#E8607A] flex-shrink-0" />
-              <p className="text-[12px] font-semibold text-foreground leading-tight">
+            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-accent rounded-lg border border-primary/20 animate-slide-up max-w-sm">
+              <AlertCircle className="w-5 h-5 text-primary flex-shrink-0" />
+              <p className="text-[15px] font-semibold text-foreground leading-tight">
                 {errorMessage}
               </p>
-              <button onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]">
+              <button aria-label="Close message" onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-primary">
                  <X className="w-4 h-4" />
               </button>
             </div>
@@ -538,14 +518,14 @@ export function SplitPDFTool() {
           <div className="flex items-center gap-3">
              {pdfInfo && splitState !== "done" && (
                <div className="hidden sm:flex items-center bg-muted border border-border rounded-lg p-1">
-                  <button 
+                  <button aria-label="Zoom out" 
                     onClick={() => setZoom(Math.max(50, zoom - 10))}
                     className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card rounded-md transition-all"
                   >
                     <ZoomOut className="w-4 h-4" />
                   </button>
-                  <span className="text-[12px] font-bold text-foreground w-12 text-center tabular-nums">{zoom}%</span>
-                  <button 
+                  <span className="text-[15px] font-semibold text-foreground w-12 text-center tabular-nums">{zoom}%</span>
+                  <button aria-label="Zoom in" 
                     onClick={() => setZoom(Math.min(200, zoom + 10))}
                     className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card rounded-md transition-all"
                   >
@@ -560,7 +540,7 @@ export function SplitPDFTool() {
             {splitState === "done" ? (
               <button
                 onClick={handleReset}
-                className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-xl font-bold text-[14px] transition-colors flex items-center gap-2 w-full sm:w-auto justify-center"
+                className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-lg font-semibold text-[16px] transition-colors flex items-center gap-2 w-full sm:w-auto justify-center"
               >
                 <RefreshCw className="w-4 h-4" />
                 Start over
@@ -570,12 +550,12 @@ export function SplitPDFTool() {
                 onClick={handleSplit}
                 disabled={!canSplit}
                 className={cn(
-                  "flex-1 sm:flex-none h-11 px-8 rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-all w-full sm:w-auto",
+                  "flex-1 sm:flex-none h-11 px-8 rounded-lg font-semibold text-[16px] flex items-center justify-center gap-2 transition-all w-full sm:w-auto",
                   splitState === "splitting"
-                    ? "bg-[#E8607A]/80 text-white cursor-wait"
+                    ? "bg-primary/80 text-white cursor-wait"
                     : !canSplit
                     ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
-                    : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
+                    : "bg-primary hover:bg-primary-hover text-white  "
                 )}
               >
                 {splitState === "splitting" ? (

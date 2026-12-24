@@ -7,7 +7,7 @@ import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
 import { cn } from "@/lib/utils";
 import {
   FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob, PanelIntro,
+  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob,
 } from "./kit";
 
 function scorePassword(p: string) {
@@ -66,6 +66,7 @@ export function ProtectPdfTool() {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -90,7 +91,6 @@ export function ProtectPdfTool() {
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a PDF, then choose a password." />}
           {file && (
             <>
               <FileRow name={file.name} size={file.size} onRemove={job.status === "working" ? undefined : reset} />
@@ -138,7 +138,7 @@ export function ProtectPdfTool() {
                             />
                           ))}
                         </div>
-                        <p className="text-[11px] font-semibold text-muted-foreground">{strength}</p>
+                        <p className="text-[14px] font-semibold text-muted-foreground">{strength}</p>
                       </div>
                     )}
                     <input
@@ -151,7 +151,7 @@ export function ProtectPdfTool() {
                       autoComplete="new-password"
                       className={cn(inputClass, mismatch && "border-red-500 focus:border-red-500")}
                     />
-                    {mismatch && <p className="text-[11.5px] text-red-600 dark:text-red-400 font-medium">Passwords don&apos;t match.</p>}
+                    {mismatch && <p className="text-[14px] text-red-600 dark:text-red-400 font-medium">Passwords don&apos;t match.</p>}
                   </Section>
 
                   <Section label="Encryption">
@@ -184,7 +184,7 @@ export function ProtectPdfTool() {
                           autoComplete="new-password"
                           className={inputClass}
                         />
-                        {ownerSame && <p className="text-[11.5px] text-red-600 dark:text-red-400 font-medium">Use a different owner password.</p>}
+                        {ownerSame && <p className="text-[14px] text-red-600 dark:text-red-400 font-medium">Use a different owner password.</p>}
                         <Toggle checked={perms.print} onChange={(v) => setPerms({ ...perms, print: v })} label="Allow printing" />
                         <Toggle checked={perms.copy} onChange={(v) => setPerms({ ...perms, copy: v })} label="Allow copying text" />
                         <Toggle checked={perms.modify} onChange={(v) => setPerms({ ...perms, modify: v })} label="Allow editing pages" />

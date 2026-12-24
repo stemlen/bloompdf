@@ -81,17 +81,17 @@ export function HtmlToPdfTool() {
                   spellCheck={false}
                   aria-label="HTML source"
                   data-testid="html-input"
-                  className="w-full h-full min-h-[300px] rounded-2xl border border-border bg-card p-4 font-mono text-[12.5px] leading-relaxed text-foreground focus:outline-none focus:border-primary resize-none"
+                  className="w-full h-full min-h-[300px] rounded-2xl border border-input bg-card p-4 font-mono text-[15px] leading-relaxed text-foreground focus:outline-none focus:border-primary resize-none"
                 />
               )}
-              <div className="rounded-2xl border border-border bg-white overflow-hidden shadow-sm min-h-[300px] flex flex-col">
-                <div className="px-3 py-2 border-b border-border text-[11px] font-semibold text-neutral-500 flex items-center gap-1.5 bg-muted">
+              <div className="rounded-2xl border border-border bg-white overflow-hidden min-h-[300px] flex flex-col">
+                <div className="px-3 py-2 border-b border-border text-[14px] font-semibold text-neutral-500 flex items-center gap-1.5 bg-muted">
                   <Globe className="w-3.5 h-3.5" /> Live preview (scripts disabled)
                 </div>
                 {previewDoc ? (
                   <iframe title="HTML preview" sandbox="" srcDoc={previewDoc} className="flex-1 w-full bg-white" />
                 ) : (
-                  <p className="m-auto text-[13px] text-neutral-400 p-6">Your preview shows up here.</p>
+                  <p className="m-auto text-[15px] text-neutral-400 p-6">Your preview shows up here.</p>
                 )}
               </div>
             </div>

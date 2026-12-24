@@ -448,11 +448,11 @@ export function getThemeStyles(theme: MarkdownTheme = "github", fontSize: "small
   position: absolute;
   top: 6px;
   right: 10px;
-  font-size: 11px;
+  font-size: 12px;
   font-family: ui-monospace, monospace;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  opacity: 0.5;
+  opacity: 0.85;
   user-select: none;
 }
 
@@ -480,7 +480,7 @@ export function getThemeStyles(theme: MarkdownTheme = "github", fontSize: "small
 
 /* ── Syntax Highlighting Tokens ── */
 .token.comment { color: #6a737d; font-style: italic; }
-.token.string { color: #0a8f4c; }
+.token.string { color: #0a7a41; }
 .token.number { color: #005cc5; }
 .token.keyword { color: #d73a49; font-weight: 600; }
 .token.boolean { color: #005cc5; font-weight: 600; }
