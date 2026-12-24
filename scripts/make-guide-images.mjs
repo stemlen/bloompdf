@@ -181,6 +181,7 @@ const TOOLS = {
   },
   async "compress-pdf"(p) {
     await open(p, "compress-pdf", F.big);
+    await p.getByText(/about \d/).first().waitFor({ timeout: 30_000 });
     await shot(p, "compress-pdf-level", btn(p, /^Balanced/));
     await finish(p, "compress-pdf-done", process(p), card(p));
   },

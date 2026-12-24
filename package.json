@@ -16,6 +16,7 @@
     "serve:out": "serve out -l 4173",
     "test:e2e": "playwright test",
     "screens": "node scripts/make-screens.mjs",
+    "engine:update": "node scripts/engine/build.mjs",
     "guides:images": "node scripts/make-guide-images.mjs",
     "guides:share": "node scripts/make-share-images.mjs"
   },

@@ -337,28 +337,30 @@ This tool saves whole pages. To take out one picture, open the PDF in the editor
     slug: "how-to-convert-pdf-to-word",
     title: "How to convert a PDF to Word",
     seoTitle: "How to Convert PDF to Word (Editable, Free)",
-    description: "Turn a PDF into a Word document you can edit. What converts well, what needs tidying, and what to do with scans. Free, without uploading, with pictures.",
+    description: "Turn a PDF into a Word document you can edit, with its tables, pictures and fonts. What to check, and what to do with scans. Free, with pictures.",
     category: from,
     tags: ["pdf to word", "pdf to docx", "convert pdf to word", "editable word"],
     relatedTools: ["pdf-to-word", "ocr-pdf", "edit-pdf", "word-to-pdf"],
     tool: "pdf-to-word",
-    answer: "Open PDF to Word, choose your PDF and press Convert to Word. You get a .docx file with the text rebuilt as paragraphs and headings. Simple documents come out well. For scans, run OCR first. For a small change, it's quicker to edit the PDF itself.",
+    answer: "Open PDF to Word, choose your PDF and press Convert to Word. You get a .docx file that looks like the PDF, with text, tables and pictures you can edit. For scans, run OCR first. For a small change, it's quicker to edit the PDF itself.",
     steps: [
       ["Choose a PDF", "Open [PDF to Word](/tools/pdf-to-word) and choose your file. It works best when you can select the words in it."],
-      ["Convert it", "Press Convert to Word. If the page has photos, charts or drawings, turn on Include a picture of each page, so you can see how it looked.", "pdf-to-word-start", "A rental agreement ready to convert, with the Convert to Word button ringed"],
+      ["Convert it", "Press Convert to Word. There is nothing to set up. Fonts, colours, tables, pictures and page breaks are kept.", "pdf-to-word-start", "A rental agreement ready to convert, with the Convert to Word button ringed"],
       ["Download and check", "Open the file in Word, Pages or Google Docs, and compare it with the PDF.", "pdf-to-word-done", "The finished Word file with the download button ringed"],
     ],
     content: `
-## Two ways to get a Word file
+## What you get
 
-- **PDF to Word**, on this page, rebuilds the text as simple paragraphs. That's easiest if you want to rewrite it.
-- **The PDF editor** has a Word document choice in its [download menu](/blog/how-to-save-an-edited-pdf). It tries to keep the layout, with tables and columns. That's better if it must look the same.
+- **Text** as real paragraphs, in the same fonts, sizes and colours. If you don't have a font, Word shows a similar one.
+- **Tables** as Word tables, so you can add rows and change figures.
+- **Pictures** in their places, at full quality.
+- **Form answers** as ordinary text. The empty boxes themselves aren't kept.
 
-Try both if the first result isn't what you need. They're free.
+This is the same converter as in the PDF editor. If you want to change the PDF first, use the Word choice in the editor's [download menu](/blog/how-to-save-an-edited-pdf).
 
 ## Why it's never perfect
 
-A PDF stores letters and their positions. It doesn't store "this is a table" or "this is a heading", so a converter has to work that out from how the page looks. Letters, reports and contracts do well. Magazine layouts, forms and maths need tidying.
+A PDF stores letters and their positions. It doesn't store "this is a table" or "this is a heading", so a converter has to work that out from how the page looks. Letters, reports, price lists and contracts do well. Magazine layouts, forms and maths may need tidying.
 
 ## Do you need Word at all?
 
@@ -370,7 +372,7 @@ A scan has no text to convert, so its pages go into Word as pictures. Run [OCR](
 `,
     faqs: [
       ["Is PDF to Word free?", "Yes, with no page limit and no account."],
-      ["Will the fonts be the same?", "No. All the text is set in Calibri. You can change it in Word in one go with Ctrl+A."],
+      ["Will the fonts be the same?", "Yes, by name. If a font isn't on your computer, Word shows a similar one, and lines may break in new places."],
       ["Can I open the file in Google Docs?", "Yes. Upload the .docx to Google Drive and open it with Google Docs."],
       ["Can I convert a PDF with a password?", "Unlock it first, using its password."],
     ],
@@ -427,10 +429,10 @@ A4 and Letter pages are upright, and slides are wide. For a talk, it often looks
     tags: ["pdf to excel", "pdf table to excel", "pdf to xlsx", "extract table from pdf"],
     relatedTools: ["pdf-to-excel", "excel-to-pdf", "ocr-pdf"],
     tool: "pdf-to-excel",
-    answer: "Open PDF to Excel and choose a PDF with a table. Keep Convert numbers on, so amounts can be added up, and press Convert to Excel. Download the .xlsx file and check the columns against the PDF before you use the figures.",
+    answer: "Open PDF to Excel and choose a PDF with a table. Press Convert to Excel. Each table gets its own sheet, with one entry per cell and amounts you can add up. Download the .xlsx file and check the columns against the PDF before you use the figures.",
     steps: [
       ["Choose a PDF with tables", "Open [PDF to Excel](/tools/pdf-to-excel) and choose your file. It works best when you can select the numbers."],
-      ["Check the settings", "Convert numbers turns 1,234.50 and 12% into numbers Excel can use. Turn it off for account numbers or codes that start with zero, or 00123 becomes 123. Put everything on one sheet joins all the pages. If it's off, each page gets a sheet.", "pdf-to-excel-options", "A plant sale price list with the Convert numbers switch ringed"],
+      ["Check the settings", "Convert numbers turns 1,234.50 and 12% into numbers Excel can use. Codes that start with zero, such as 00123, stay as they are. Only the tables leaves out the text around them. Turn it off if you want everything. Put everything on one sheet joins all the tables.", "pdf-to-excel-options", "A plant sale price list with the Convert numbers switch ringed"],
       ["Convert and check", "Press Convert to Excel, then download and compare.", "pdf-to-excel-done", "The finished spreadsheet with the download button ringed"],
     ],
     content: `
@@ -442,12 +444,11 @@ A4 and Letter pages are upright, and slides are wide. For a talk, it often looks
 
 ## Tables that convert badly
 
-- Pages with other text around the table. That text goes into the sheet too, so delete those rows.
 - Two rows of headings, or merged cells.
 - Text that wraps on to a second line inside a cell.
 - Columns set very close together.
 
-These usually need a few minutes of tidying in Excel.
+These usually need a few minutes of tidying in Excel. If the tool finds no table at all, it puts every line of text in rows and tells you.
 
 ## Bank statements and scans
 

@@ -207,7 +207,7 @@ export const tools: Tool[] = [
     shortName: "Compress",
     description: "Make a file small enough to email or upload",
     longDescription:
-      "Shrink your PDF file size for easy sharing. Choose your compression level to balance quality and file size.",
+      "Make your PDF smaller. See the size of each level before you choose, or type a limit and get the best quality that fits.",
     categoryId: "optimize",
     icon: "Minimize2",
     acceptedTypes: [".pdf"],
@@ -465,7 +465,7 @@ export const tools: Tool[] = [
     shortName: "PDF → Word",
     description: "Get a Word copy you can edit",
     longDescription:
-      "Rebuild your PDF as an editable .docx: headings, paragraphs, alignment and bold text are detected from the layout. Scanned pages are kept as images.",
+      "Turn your PDF into a Word file that looks the same and can be edited: text, tables, pictures, fonts and colours are kept. Scanned pages need OCR PDF first.",
     categoryId: "convert-from",
     icon: "FileEdit",
     acceptedTypes: [".pdf"],
@@ -497,7 +497,7 @@ export const tools: Tool[] = [
     shortName: "PDF → Excel",
     description: "Copy tables into a spreadsheet",
     longDescription:
-      "Pull tables and data out of your PDF into an Excel workbook. Rows and columns are detected from the layout, and numbers, currency and percentages become real numbers.",
+      "Turn the tables in your PDF into an Excel workbook, with one entry per cell. Numbers, currency and percentages become real numbers.",
     categoryId: "convert-from",
     icon: "FileSpreadsheet",
     acceptedTypes: [".pdf"],
