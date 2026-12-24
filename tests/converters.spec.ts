@@ -22,7 +22,9 @@ test.describe("rebuilt browser-side tools", () => {
     await page.getByLabel("Target size").fill("150");
     const out = await processAndDownload(page);
     expect(magic(out.bytes)).toBe("pdf");
-    expect(out.bytes.length).toBeLessThan(150 * 1024);
+    // Under the limit, but close to it: the quality should be as good as it can be.
+    expect(out.bytes.length).toBeLessThanOrEqual(150_000);
+    expect(out.bytes.length).toBeGreaterThan(100_000);
   });
 
   test("protect-pdf then unlock-pdf round trip", async ({ page }) => {

@@ -396,7 +396,7 @@ export async function runOCR(
       page,
       words.map((w) => {
         const height = (w.bbox.y1 - w.bbox.y0) * scaleY;
-        return { text: w.text, x: w.bbox.x0 * scaleX, y: pdfHeight - w.bbox.y1 * scaleY + height * 0.18, width: (w.bbox.x1 - w.bbox.x0) * scaleX, size: height * 0.88 };
+        return { text: w.text, x: w.bbox.x0 * scaleX, y: pdfHeight - w.bbox.y1 * scaleY + height * 0.18, width: (w.bbox.x1 - w.bbox.x0) * scaleX, size: fontSize(w.text, (w.bbox.x1 - w.bbox.x0) * scaleX, height) };
       })
     );
 
@@ -417,6 +417,20 @@ function dataURLtoBytes(dataUrl: string): Uint8Array {
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
+}
+
+let ruler: CanvasRenderingContext2D | null = null;
+/**
+ * The font size a word was probably printed in. A box around the letters is
+ * lower than the font size, by an amount that depends on the letters, so the
+ * width is a better guide. It matters when the PDF is turned into Word.
+ */
+function fontSize(text: string, width: number, height: number): number {
+  ruler ??= document.createElement("canvas").getContext("2d");
+  if (!ruler) return height;
+  ruler.font = "100px Arial, Helvetica, sans-serif";
+  const natural = ruler.measureText(text).width / 100;
+  return natural > 0 ? Math.min(height * 1.9, Math.max(height * 0.8, width / natural)) : height;
 }
 
 /** Trigger a browser download for text content */

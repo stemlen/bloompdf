@@ -237,23 +237,23 @@ A scan is a picture. To search it or copy text from it, run it through [OCR PDF]
     slug: "how-to-compress-a-pdf",
     title: "How to compress a PDF to a smaller size",
     seoTitle: "How to Compress a PDF (Even Under a Size Limit)",
-    description: "Make a PDF small enough to email or upload. Choose a level or type a limit such as 500 KB, and see the size before you save. Free, with pictures.",
+    description: "Make a PDF small enough to email or upload. See how small each level makes it, or type a limit such as 500 KB. Free, with pictures.",
     category: "Shrink or repair",
     tags: ["compress pdf", "reduce pdf size", "make pdf smaller", "compress pdf to 500kb"],
     relatedTools: ["compress-pdf", "split-pdf", "edit-pdf"],
     tool: "compress-pdf",
-    answer: "Open Compress PDF, choose your file and keep the Balanced level, or pick Target size and type the limit you've been given. Press Compress PDF. You see the size before and after, and then you can download it.",
+    answer: "Open Compress PDF, choose your file and keep the Balanced level, or pick Target size and type the limit you've been given. Each level shows about how big the new file will be. Press Compress PDF, then download it.",
     steps: [
       ["Choose a PDF", "Open [Compress PDF](/tools/compress-pdf) and choose your file."],
-      ["Choose how small", "Balanced suits most files. Light keeps more picture detail, and Strong makes the smallest file. If a website gives you a limit, use Target size and type it. To reach a very small size, it may turn pages into pictures, and the tool tells you if it did.", "compress-pdf-level", "The compression levels with Balanced ringed"],
-      ["Check the result", "Press Compress PDF. Compare the sizes, then download.", "compress-pdf-done", "A PDF that went from 3.2 MB to 130 KB, 96% smaller"],
+      ["Choose how small", "Each level shows about how big the new file will be. Balanced suits most files. Light keeps more picture detail, and Strong makes the pictures smallest. If a website gives you a limit, use Target size and type it. You get the best picture quality that fits.", "compress-pdf-level", "The compression levels with Balanced ringed"],
+      ["Check the result", "Press Compress PDF. Compare the sizes, then download.", "compress-pdf-done", "A PDF that went from 3.2 MB to 17.8 KB, 99% smaller"],
     ],
     content: `
 ## How much smaller will it get?
 
-It depends on what's inside. The file in the picture above is our own example: three pages with one large photo that was stored in a wasteful way. It went from 3.2 MB to 130 KB. That is an unusually good result.
+It depends on what's inside. The file in the picture above is our own example: three pages with one large photo that was stored in a wasteful way. It went from 3.2 MB to 17.8 KB. That is an unusually good result.
 
-- **Colour scans and photos** usually shrink a lot. Black and white fax-style scans don't.
+- **Scans and photos** usually shrink a lot.
 - **Text made in Word** is often small already and may barely change.
 - **A file that has been compressed before** has little left to give.
 
@@ -270,8 +270,8 @@ Gmail allows 25 MB of attachments in one email. Many work email systems allow le
 To understand what happens inside the file, read [how PDF compression works](/blog/pdf-compression-how-it-works).
 `,
     faqs: [
-      ["Does compressing a PDF lower the quality?", "Pictures lose some detail, more at the Strong level. Text stays sharp with Light, Balanced and Strong. Target size may turn pages into pictures if nothing else is small enough, and then you can't select the text."],
-      ["Can I compress a PDF to exactly 100 KB?", "Choose Target size and type 100. The tool gets as close as it can, but a long or picture-heavy file may not go that low."],
+      ["Does compressing a PDF lower the quality?", "Pictures lose some detail, more at the Strong level. Text is never touched, so it stays sharp and you can still select it. If your size can't be reached that way, the tool tells you and offers to turn the pages into pictures. It only does that if you press the button."],
+      ["Can I compress a PDF to exactly 100 KB?", "You can get it just under 100 KB. Choose Target size and type 100. The tool finds the best quality that fits and never goes over. It also shows how small the file can get, because a long document may not go that low."],
       ["Is there a size limit?", "Files can be up to 100 MB."],
       ["Why did my file hardly shrink?", "It has mostly text, or its pictures were already small."],
     ],

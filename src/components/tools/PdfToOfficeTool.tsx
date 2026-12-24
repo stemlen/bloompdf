@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { FileOutput } from "lucide-react";
-import { pdfToDocx, pdfToPptx, pdfToXlsx } from "@/lib/pdfConvert";
+import { pdfToWord } from "@/lib/editorEngine";
+import { pdfToPptx, pdfToXlsx } from "@/lib/pdfConvert";
 import { baseName } from "@/lib/fileUtils";
 import {
   FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ResultCard, Section,
@@ -17,14 +18,14 @@ const META: Record<Target, { title: string; subtitle: string; ext: string; label
     subtitle: "Editable DOCX from your PDF",
     ext: "docx",
     label: "Word",
-    note: "Text, headings and paragraphs are rebuilt as editable Word text. Scanned pages are kept as images — run OCR PDF first to make them editable.",
+    note: "Text, tables, pictures, fonts and colours are kept, and you can edit them in Word. Scanned pages need OCR PDF first, or they stay pictures.",
   },
   excel: {
     title: "PDF to Excel",
     subtitle: "Pull tables into a spreadsheet",
     ext: "xlsx",
     label: "Excel",
-    note: "Rows and columns are detected from the text layout. Numbers, percentages and currency become real numbers you can calculate with.",
+    note: "Each table gets its own sheet, with one entry per cell. If there are no tables, all the text is put in rows.",
   },
   powerpoint: {
     title: "PDF to PowerPoint",
@@ -39,7 +40,8 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
   const meta = META[target];
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState(0);
-  const [images, setImages] = useState(false);
+  const [onlyTables, setOnlyTables] = useState(true);
+  const [warning, setWarning] = useState<string | null>(null);
   const [single, setSingle] = useState(false);
   const [numbers, setNumbers] = useState(true);
   const [notes, setNotes] = useState(true);
@@ -55,14 +57,22 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
   const start = () => {
     if (!file) return;
     const out = `${baseName(file.name)}.${meta.ext}`;
+    setWarning(null);
     job.run(async (report) => {
-      const blob =
-        target === "word"
-          ? await pdfToDocx(file, { includeImages: images, title: baseName(file.name) }, report)
-          : target === "excel"
-            ? await pdfToXlsx(file, { singleSheet: single, detectNumbers: numbers }, report)
-            : await pdfToPptx(file, { dpi, notes, title: baseName(file.name) }, report);
-      return [{ name: out, blob }];
+      if (target === "word") {
+        const r = await pdfToWord(file, baseName(file.name), report);
+        if (r.pagesWithoutText) {
+          const all = r.pagesWithoutText === r.pages;
+          setWarning(`${all ? "This PDF is" : r.pagesWithoutText === 1 ? "One page is" : `${r.pagesWithoutText} pages are`} only a picture, so there are no words to edit${all ? "" : " there"}. Run OCR PDF on it first, then convert that file.`);
+        }
+        return [{ name: out, blob: r.blob }];
+      }
+      if (target === "excel") {
+        const r = await pdfToXlsx(file, { singleSheet: single, detectNumbers: numbers, onlyTables }, report);
+        if (onlyTables && !r.tables) setWarning("We didn't find a clear table, so all the text is in rows. Check the columns before you use them.");
+        return [{ name: out, blob: r.blob }];
+      }
+      return [{ name: out, blob: await pdfToPptx(file, { dpi, notes, title: baseName(file.name) }, report) }];
     }, `We couldn't convert this PDF to ${meta.label}.`);
   };
 
@@ -97,15 +107,15 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
             <>
               <FileRow name={file.name} size={file.size} meta={pages ? `${pages} pages` : undefined} onRemove={job.status === "working" ? undefined : reset} />
               {job.status === "done" ? (
-                <ResultCard outputs={job.outputs} onReset={reset} resetLabel="Convert another PDF" description={`Your ${meta.label} file is ready to open and edit.`} />
+                <ResultCard outputs={job.outputs} onReset={reset} resetLabel="Convert another PDF" description={`Your ${meta.label} file is ready to open and edit.`}>
+                  {warning && <Notice tone="warn">{warning}</Notice>}
+                </ResultCard>
               ) : (
                 <>
-                  {target === "word" && (
-                    <Toggle checked={images} onChange={setImages} label="Include a picture of each page" description="Keeps charts and drawings visible above the editable text." />
-                  )}
                   {target === "excel" && (
                     <div className="space-y-3">
-                      <Toggle checked={single} onChange={setSingle} label="Put everything on one sheet" description="Otherwise each page gets its own sheet." />
+                      <Toggle checked={onlyTables} onChange={setOnlyTables} label="Only the tables" description="Turn off to include all the other text as well." />
+                      <Toggle checked={single} onChange={setSingle} label="Put everything on one sheet" description={onlyTables ? "Otherwise each table gets its own sheet." : "Otherwise each page gets its own sheet."} />
                       <Toggle checked={numbers} onChange={setNumbers} label="Convert numbers" description="Turns 1,234.50 or 12% into real numbers." />
                     </div>
                   )}

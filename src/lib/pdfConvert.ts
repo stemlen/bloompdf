@@ -5,6 +5,7 @@
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFString, PDFHeader } from "pdf-lib";
 import JSZip from "jszip";
 import { openPdf, type PDFDocumentProxy, type PDFPageProxy } from "./pdfjs";
+import { pdfTables, type PdfTable } from "./editorEngine";
 import { MIME, baseName, canvasToBlob, nextFrame } from "./fileUtils";
 
 type Progress = (pct: number, stage?: string) => void;
@@ -143,136 +144,26 @@ export async function extractPageText(page: PDFPageProxy): Promise<PageText> {
   return { width: vp.width, height: vp.height, lines: lines.filter((l) => l.text), items };
 }
 
-// ─── PDF → Word ──────────────────────────────────────────────────────────────
-
-interface Para { text: string; size: number; bold: boolean; align: "left" | "center" | "right"; heading: 0 | 1 | 2 | 3; spaceBefore: number }
-
-function paragraphs(pt: PageText, bodySize: number): Para[] {
-  const out: Para[] = [];
-  let cur: (Para & { lastY: number; x: number; lastLen: number }) | null = null;
-  const pageMid = pt.width / 2;
-  for (const l of pt.lines) {
-    const center = (l.x + l.right) / 2;
-    const isCentered = Math.abs(center - pageMid) < pt.width * 0.04 && l.x > pt.width * 0.18;
-    const isRight = !isCentered && l.right > pt.width * 0.8 && l.x > pt.width * 0.5;
-    const align: Para["align"] = isCentered ? "center" : isRight ? "right" : "left";
-    const ratio = l.size / bodySize;
-    const heading: Para["heading"] = ratio >= 1.6 ? 1 : ratio >= 1.3 ? 2 : ratio >= 1.12 && l.bold && l.text.length < 90 ? 3 : 0;
-    const gap: number = cur ? l.y - cur.lastY : 0;
-    const continues =
-      cur &&
-      heading === cur.heading &&
-      align === cur.align &&
-      Math.abs(l.size - cur.size) < 0.6 &&
-      gap < l.size * 1.75 &&
-      gap > 0 &&
-      Math.abs(l.x - cur.x) < l.size * 2.5 &&
-      !/^([•\-–*▪●◦]|\d+[.)]|[a-z][.)])\s/i.test(l.text);
-    if (cur && continues) {
-      cur.text = cur.text.endsWith("-") && /[a-z]$/i.test(cur.text.slice(0, -1)) ? cur.text.slice(0, -1) + l.text : `${cur.text} ${l.text}`;
-      cur.lastY = l.y;
-    } else {
-      if (cur) out.push(cur);
-      cur = { text: l.text, size: l.size, bold: l.bold, align, heading, spaceBefore: cur ? Math.max(0, gap - l.size * 1.2) : 0, lastY: l.y, x: l.x, lastLen: l.text.length };
-    }
-  }
-  if (cur) out.push(cur);
-  return out;
-}
-
-function median(nums: number[], d: number) {
-  if (!nums.length) return d;
-  const s = [...nums].sort((a, b) => a - b);
-  return s[Math.floor(s.length / 2)];
-}
-
-export async function pdfToDocx(file: Blob, o: { includeImages: boolean; title?: string }, onProgress: Progress): Promise<Blob> {
-  const docx = await import("docx");
-  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, ImageRun } = docx;
-  const pdf = await openPdf(file);
-  try {
-    const pages: { pt: PageText; img?: { data: Uint8Array; w: number; h: number } }[] = [];
-    for (let n = 1; n <= pdf.numPages; n++) {
-      onProgress(5 + (70 * (n - 1)) / pdf.numPages, `Reading page ${n} of ${pdf.numPages}`);
-      const page = await pdf.getPage(n);
-      const pt = await extractPageText(page);
-      const scanned = pt.lines.length === 0;
-      let img: { data: Uint8Array; w: number; h: number } | undefined;
-      if (scanned || o.includeImages) {
-        const canvas = await renderPage(page, safeScale(page, 150 / 72));
-        const blob = await canvasToBlob(canvas, MIME.jpg, 0.85);
-        img = { data: new Uint8Array(await blob.arrayBuffer()), w: pt.width, h: pt.height };
-        canvas.width = canvas.height = 0;
-      }
-      pages.push({ pt, img });
-      page.cleanup();
-      await nextFrame();
-    }
-    const bodySize = median(pages.flatMap((p) => p.pt.lines.map((l) => l.size)), 11);
-
-    onProgress(80, "Building Word document");
-    const sections = pages.map(({ pt, img }) => {
-      const marginPt = 54;
-      const usableW = pt.width - marginPt * 2;
-      const children = [];
-      if (img) {
-        const scale = Math.min(1, usableW / img.w, (pt.height - marginPt * 2) / img.h);
-        children.push(
-          new Paragraph({
-            alignment: AlignmentType.CENTER,
-            children: [new ImageRun({ type: "jpg", data: img.data, transformation: { width: Math.round(img.w * scale * (96 / 72)), height: Math.round(img.h * scale * (96 / 72)) } })],
-          })
-        );
-      }
-      for (const p of paragraphs(pt, bodySize)) {
-        children.push(
-          new Paragraph({
-            heading: p.heading === 1 ? HeadingLevel.HEADING_1 : p.heading === 2 ? HeadingLevel.HEADING_2 : p.heading === 3 ? HeadingLevel.HEADING_3 : undefined,
-            alignment: p.align === "center" ? AlignmentType.CENTER : p.align === "right" ? AlignmentType.RIGHT : AlignmentType.LEFT,
-            spacing: { before: Math.round(Math.min(p.spaceBefore, 24) * 20), after: 120 },
-            children: [new TextRun({ text: p.text, bold: p.bold || undefined, size: Math.round(Math.max(6, Math.min(p.size, 72)) * 2) })],
-          })
-        );
-      }
-      if (children.length === 0) children.push(new Paragraph({ children: [] }));
-      return {
-        properties: {
-          page: {
-            size: { width: Math.round(pt.width * 20), height: Math.round(pt.height * 20) },
-            margin: { top: marginPt * 20, bottom: marginPt * 20, left: marginPt * 20, right: marginPt * 20 },
-          },
-        },
-        children,
-      };
-    });
-    const doc = new Document({
-      creator: "BloomPDF",
-      title: o.title,
-      styles: { default: { document: { run: { font: "Calibri" } } } },
-      sections,
-    });
-    onProgress(95, "Saving DOCX");
-    const blob = await Packer.toBlob(doc);
-    return new Blob([blob], { type: MIME.docx });
-  } finally {
-    await pdf.loadingTask.destroy();
-  }
-}
-
 // ─── PDF → Excel ─────────────────────────────────────────────────────────────
 
-const NUM_RE = /^\(?-?[$€£¥₹]?\s?\d{1,3}(?:[,\s]\d{3})*(?:\.\d+)?%?\)?$|^\(?-?[$€£¥₹]?\d+(?:\.\d+)?%?\)?$/;
+// 1,234.50 and also 1,20,000 as written in India.
+const NUM_RE = /^\(?-?([$€£¥₹]?)\s?(?:\d{1,3}(?:[,\s]\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d+)(?:\.\d+)?\s?%?\)?$/;
 
 function toCellValue(s: string): { v: string | number; fmt?: string } {
   const t = s.trim();
-  if (!NUM_RE.test(t)) return { v: t };
-  const neg = t.startsWith("(") && t.endsWith(")") || t.startsWith("-");
-  const pct = t.endsWith("%") || t.endsWith("%)");
+  const match = NUM_RE.exec(t);
+  const digits = t.replace(/\D/g, "");
+  // Codes and account numbers stay as they are written: 00123, or 16 digits.
+  if (!match || /^0\d/.test(t) || digits.length > 15) return { v: t };
+  const neg = (t.startsWith("(") && t.endsWith(")")) || t.startsWith("-");
+  const pct = t.includes("%");
   const n = parseFloat(t.replace(/[()$€£¥₹%,\s-]/g, ""));
   if (Number.isNaN(n)) return { v: t };
-  const val = (neg ? -n : n) / (pct ? 100 : 1);
-  const dec = (t.split(".")[1] ?? "").replace(/\D/g, "").length;
-  const fmt = pct ? `0${dec ? "." + "0".repeat(dec) : ""}%` : /,/.test(t) ? `#,##0${dec ? "." + "0".repeat(dec) : ""}` : undefined;
+  const dec = /\.(\d+)/.exec(t)?.[1].length ?? 0;
+  // 12.5 / 100 is not exactly 0.125 on a computer, so round to what was written.
+  const val = Number(((neg ? -n : n) / (pct ? 100 : 1)).toFixed(dec + (pct ? 2 : 0)));
+  const plain = `${/\d[,\s]\d/.test(t) ? "#,##0" : "0"}${dec ? `.${"0".repeat(dec)}` : ""}`;
+  const fmt = pct ? `${plain}%` : match[1] ? `"${match[1]}"${plain}` : plain === "0" ? undefined : plain;
   return { v: val, fmt };
 }
 
@@ -282,8 +173,9 @@ function tableFromPage(pt: PageText): string[][] {
     const cells: { x: number; text: string }[] = [];
     let cur: { x: number; text: string; end: number } | null = null;
     for (const it of l.items) {
+      // A wide space is the gap between two columns, not part of the words.
       if (!it.str.trim()) {
-        if (cur) cur.end = Math.max(cur.end, it.x + it.w);
+        if (cur && it.w < it.size * 1.1) cur.end = Math.max(cur.end, it.x + it.w);
         continue;
       }
       const gap = cur ? it.x - cur.end : Infinity;
@@ -316,51 +208,76 @@ function tableFromPage(pt: PageText): string[][] {
   });
 }
 
-export async function pdfToXlsx(file: Blob, o: { singleSheet: boolean; detectNumbers: boolean }, onProgress: Progress): Promise<Blob> {
+export interface ExcelResult {
+  blob: Blob;
+  /** Tables found; 0 means every line of text was put in rows instead. */
+  tables: number;
+}
+
+export async function pdfToXlsx(file: Blob, o: { singleSheet: boolean; detectNumbers: boolean; onlyTables: boolean }, onProgress: Progress): Promise<ExcelResult> {
   const ExcelJS = (await import("exceljs")).default;
   const wb = new ExcelJS.Workbook();
   wb.creator = "BloomPDF";
+
+  let tables: PdfTable[] = [];
+  if (o.onlyTables) {
+    try {
+      tables = await pdfTables(file, onProgress);
+    } catch (e) {
+      // Damaged or restricted files: the reader below copes with more of them.
+      console.warn("[BloomPDF] Table finder:", e);
+    }
+  }
+  const parts = tables.length ? tables : await linesAsRows(file, onProgress);
+  if (!parts.some((t) => t.rows.length)) throw new Error("No text was found in this PDF. If it's a scan, run OCR PDF first, then convert.");
+
+  onProgress(92, "Writing the spreadsheet");
+  const single = o.singleSheet ? wb.addWorksheet(tables.length ? "Tables" : "PDF data") : null;
+  const used = new Map<number, number>();
+  for (const { page, rows } of parts) {
+    if (!rows.length) continue;
+    const nth = (used.get(page) ?? 0) + 1;
+    used.set(page, nth);
+    const ws = single ?? wb.addWorksheet(`Page ${page + 1}${nth > 1 ? ` (${nth})` : ""}`);
+    if (single && ws.rowCount) ws.addRow([]);
+    rows.forEach((cells, i) => {
+      const values = cells.map((c) => (o.detectNumbers ? toCellValue(c) : { v: c, fmt: undefined }));
+      const row = ws.addRow(values.map(({ v }) => (v === "" ? null : v)));
+      values.forEach(({ fmt }, c) => {
+        if (fmt) row.getCell(c + 1).numFmt = fmt;
+      });
+      if (i === 0) row.font = { bold: true };
+    });
+  }
+  for (const ws of wb.worksheets) {
+    ws.columns?.forEach((col) => {
+      let max = 6;
+      col.eachCell?.({ includeEmpty: false }, (c) => {
+        max = Math.max(max, String(c.value ?? "").length);
+      });
+      col.width = Math.min(60, max + 2);
+    });
+  }
+  const buf = await wb.xlsx.writeBuffer();
+  return { blob: new Blob([buf], { type: MIME.xlsx }), tables: tables.length };
+}
+
+/** Every line of text as a row, split where there are wide gaps. */
+async function linesAsRows(file: Blob, onProgress: Progress): Promise<PdfTable[]> {
   const pdf = await openPdf(file);
-  let found = 0;
   try {
-    const single = o.singleSheet ? wb.addWorksheet("PDF data") : null;
+    const out: PdfTable[] = [];
     for (let n = 1; n <= pdf.numPages; n++) {
       onProgress(5 + (85 * (n - 1)) / pdf.numPages, `Reading page ${n} of ${pdf.numPages}`);
       const page = await pdf.getPage(n);
-      const pt = await extractPageText(page);
+      out.push({ page: n - 1, rows: tableFromPage(await extractPageText(page)) });
       page.cleanup();
-      const table = tableFromPage(pt);
-      const ws = single ?? wb.addWorksheet(`Page ${n}`);
-      if (single && n > 1 && table.length) ws.addRow([]);
-      for (const r of table) {
-        const row = ws.addRow(r.map((c) => (o.detectNumbers ? toCellValue(c).v : c)));
-        if (o.detectNumbers) {
-          r.forEach((c, i) => {
-            const { fmt } = toCellValue(c);
-            if (fmt) row.getCell(i + 1).numFmt = fmt;
-          });
-        }
-        found++;
-      }
       await nextFrame();
     }
-    for (const ws of wb.worksheets) {
-      ws.columns.forEach((col) => {
-        let max = 6;
-        col.eachCell?.({ includeEmpty: false }, (c) => {
-          max = Math.max(max, String(c.value ?? "").length);
-        });
-        col.width = Math.min(60, max + 2);
-      });
-      if (ws.rowCount > 0) ws.getRow(1).font = { bold: true };
-    }
+    return out;
   } finally {
     await pdf.loadingTask.destroy();
   }
-  if (found === 0) throw new Error("No text was found in this PDF. If it's a scan, run OCR PDF first, then convert.");
-  onProgress(95, "Saving XLSX");
-  const buf = await wb.xlsx.writeBuffer();
-  return new Blob([buf], { type: MIME.xlsx });
 }
 
 // ─── PDF → PowerPoint ────────────────────────────────────────────────────────

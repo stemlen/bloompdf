@@ -89,12 +89,12 @@ export const seoDataMap: Record<string, Omit<ToolSeoData, "howToSteps">> = {
       {
         question: "Will compressing a PDF degrade text quality?",
         answer:
-          "No. Text and vector graphics in your PDF remain crisp and searchable. Compression targets embedded images and redundant data structures.",
+          "No. Text and drawings are never changed. Only pictures lose some detail, and hidden extras are removed.",
       },
       {
         question: "Can I compress password-protected PDFs?",
         answer:
-          "Yes! You can unlock the PDF first using BloomPDF's Unlock PDF tool, then compress it seamlessly.",
+          "Yes. Unlock it first with the Unlock PDF tool, using its password, then compress it.",
       },
       {
         question: "Why choose BloomPDF over Adobe Acrobat for compression?",
@@ -103,7 +103,7 @@ export const seoDataMap: Record<string, Omit<ToolSeoData, "howToSteps">> = {
       },
     ],
     competitorComparison: {
-      bloompdf: "Zero server storage. Smart client-side raster & stream compression. Free, up to 100 MB.",
+      bloompdf: "Zero server storage. Finds the best picture quality for the size you need. Free, up to 100 MB.",
       ilovepdf: "Uploads files to remote servers. Retains files for 2 hours on server storage.",
       adobeAcrobat: "Requires Acrobat Pro license or free tier email registration with strict quota.",
     },
@@ -181,12 +181,12 @@ export const seoDataMap: Record<string, Omit<ToolSeoData, "howToSteps">> = {
       {
         question: "Will the formatting of my PDF remain accurate in Word?",
         answer:
-          "BloomPDF intelligently detects paragraphs, headings, tables, and images to maintain structure in the output DOCX.",
+          "Usually very close. Fonts, colours, tables, pictures and page breaks are kept, and you can edit all of it. Magazine layouts, forms and maths may need tidying.",
       },
       {
         question: "Can I convert scanned PDFs to Word?",
         answer:
-          "Yes! For scanned documents, use BloomPDF OCR PDF first to recognize text, then export to Word.",
+          "Yes. Run OCR PDF on the scan first, then convert that file. The words become ordinary text in Word.",
       },
     ],
     competitorComparison: defaultCompetitorComparison,

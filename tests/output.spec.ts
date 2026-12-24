@@ -12,7 +12,7 @@ import { jpegOrientation } from "../src/lib/imageToPdf";
 import { organizePDF } from "../src/lib/organizePdf";
 import { removePagesFromPDF } from "../src/lib/removePages";
 import { splitPDF } from "../src/lib/splitPdf";
-import { download, fx, openTool, processAndDownload, upload } from "./helpers";
+import { download, fx, openTool, processAndDownload, trackErrors, upload, zipEntries, zipText } from "./helpers";
 
 const file = (name: string, buffer: Uint8Array, mimeType = "application/pdf") => ({ name, mimeType, buffer: Buffer.from(buffer) });
 const asFile = (bytes: Uint8Array) => new File([bytes as BlobPart], "secret.pdf", { type: "application/pdf" });
@@ -299,4 +299,118 @@ test("Clean up turns grey paper white and keeps text dark", async ({ page }) => 
   const sorted = Uint8Array.from(data).sort();
   expect(sorted[Math.floor(sorted.length / 2)], "paper").toBeGreaterThan(245);
   expect(sorted[Math.floor(sorted.length * 0.01)], "ink").toBeLessThan(70);
+});
+
+/** A page with a table that has no lines, a heading, coloured and bold words, and a picture. */
+async function pricePdf() {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const page = doc.addPage([595, 842]);
+  page.drawText("Plant sale", { x: 50, y: 770, size: 24, font: bold, color: rgb(0.8, 0, 0) });
+  const rows = [["Plant", "Code", "Price", "Total"], ["Lavender", "00123", "$4.50", "1,20,000"], ["Sage", "00124", "$3.25", "97.50"], ["Mint", "00125", "$2.50", "12.5%"], ["Bay", "00126", "$12.00", "(96.00)"]];
+  rows.forEach((r, i) => r.forEach((t, c) => page.drawText(t, { x: 50 + c * 130, y: 700 - i * 24, size: 11, font: i ? font : bold })));
+  const picture = await sharp({ create: { width: 60, height: 40, channels: 3, background: "teal" } }).png().toBuffer();
+  page.drawImage(await doc.embedPng(picture), { x: 50, y: 450, width: 120, height: 80 });
+  return doc.save();
+}
+
+test("PDF to Word keeps tables, pictures, colours and fonts", async ({ page }) => {
+  const errors = trackErrors(page);
+  await openTool(page, "pdf-to-word");
+  await upload(page, [file("sale.pdf", await pricePdf())] as never);
+  const { bytes, name } = await processAndDownload(page);
+  expect(name).toBe("sale.docx");
+  const xml = await zipText(bytes, "word/document.xml");
+  expect((xml.match(/<w:tc>/g) ?? []).length).toBe(20);
+  expect(xml).toMatch(/CC0000/i);
+  expect(xml).toMatch(/<w:b\/>/);
+  expect((await zipEntries(bytes)).filter((e) => e.startsWith("word/media/"))).toHaveLength(1);
+  expect(await zipText(bytes, "word/styles.xml")).toContain("Arial");
+  expect(errors).toEqual([]);
+});
+
+test("a scan that went through OCR becomes words you can edit", async ({ page }) => {
+  await openTool(page, "ocr-pdf");
+  await page.locator('input[type="file"]').first().setInputFiles(file("scan.pdf", await scan()));
+  await btn(page, "Read the text").click();
+  await expect(page.getByText("Your text is ready")).toBeVisible({ timeout: 120_000 });
+  const read = await download(page, btn(page, /Download PDF/));
+  await openTool(page, "pdf-to-word");
+  await upload(page, [file("read.pdf", read.bytes)] as never);
+  const { bytes } = await processAndDownload(page);
+  const xml = await zipText(bytes, "word/document.xml");
+  expect(xml.replace(/<[^>]+>/g, "")).toContain("Tools are kept behind the green shed");
+  expect(xml, "the words are visible").not.toContain("w14:alpha");
+  // The scan was printed at 19 points; Word counts in half points.
+  const sizes = [...xml.matchAll(/<w:sz w:val="(\d+)"\/>/g)].map((m) => Number(m[1]) / 2).filter((n) => n > 2);
+  expect(Math.min(...sizes)).toBeGreaterThan(17);
+  expect(Math.max(...sizes)).toBeLessThan(22);
+  expect(xml).not.toContain("Invisible");
+  expect((await zipEntries(bytes)).some((e) => e.startsWith("word/media/")), "no picture of the page over the words").toBe(false);
+});
+
+test("a scan without words says so", async ({ page }) => {
+  await openTool(page, "pdf-to-word");
+  await upload(page, [file("scan.pdf", await scan())] as never);
+  const { bytes } = await processAndDownload(page);
+  await expect(page.getByTestId("result-card")).toContainText("Run OCR PDF on it first");
+  expect((await zipEntries(bytes)).some((e) => e.startsWith("word/media/"))).toBe(true);
+});
+
+test("PDF to Excel puts each entry in its own cell", async ({ page }) => {
+  const read = async (bytes: Uint8Array) => {
+    const wb = new ExcelJS.Workbook();
+    await wb.xlsx.load(bytes.buffer as ArrayBuffer);
+    return wb.worksheets.map((ws) => { const rows: unknown[][] = []; ws.eachRow((r) => { rows.push((r.values as unknown[]).slice(1)); }); return rows; });
+  };
+  const pdf = file("sale.pdf", await pricePdf());
+  await openTool(page, "pdf-to-excel");
+  await upload(page, [pdf] as never);
+  const [table, ...rest] = await read((await processAndDownload(page)).bytes);
+  expect(rest).toHaveLength(0);
+  // Codes keep their zeros; money, Indian grouping, percentages and negatives are numbers.
+  expect(table).toEqual([["Plant", "Code", "Price", "Total"], ["Lavender", "00123", 4.5, 120000], ["Sage", "00124", 3.25, 97.5], ["Mint", "00125", 2.5, 0.125], ["Bay", "00126", 12, -96]]);
+
+  await openTool(page, "pdf-to-excel");
+  await upload(page, [pdf] as never);
+  await page.getByText("Only the tables").click();
+  const [all] = await read((await processAndDownload(page)).bytes);
+  expect(all[0]).toEqual(["Plant sale"]);
+  expect(all[2]).toEqual(["Lavender", "00123", 4.5, 120000]);
+});
+
+test("compress shows sizes first, and only turns pages into pictures when asked", async ({ page }) => {
+  const errors = trackErrors(page);
+  await openTool(page, "compress-pdf");
+  await upload(page, fx("sample.pdf"));
+  await expect(btn(page, /^Balanced.*about \d/)).toBeVisible({ timeout: 30_000 });
+  await btn(page, /Target size/).click();
+  await page.getByLabel("Target size").fill("2");
+  const first = await processAndDownload(page);
+  await expect(page.getByTestId("result-card")).toContainText("can't be reached while the text stays real text");
+  expect((await pageTexts(first.bytes)).join("")).toContain("Quarterly Garden Report");
+  await btn(page, /Turn pages into pictures/).click();
+  await expect(page.getByTestId("result-card")).toContainText("picture", { timeout: 60_000 });
+  const second = await download(page, page.getByTestId("download-btn"));
+  expect((await pageTexts(second.bytes)).join("").trim()).toBe("");
+  expect(errors).toEqual([]);
+});
+
+test("compress uses the full engine, and shrinks scans", async ({ page }) => {
+  // Fallbacks work but give bigger files, so any use of one is a fault.
+  const notes: string[] = [];
+  page.on("console", (m) => { if (/\[(Compress|fonts|docx|engine)\]/.test(m.text())) notes.push(m.text()); });
+  const missing: string[] = [];
+  page.on("response", (r) => { if (r.url().includes("/engine/") && !r.ok()) missing.push(r.url()); });
+  const pdf = await scan();
+  await openTool(page, "compress-pdf");
+  await upload(page, [file("scan.pdf", pdf)] as never);
+  const { bytes } = await processAndDownload(page);
+  expect(bytes.length).toBeLessThan(pdf.length * 0.6);
+  await openTool(page, "pdf-to-word");
+  await upload(page, [file("sale.pdf", await pricePdf())] as never);
+  await processAndDownload(page);
+  expect(notes).toEqual([]);
+  expect(missing).toEqual([]);
 });

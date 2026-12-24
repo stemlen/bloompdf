@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PackageMinus } from "lucide-react";
-import { compressPDF, type CompressionLevel } from "@/lib/compressPdf";
+import { openCompressor, type CompressEstimate, type CompressGoal, type CompressResult } from "@/lib/editorEngine";
 import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
 import { formatFileSize } from "@/lib/utils";
 import {
@@ -10,21 +10,55 @@ import {
   Segmented, Stage, UploadZone, Workspace, inputClass, useJob,
 } from "./kit";
 
-const LEVELS: { value: CompressionLevel; label: string; hint: string }[] = [
-  { value: "low", label: "Light", hint: "Best quality" },
-  { value: "medium", label: "Balanced", hint: "Recommended" },
-  { value: "high", label: "Strong", hint: "Smallest, still sharp" },
-  { value: "target", label: "Target size", hint: "Hit a size limit" },
+type Level = "high" | "balanced" | "small" | "target";
+
+const LEVELS: { value: Level; label: string; hint: string }[] = [
+  { value: "high", label: "Light", hint: "Best quality" },
+  { value: "balanced", label: "Balanced", hint: "Recommended" },
+  { value: "small", label: "Strong", hint: "Smallest pictures" },
+  { value: "target", label: "Target size", hint: "Best quality that fits" },
 ];
+
+/** 1000 bytes to the KB, the stricter way, so the file passes any website's limit. */
+const UNITS = { KB: 1000, MB: 1_000_000 } as const;
+
+function qualityText(r: CompressResult, asPictures: boolean): string {
+  if (asPictures) return "Every page is now a picture, so its text can't be selected or searched.";
+  if (r.level === null) return "Nothing was lost. Every page looks exactly the same.";
+  if (r.level >= 70) return "Pictures look the same in normal use. The text is untouched.";
+  if (r.level >= 45) return "Pictures look good on screen. Very fine detail is softer. The text is untouched.";
+  if (r.level >= 20) return "Pictures are clear, but softer when you zoom in. The text is untouched.";
+  return "Pictures are visibly softer. This is the best quality that fits. The text is untouched.";
+}
 
 export function CompressPDFTool() {
   const [file, setFile] = useState<File | null>(null);
   const [pages, setPages] = useState(0);
-  const [level, setLevel] = useState<CompressionLevel>("medium");
+  const [level, setLevel] = useState<Level>("balanced");
   const [target, setTarget] = useState("500");
-  const [unit, setUnit] = useState<"KB" | "MB">("KB");
-  const [summary, setSummary] = useState<{ before: number; after: number; pct: number; mode: string; warn?: string } | null>(null);
+  const [unit, setUnit] = useState<keyof typeof UNITS>("KB");
+  const [estimate, setEstimate] = useState<CompressEstimate | null>(null);
+  const [summary, setSummary] = useState<{ after: number; text: string; warn?: string; offerPictures: boolean } | null>(null);
+  const opened = useRef<ReturnType<typeof openCompressor> | null>(null);
   const job = useJob();
+
+  // Open the file at once, to show how small each level would make it.
+  useEffect(() => {
+    if (!file) return;
+    let current = true;
+    const opening = openCompressor(file);
+    opened.current = opening;
+    opening
+      .then(({ compressor }) => compressor.estimate())
+      .then((e) => current && setEstimate(e))
+      .catch((e) => current && console.warn("[BloomPDF] No size estimate:", e));
+    return () => {
+      current = false;
+      opened.current = null;
+      setEstimate(null);
+      opening.then(({ compressor }) => compressor.close()).catch(() => {});
+    };
+  }, [file]);
 
   const reset = () => {
     setFile(null);
@@ -32,20 +66,35 @@ export function CompressPDFTool() {
     job.reset();
   };
 
-  const start = () => {
+  const start = (asPictures = false) => {
     if (!file) return;
-    let targetKb: number | undefined;
-    if (level === "target") {
-      const v = parseFloat(target);
-      if (!(v > 0)) return job.setError("Enter a target size greater than zero.");
-      targetKb = unit === "MB" ? v * 1024 : v;
-    }
+    const limit = level === "target" ? Math.floor(parseFloat(target) * UNITS[unit]) : null;
+    if (limit !== null && !(limit > 0)) return job.setError("Enter a target size greater than zero.");
     job.run(async (report) => {
-      const r = await compressPDF(file, level, report, targetKb);
-      setSummary({ before: r.originalSize, after: r.compressedSize, pct: r.reduction, mode: r.modeUsed, warn: r.warningMessage });
-      return [{ name: `${baseName(file.name)}_compressed.pdf`, blob: bytesToBlob(r.bytes, MIME.pdf) }];
+      report(3, "Opening the PDF");
+      const { compressor, levels } = await (opened.current ?? openCompressor(file));
+      const goal: CompressGoal = limit !== null ? { maxBytes: limit } : { level: levels[level as keyof typeof levels] };
+      const r = await compressor.compress(goal, asPictures, (f) => report(5 + f * 93, limit === null ? "Making the pictures smaller" : "Finding the best quality for this size"));
+
+      // Never hand back a bigger file than the one that came in.
+      const keep = r.bytes.length >= file.size;
+      const after = keep ? file.size : r.bytes.length;
+      const fits = limit === null || after <= limit;
+      const size = `${target} ${unit}`;
+      setSummary({
+        after,
+        text: keep ? "This PDF is already as small as it can be at this quality." : qualityText(r, asPictures),
+        warn: fits ? undefined : asPictures ? `Even with every page as a picture, ${size} can't be reached. This is the smallest version.` : `${size} can't be reached while the text stays real text. This is the smallest version.`,
+        offerPictures: !fits && !asPictures,
+      });
+      return [{ name: `${baseName(file.name)}_compressed.pdf`, blob: keep ? file : bytesToBlob(r.bytes, MIME.pdf) }];
     });
   };
+
+  const options = LEVELS.map((l) =>
+    l.value === "target" || !estimate || !file ? l : { ...l, hint: `${l.hint}, about ${formatFileSize(Math.min(estimate.presets[l.value], file.size))}` }
+  );
+  const saved = file && summary ? Math.min(99, Math.round((1 - summary.after / file.size) * 100)) : 0;
 
   return (
     <Workspace
@@ -65,10 +114,9 @@ export function CompressPDFTool() {
       panel={
         <Panel
           title="Compress PDF"
-          subtitle="Shrink images and clean up structure — in your browser"
           footer={
             file && job.status !== "done" ? (
-              <PrimaryButton onClick={start} loading={job.status === "working"} icon={<PackageMinus className="w-5 h-5" />}>
+              <PrimaryButton onClick={() => start()} loading={job.status === "working"} icon={<PackageMinus className="w-5 h-5" />}>
                 {job.status === "working" ? "Compressing…" : "Compress PDF"}
               </PrimaryButton>
             ) : undefined
@@ -79,25 +127,36 @@ export function CompressPDFTool() {
               <FileRow name={file.name} size={file.size} meta={pages ? `${pages} pages` : undefined} onRemove={job.status === "working" ? undefined : reset} />
               {job.status === "done" && summary ? (
                 <ResultCard
-                  title={summary.pct > 0 ? `${summary.pct}% smaller` : "Already optimized"}
-                  description={summary.mode}
+                  title={saved > 0 ? `${saved}% smaller` : "Already as small as it gets"}
+                  description={summary.text}
                   outputs={job.outputs}
                   onReset={reset}
                   resetLabel="Compress another PDF"
                   stats={[
-                    { label: "Before", value: formatFileSize(summary.before) },
+                    { label: "Before", value: formatFileSize(file.size) },
                     { label: "After", value: formatFileSize(summary.after), accent: true },
                   ]}
                 >
                   {summary.warn && <Notice tone="warn">{summary.warn}</Notice>}
+                  {summary.offerPictures && (
+                    <button type="button" onClick={() => start(true)} className="block min-h-11 text-left text-[15px] font-semibold text-primary underline underline-offset-4">
+                      Turn pages into pictures to go smaller. The text can then no longer be selected.
+                    </button>
+                  )}
+                  <button type="button" onClick={job.reset} className="block min-h-11 text-[15px] font-semibold text-primary underline underline-offset-4">
+                    Try another size
+                  </button>
                 </ResultCard>
               ) : (
                 <>
                   <Section label="Compression level">
-                    <Segmented value={level} onChange={setLevel} options={LEVELS} cols={2} />
+                    <Segmented value={level} onChange={setLevel} options={options} cols={2} />
                   </Section>
                   {level === "target" && (
-                    <Section label="Target size" hint="We'll try image compression first and only flatten pages if that isn't enough.">
+                    <Section
+                      label="Target size"
+                      hint={estimate ? `This file can go down to about ${formatFileSize(Math.min(estimate.smallest, file.size))} and keep its text.` : "Your pictures get the best quality that fits."}
+                    >
                       <div className="flex gap-2">
                         <input
                           type="number"
@@ -107,7 +166,9 @@ export function CompressPDFTool() {
                           className={inputClass}
                           aria-label="Target size"
                         />
-                        <Segmented value={unit} onChange={setUnit} options={[{ value: "KB", label: "KB" }, { value: "MB", label: "MB" }]} cols={2} />
+                        <div className="w-36 shrink-0">
+                          <Segmented value={unit} onChange={setUnit} options={[{ value: "KB", label: "KB" }, { value: "MB", label: "MB" }]} cols={2} />
+                        </div>
                       </div>
                     </Section>
                   )}
