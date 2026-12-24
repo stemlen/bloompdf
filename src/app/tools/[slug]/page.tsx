@@ -1,7 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getToolBySlug, tools } from "@/lib/tools";
+import { getGuideForTool } from "@/lib/blogPosts";
 import { getToolSeoData } from "@/lib/seoData";
+import { EDITOR, pageMetadata } from "@/lib/site";
 import { ToolShell } from "@/components/tools/ToolShell";
 import { ToolSeoContent } from "@/components/seo/ToolSeoContent";
 
@@ -15,53 +17,18 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  if (slug === "edit-pdf") {
-    return {
-      title: "Edit PDF Online — BloomPDF Editor",
-      description: "Edit PDF documents directly in your web browser with BloomPDF Editor.",
-    };
-  }
+  // Only sends people on to the editor, so search engines should skip it.
+  if (slug === "edit-pdf") return { title: "PDF Editor", robots: { index: false }, alternates: { canonical: EDITOR } };
   const tool = getToolBySlug(slug);
-  if (!tool) return { title: "Tool Not Found | BloomPDF" };
-
-  const seoData = getToolSeoData(slug, tool.name, tool.longDescription);
-  const canonicalUrl = `https://bloompdf.app/tools/${slug}`;
-
-  return {
-    title: seoData.seoTitle,
-    description: seoData.metaDescription,
-    keywords: seoData.keywords,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title: seoData.seoTitle,
-      description: seoData.metaDescription,
-      url: canonicalUrl,
-      siteName: "BloomPDF",
-      type: "website",
-      images: [
-        {
-          url: "https://bloompdf.app/logo.png",
-          width: 512,
-          height: 512,
-          alt: `BloomPDF ${tool.name}`,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: seoData.seoTitle,
-      description: seoData.metaDescription,
-      images: ["https://bloompdf.app/logo.png"],
-    },
-  };
+  if (!tool) return {};
+  const { seoTitle, metaDescription, keywords } = getToolSeoData(slug, tool.name, tool.longDescription);
+  return pageMetadata({ path: `/tools/${slug}`, title: seoTitle, description: metaDescription, keywords, image: getGuideForTool(slug)?.slug });
 }
 
 export default async function ToolPage({ params }: Props) {
   const { slug } = await params;
   if (slug === "edit-pdf") {
-    redirect("https://editor.bloompdf.app/");
+    redirect(EDITOR);
   }
   const tool = getToolBySlug(slug);
   if (!tool) notFound();
@@ -90,7 +57,7 @@ export default async function ToolPage({ params }: Props) {
   const howToSchema = {
     "@context": "https://schema.org",
     "@type": "HowTo",
-    "name": `How to ${tool.name} Online Free`,
+    "name": getGuideForTool(slug)?.title ?? `How to use ${tool.name}`,
     "description": seoData.metaDescription,
     "step": seoData.howToSteps.map((step, idx) => ({
       "@type": "HowToStep",

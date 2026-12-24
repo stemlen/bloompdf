@@ -3,6 +3,7 @@
  * Core logic for removing pages from a PDF document using @cantoo/pdf-lib.
  */
 import { PDFDocument } from '@cantoo/pdf-lib';
+import { keepPages } from './keepPages';
 
 /**
  * Removes the specified page indices from the PDF document and returns the new PDF bytes.
@@ -18,13 +19,8 @@ export async function removePagesFromPDF(
   const arrayBuffer = await file.arrayBuffer();
   const pdfDoc = await PDFDocument.load(arrayBuffer, { password: "" });
   
-  // Sort indices in descending order so removing a page doesn't shift the indices 
-  // of the remaining pages we want to remove.
-  const sortedIndices = [...pagesToRemoveIndices].sort((a, b) => b - a);
-  
-  for (const index of sortedIndices) {
-    pdfDoc.removePage(index);
-  }
-  
+  const remove = new Set(pagesToRemoveIndices);
+  keepPages(pdfDoc, (i) => !remove.has(i));
+
   return await pdfDoc.save({ useObjectStreams: false });
 }

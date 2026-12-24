@@ -69,7 +69,7 @@ function readFileAsArrayBuffer(file: File): Promise<ArrayBuffer> {
  * Draws the image file onto a hidden canvas and returns PNG bytes.
  * This provides universal format support for any browser-renderable image.
  */
-function convertImageToPNGBytes(file: File): Promise<Uint8Array> {
+function convertImageBytes(file: File, type: "image/png" | "image/jpeg"): Promise<Uint8Array> {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -95,12 +95,13 @@ function convertImageToPNGBytes(file: File): Promise<Uint8Array> {
       canvas.toBlob(
         (blob) => {
           if (!blob) {
-            reject(new Error(`Failed to encode "${file.name}" as PNG.`));
+            reject(new Error(`Failed to encode "${file.name}" `));
             return;
           }
           blob.arrayBuffer().then((ab) => resolve(new Uint8Array(ab))).catch(reject);
         },
-        "image/png"
+        type,
+        0.93
       );
     };
 
@@ -115,6 +116,23 @@ function convertImageToPNGBytes(file: File): Promise<Uint8Array> {
 
     img.src = url;
   });
+}
+
+/** The EXIF orientation of a JPEG: 1 when it is stored the right way up. */
+export function jpegOrientation(b: Uint8Array): number {
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  if (b.length < 4 || view.getUint16(0) !== 0xffd8) return 1;
+  for (let p = 2; p + 4 < b.length && b[p] === 0xff && b[p + 1] !== 0xda; p += 2 + view.getUint16(p + 2)) {
+    if (b[p + 1] !== 0xe1 || p + 18 > b.length || view.getUint32(p + 4) !== 0x45786966) continue; // "Exif"
+    const tiff = p + 10;
+    const little = view.getUint16(tiff) === 0x4949;
+    const dir = tiff + view.getUint32(tiff + 4, little);
+    if (dir + 2 > b.length) return 1;
+    for (let i = 0, e = dir + 2; i < view.getUint16(dir, little) && e + 12 <= b.length; i++, e += 12) {
+      if (view.getUint16(e, little) === 0x0112) return view.getUint16(e + 8, little) || 1;
+    }
+  }
+  return 1;
 }
 
 /**
@@ -134,14 +152,17 @@ async function embedImageFile(
   if (isJPEG) {
     try {
       const buffer = await readFileAsArrayBuffer(file);
-      return await pdfDoc.embedJpg(buffer);
+      // Phones store sideways photos with a note saying which way is up. PDFs
+      // have no such note, so the browser turns those photos first.
+      if (jpegOrientation(new Uint8Array(buffer)) === 1) return await pdfDoc.embedJpg(buffer);
+      return await pdfDoc.embedJpg(await convertImageBytes(file, "image/jpeg"));
     } catch {
       // Progressive JPEGs aren't supported by pdf-lib → fall through to canvas
     }
   }
 
   // Universal path: canvas → PNG → embed
-  const pngBytes = await convertImageToPNGBytes(file);
+  const pngBytes = await convertImageBytes(file, "image/png");
   return await pdfDoc.embedPng(pngBytes);
 }
 

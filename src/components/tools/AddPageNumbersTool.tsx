@@ -163,7 +163,8 @@ export function AddPageNumbersTool() {
     
     if (pageNum < startPage || pageNum > endPage) return null;
     
-    const numberedTotal = endPage - startPage + 1;
+    // The last number printed, so "2 of 10" ends at "10 of 10".
+    const numberedTotal = Number(firstNumber) + endPage - startPage;
     const startPageIndex = startPage - 1;
     const currentPageIndex = pageIndex0;
     const n = Number(firstNumber) + (currentPageIndex - startPageIndex);

@@ -1,157 +1,14 @@
-export interface BlogPost {
-  slug: string;
-  title: string;
-  description: string;
-  date: string; // ISO date string
-  author: string;
-  readTime: string;
-  category: string;
-  tags: string[];
-  relatedTools: string[]; // tool slugs
-  content: string; // markdown content
-}
+import { bestGuides } from "./guides/best";
+import { convertGuides } from "./guides/convert";
+import { editorGuides } from "./guides/editor";
+import { pageGuides } from "./guides/pages";
+import type { BlogPost } from "./guides/types";
 
-export const blogPosts: BlogPost[] = [
-  // ─── Article 1 ────────────────────────────────────────────────────────────
-  {
-    slug: "how-to-merge-pdf-files-without-uploading",
-    title: "How to Merge PDF Files Without Uploading to the Cloud",
-    description:
-      "Learn how to combine multiple PDF documents into a single file using client-side processing. No file uploads, no privacy risks, completely free.",
-    date: "2026-08-20",
-    author: "BloomPDF Team",
-    readTime: "8 min read",
-    category: "How-To Guides",
-    tags: ["merge pdf", "combine pdf", "privacy", "client-side", "tutorial"],
-    relatedTools: ["merge-pdf", "organize-pdf", "split-pdf"],
-    content: `
-## Why Merging PDFs Is One of the Most Common Document Tasks
+export type { BlogPost } from "./guides/types";
 
-Whether you're consolidating financial reports for a quarterly review, combining multiple scanned receipts for an expense report, or assembling chapters of a manuscript into a single document, merging PDFs is a task that nearly every professional encounters regularly. According to various productivity surveys, PDF merging ranks among the top five most frequently performed document operations in office environments.
+/** Longer articles that explain how PDFs work. */
+const articles: BlogPost[] = [
 
-Yet despite how common this task is, the traditional approach involves uploading your sensitive documents to a third-party cloud server — a practice that introduces significant privacy and security concerns.
-
-## The Problem with Cloud-Based PDF Mergers
-
-Most popular online PDF merging tools follow the same basic architecture: you upload your files to a remote server, the server processes them, and then you download the result. While this process appears seamless, several critical issues lurk beneath the surface:
-
-### Data Privacy Risks
-
-When you upload a PDF to a cloud-based tool, your document travels across the internet to a data center you don't control. This means:
-
-- **Confidential business documents** (contracts, financial statements, HR records) pass through third-party infrastructure
-- **Personal documents** (tax returns, medical records, identification documents) are temporarily stored on remote servers
-- **Intellectual property** (research papers, patent applications, creative works) is exposed to potential interception
-
-Even if the service provider promises to delete your files after processing, you have no way to independently verify this claim. Server logs, backup systems, and caching mechanisms may retain copies of your data far longer than advertised.
-
-### Compliance Concerns
-
-For professionals working in regulated industries, cloud-based document processing can create serious compliance issues:
-
-- **HIPAA** (healthcare): Patient documents must maintain strict access controls
-- **GDPR** (European data protection): Transferring personal data to servers outside the EU requires specific legal basis
-- **SOX** (financial regulations): Financial documents require auditable access trails
-- **Attorney-client privilege**: Legal documents uploaded to third parties may compromise confidentiality protections
-
-### File Size Limitations and Paywalls
-
-Most free cloud-based PDF tools impose strict limitations:
-
-- Maximum file sizes (typically 25-100 MB on free tiers)
-- Daily operation limits (5-10 merges per day)
-- Watermarks on output documents
-- Mandatory account registration
-
-These limitations are deliberately designed to push users toward paid subscriptions.
-
-## The Client-Side Alternative: How BloomPDF Works
-
-BloomPDF takes a fundamentally different approach to PDF merging. Instead of sending your files to a remote server, all processing happens directly inside your web browser using modern web technologies.
-
-### The Technology Behind Client-Side Processing
-
-BloomPDF leverages several cutting-edge browser technologies:
-
-1. **WebAssembly (WASM)**: Compiled binary instruction format that runs at near-native speed in your browser. BloomPDF uses WASM-compiled PDF processing libraries for heavy operations.
-
-2. **JavaScript PDF Libraries**: For structural operations like merging page trees, BloomPDF uses optimized JavaScript libraries (pdf-lib) that manipulate PDF binary structures directly in browser memory.
-
-3. **Web Workers**: CPU-intensive operations run in background threads, keeping the user interface responsive while your documents are being processed.
-
-4. **File API & Blob URLs**: Your documents are read directly from your local filesystem into browser memory, processed in-place, and the result is made available for download — all without any network requests.
-
-### How the Merge Process Works Step by Step
-
-1. **File Selection**: You drag and drop (or select) your PDF files. The browser's File API reads each file into an ArrayBuffer in local memory.
-
-2. **PDF Parsing**: Each PDF's binary structure is parsed to extract page trees, resource dictionaries, and cross-reference tables.
-
-3. **Page Tree Assembly**: The page objects from all input PDFs are sequentially assembled into a new unified page tree, preserving all original page dimensions, annotations, and embedded resources.
-
-4. **Cross-Reference Rebuilding**: Object references are renumbered to prevent conflicts, and a new cross-reference table is built for the merged document.
-
-5. **Binary Output**: The final merged PDF bytes are assembled and made available as a downloadable Blob URL.
-
-At no point during this process does any data leave your device.
-
-## Step-by-Step Guide: Merging PDFs with BloomPDF
-
-### Step 1: Navigate to the Merge PDF Tool
-
-Open your web browser and visit [bloompdf.app/tools/merge-pdf](https://bloompdf.app/tools/merge-pdf). No account creation or software installation is required.
-
-### Step 2: Add Your PDF Files
-
-You can add files in two ways:
-- **Drag and drop**: Simply drag your PDF files from your file explorer into the upload area
-- **Click to browse**: Click the upload area to open your system's file picker
-
-BloomPDF supports merging up to 20 PDF files at once, up to 100 MB each.
-
-### Step 3: Arrange File Order
-
-Once your files are loaded, you'll see thumbnail previews of each document. Drag and drop the thumbnails to rearrange them in your desired order. The final merged document will follow this sequence.
-
-### Step 4: Merge and Download
-
-Click the "Merge PDF" button. The processing happens instantly in your browser — you'll see the progress indicator briefly, and then your merged PDF is ready for download. Click "Download" to save the result to your device.
-
-## Tips for Better PDF Merging Results
-
-### Consistent Page Sizes
-
-If your source PDFs have different page sizes (e.g., mixing Letter and A4), the merged document will preserve each page's original dimensions. This is technically correct but may look inconsistent when printed. Consider using BloomPDF's Resize PDF tool to standardize page sizes before merging.
-
-### Bookmark Preservation
-
-BloomPDF preserves existing bookmarks (outlines) from source PDFs in the merged output. If you need to add new bookmarks or reorganize existing ones, you can use a dedicated PDF bookmark editor after merging.
-
-### Large File Considerations
-
-BloomPDF opens files up to 100 MB each. Very large merges (e.g., combining 20 files close to that size) will consume significant browser memory. For such cases, consider merging in smaller batches.
-
-## Frequently Asked Questions
-
-**Q: Is there really no file upload happening?**
-A: Correct. You can verify this yourself by opening your browser's Developer Tools (F12), switching to the Network tab, and watching the network activity while merging. You'll see zero file upload requests.
-
-**Q: Does client-side processing mean slower performance?**
-A: Not necessarily. Modern browsers with WebAssembly support can process PDFs at speeds comparable to server-side tools. For typical documents (under 50 pages each), merging completes in under 2 seconds.
-
-**Q: Can I merge password-protected PDFs?**
-A: Yes, but you'll need to unlock them first. Use BloomPDF's Unlock PDF tool to remove the password, then proceed with merging.
-
-**Q: What about PDF/A compliance?**
-A: BloomPDF preserves PDF/A metadata from source documents. However, merging multiple PDF/A files may require re-validation of the merged output for strict compliance scenarios.
-
-## Conclusion
-
-Merging PDFs doesn't have to mean sacrificing your document privacy. With client-side tools like BloomPDF, you get the same convenience as cloud-based alternatives while keeping your sensitive documents exactly where they belong — on your device and under your control.
-    `,
-  },
-
-  // ─── Article 2 ────────────────────────────────────────────────────────────
   {
     slug: "pdf-compression-how-it-works",
     title: "PDF Compression: How It Works & How to Reduce PDF Size by 80%",
@@ -160,7 +17,7 @@ Merging PDFs doesn't have to mean sacrificing your document privacy. With client
     date: "2026-08-18",
     author: "BloomPDF Team",
     readTime: "10 min read",
-    category: "Technical Deep-Dives",
+    category: "How PDFs work",
     tags: ["compress pdf", "file size", "optimization", "images", "technical"],
     relatedTools: ["compress-pdf", "merge-pdf", "jpg-to-pdf"],
     content: `
@@ -294,7 +151,6 @@ PDF compression is both an art and a science. By understanding what makes PDFs l
     `,
   },
 
-  // ─── Article 3 ────────────────────────────────────────────────────────────
   {
     slug: "ocr-explained-make-scanned-pdfs-searchable",
     title: "OCR Explained: How to Make Scanned PDFs Searchable",
@@ -303,7 +159,7 @@ PDF compression is both an art and a science. By understanding what makes PDFs l
     date: "2026-08-15",
     author: "BloomPDF Team",
     readTime: "9 min read",
-    category: "Technical Deep-Dives",
+    category: "How PDFs work",
     tags: ["ocr", "searchable pdf", "scanned documents", "tesseract", "text recognition"],
     relatedTools: ["ocr-pdf", "pdf-to-word", "compress-pdf"],
     content: `
@@ -439,7 +295,6 @@ OCR technology bridges the gap between physical and digital documents. With Bloo
     `,
   },
 
-  // ─── Article 4 ────────────────────────────────────────────────────────────
   {
     slug: "pdf-security-password-protection-encryption",
     title: "PDF Security: Understanding Password Protection & AES Encryption",
@@ -448,7 +303,7 @@ OCR technology bridges the gap between physical and digital documents. With Bloo
     date: "2026-08-12",
     author: "BloomPDF Team",
     readTime: "9 min read",
-    category: "Security & Privacy",
+    category: "How PDFs work",
     tags: ["pdf security", "encryption", "password protection", "AES", "permissions"],
     relatedTools: ["protect-pdf", "unlock-pdf", "merge-pdf"],
     content: `
@@ -571,7 +426,6 @@ PDF encryption is a powerful tool for protecting sensitive documents, but it's o
     `,
   },
 
-  // ─── Article 5 ────────────────────────────────────────────────────────────
   {
     slug: "complete-guide-to-pdf-a-archival-format",
     title: "The Complete Guide to PDF/A: What It Is & Why You Need It",
@@ -580,7 +434,7 @@ PDF encryption is a powerful tool for protecting sensitive documents, but it's o
     date: "2026-08-10",
     author: "BloomPDF Team",
     readTime: "8 min read",
-    category: "Standards & Compliance",
+    category: "How PDFs work",
     tags: ["pdf/a", "archival", "compliance", "standards", "long-term preservation"],
     relatedTools: ["compress-pdf", "merge-pdf", "protect-pdf"],
     content: `
@@ -707,7 +561,6 @@ PDF/A is an essential standard for anyone dealing with long-term document preser
     `,
   },
 
-  // ─── Article 6 ────────────────────────────────────────────────────────────
   {
     slug: "client-side-pdf-processing-more-secure",
     title: "Why Client-Side PDF Processing Is More Secure Than Cloud Tools",
@@ -716,7 +569,7 @@ PDF/A is an essential standard for anyone dealing with long-term document preser
     date: "2026-08-08",
     author: "BloomPDF Team",
     readTime: "10 min read",
-    category: "Security & Privacy",
+    category: "How PDFs work",
     tags: ["privacy", "security", "client-side", "cloud", "GDPR", "data protection"],
     relatedTools: ["protect-pdf", "merge-pdf", "compress-pdf"],
     content: `
@@ -844,140 +697,7 @@ Client-side PDF processing isn't just a convenience feature — it's a fundament
     `,
   },
 
-  // ─── Article 7 ────────────────────────────────────────────────────────────
-  {
-    slug: "convert-word-to-pdf-preserve-formatting",
-    title: "How to Convert Word Documents to PDF While Preserving Formatting",
-    description:
-      "Learn how to convert DOCX and DOC files to PDF without losing formatting, fonts, tables, or images. Covers common pitfalls and best practices.",
-    date: "2026-08-05",
-    author: "BloomPDF Team",
-    readTime: "7 min read",
-    category: "How-To Guides",
-    tags: ["word to pdf", "docx", "formatting", "conversion", "fonts"],
-    relatedTools: ["word-to-pdf", "pdf-to-word", "compress-pdf"],
-    content: `
-## Why Converting Word to PDF Is Harder Than It Seems
 
-At first glance, converting a Word document to PDF seems trivial — just "Save As PDF," right? In practice, however, Word-to-PDF conversion is one of the most common sources of document formatting frustration. Bullet points shift, tables break, fonts change, images move, and page breaks land in unexpected places.
-
-Understanding why these issues occur — and how to prevent them — can save hours of rework and ensure your documents look professional every time.
-
-## Common Formatting Problems in Word-to-PDF Conversion
-
-### Font Substitution
-
-The most visible conversion problem is font substitution. If the PDF conversion tool doesn't have access to the fonts used in your Word document, it substitutes them with default alternatives. This can cause:
-
-- **Text reflow**: Different fonts have different character widths, causing text to wrap differently
-- **Visual mismatch**: The substitute font may look noticeably different from the original
-- **Character gaps**: Special characters, mathematical symbols, or non-Latin scripts may not render at all
-
-**Solution**: Before converting, embed fonts in your Word document (File → Options → Save → "Embed fonts in the file"). Or use widely available fonts like Arial, Times New Roman, or Calibri that are available on virtually all systems.
-
-### Table Layout Issues
-
-Complex tables are one of the hardest elements to convert accurately:
-
-- **Column widths** may change if the conversion tool interprets table measurements differently
-- **Merged cells** sometimes split or misalign
-- **Borders** may change thickness or disappear
-- **Cell shading** colors may shift
-
-**Solution**: Use simple table structures where possible. Avoid deeply nested tables (tables within tables). Set explicit column widths rather than relying on auto-fit.
-
-### Image Positioning
-
-Word offers multiple image positioning modes (inline, floating, behind text, etc.), and these don't always translate cleanly to PDF's page description model:
-
-- **Floating images** may jump to different positions
-- **Text wrapping** around images may change
-- **Image resolution** may be reduced during conversion
-
-**Solution**: Use "inline with text" positioning for critical images. For floating images, use absolute positioning relative to the page rather than relative to paragraphs.
-
-### Headers, Footers, and Page Numbers
-
-Differences in how Word and PDF handle page geometry can cause header/footer issues:
-
-- **Dynamic fields** (page numbers, dates, filenames) must be "frozen" to their current values
-- **Different page margins** between Word's display and the PDF output can shift header positions
-- **Section breaks** with varying header/footer settings may not convert correctly
-
-### SmartArt and Charts
-
-Word's SmartArt diagrams and embedded Excel charts require the original application's rendering engine to display correctly. Conversion tools that lack this engine will:
-
-- Convert SmartArt to static images (usually at reduced quality)
-- Rasterize charts instead of preserving vector graphics
-- Lose interactive or animated elements
-
-**Solution**: If chart quality is critical, export charts from Excel as high-resolution images and insert them directly into Word before converting.
-
-## How to Convert Word to PDF with BloomPDF
-
-### Step 1: Prepare Your Document
-
-Before conversion, do a final review:
-- Check that all fonts display correctly
-- Verify table layouts are as intended
-- Confirm image positions are correct
-- Review page breaks and section formatting
-
-### Step 2: Upload to BloomPDF
-
-Visit [bloompdf.app/tools/word-to-pdf](https://bloompdf.app/tools/word-to-pdf) and upload your .doc or .docx file.
-
-### Step 3: Convert
-
-Click "Convert to PDF" — the conversion happens in your browser. BloomPDF uses client-side document parsing to analyze your Word file's XML structure and reconstruct it as a PDF.
-
-### Step 4: Review and Download
-
-Open the converted PDF and compare it against the original Word document. Pay special attention to:
-- Font consistency
-- Table alignment
-- Image positioning
-- Page breaks
-- Headers and footers
-
-## Best Practices for Reliable Word-to-PDF Conversion
-
-### Use Standard Fonts
-
-Stick to fonts that are universally available:
-- **Sans-serif**: Arial, Calibri, Helvetica, Verdana
-- **Serif**: Times New Roman, Georgia, Cambria
-- **Monospace**: Courier New, Consolas
-
-### Keep Formatting Simple
-
-The more complex your formatting, the more likely conversion issues become:
-- Use Word's built-in styles (Heading 1, Heading 2, Normal) instead of manual formatting
-- Avoid manual spacing — use paragraph spacing settings instead
-- Use page breaks instead of pressing Enter multiple times to push content to the next page
-
-### Set Explicit Page Geometry
-
-Ensure your Word document's page size, margins, and orientation match your intended PDF output:
-- File → Page Setup → Paper Size: A4 or Letter
-- Set consistent margins (1 inch or 2.54 cm is standard)
-- Verify orientation (Portrait or Landscape) matches your content
-
-### Test Before Final Distribution
-
-Always convert and review the PDF before sending it to recipients:
-- Check on different devices (desktop, tablet, phone)
-- Open in different PDF viewers (browser, Adobe Reader, Preview)
-- Verify that all links, bookmarks, and table of contents entries work
-
-## Conclusion
-
-Word-to-PDF conversion doesn't have to be a source of formatting anxiety. By understanding the common pitfalls, preparing your documents properly, and using reliable conversion tools like BloomPDF, you can consistently produce high-quality PDFs that faithfully represent your original Word documents.
-    `,
-  },
-
-  // ─── Article 8 ────────────────────────────────────────────────────────────
   {
     slug: "pdf-accessibility-making-documents-readable",
     title: "PDF Accessibility: Making Documents Readable for Everyone",
@@ -986,7 +706,7 @@ Word-to-PDF conversion doesn't have to be a source of formatting anxiety. By und
     date: "2026-08-01",
     author: "BloomPDF Team",
     readTime: "9 min read",
-    category: "Standards & Compliance",
+    category: "How PDFs work",
     tags: ["accessibility", "WCAG", "ADA", "screen readers", "inclusive design", "tagged pdf"],
     relatedTools: ["ocr-pdf", "pdf-to-word", "merge-pdf"],
     content: `
@@ -1137,32 +857,41 @@ PDF accessibility isn't optional — it's a legal requirement in many jurisdicti
   },
 ];
 
+export const blogPosts: BlogPost[] = [...bestGuides, ...editorGuides, ...pageGuides, ...convertGuides, ...articles];
+
+/** Order of the groups on the Guides page. */
+export const guideCategories = [
+  "Choose a PDF editor",
+  "Edit a PDF",
+  "Arrange pages",
+  "Shrink or repair",
+  "Change a PDF",
+  "Sign and protect",
+  "Read scanned pages",
+  "Turn a file into a PDF",
+  "Turn a PDF into something else",
+  "How PDFs work",
+];
+
 export function getBlogPostBySlug(slug: string): BlogPost | undefined {
   return blogPosts.find((post) => post.slug === slug);
 }
 
-export function getAllBlogSlugs(): string[] {
-  return blogPosts.map((post) => post.slug);
+/** The guide that teaches a tool, if there is one. */
+export function getGuideForTool(tool: string): BlogPost | undefined {
+  return blogPosts.find((post) => post.tool === tool);
 }
 
-export function getBlogPostsByCategory(category: string): BlogPost[] {
-  return blogPosts.filter((post) => post.category === category);
-}
-
-export function getAllCategories(): string[] {
-  return [...new Set(blogPosts.map((post) => post.category))];
-}
-
-export function getRelatedPosts(currentSlug: string, limit = 3): BlogPost[] {
+/** Guides that share a tool or a subject come first, then the same group. */
+export function getRelatedPosts(currentSlug: string, limit = 4): BlogPost[] {
   const current = getBlogPostBySlug(currentSlug);
   if (!current) return [];
-
+  const score = (post: BlogPost) =>
+    2 * (post.tool && current.relatedTools.includes(post.tool) ? 1 : 0) +
+    (post.category === current.category ? 1 : 0) +
+    post.tags.filter((tag) => current.tags.includes(tag)).length;
   return blogPosts
-    .filter((post) => post.slug !== currentSlug)
-    .filter(
-      (post) =>
-        post.category === current.category ||
-        post.tags.some((tag) => current.tags.includes(tag))
-    )
+    .filter((post) => post.slug !== currentSlug && score(post) > 0)
+    .sort((a, b) => score(b) - score(a))
     .slice(0, limit);
 }

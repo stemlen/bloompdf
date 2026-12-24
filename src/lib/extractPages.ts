@@ -5,6 +5,7 @@
  */
 
 import { PDFDocument } from "@cantoo/pdf-lib";
+import { keepPages } from "./keepPages";
 
 export interface SplitRange {
   start: number; // 1-indexed inclusive
@@ -110,20 +111,7 @@ export async function extractPages(
     const pageNums = expandRangesToPages(ranges);
     const pageSet = new Set(pageNums);
     const doc = await loadDoc(arrayBuffer, "");
-    const totalPages = doc.getPageCount();
-
-    const pagesToRemove: number[] = [];
-    for (let p = 0; p < totalPages; p++) {
-      if (!pageSet.has(p + 1)) {
-        pagesToRemove.push(p);
-      }
-    }
-
-    pagesToRemove.sort((a, b) => b - a);
-    for (const pageIdx of pagesToRemove) {
-      doc.removePage(pageIdx);
-    }
-
+    keepPages(doc, (p) => pageSet.has(p + 1));
     const bytes = await doc.save({ useObjectStreams: false });
     const label =
       pageNums.length === 1
@@ -145,21 +133,7 @@ export async function extractPages(
     for (let i = 0; i < ranges.length; i++) {
       const { start, end } = ranges[i];
       const doc = await loadDoc(arrayBuffer, "");
-      const totalPages = doc.getPageCount();
-
-      const pagesToRemove: number[] = [];
-      for (let p = 0; p < totalPages; p++) {
-        const pageNum = p + 1;
-        if (pageNum < start || pageNum > end) {
-          pagesToRemove.push(p);
-        }
-      }
-
-      pagesToRemove.sort((a, b) => b - a);
-      for (const pageIdx of pagesToRemove) {
-        doc.removePage(pageIdx);
-      }
-
+      keepPages(doc, (p) => p + 1 >= start && p + 1 <= end);
       const bytes = await doc.save({ useObjectStreams: false });
       const nameSuffix = start === end ? `p${start}` : `p${start}-${end}`;
 

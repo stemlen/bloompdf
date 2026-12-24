@@ -65,10 +65,12 @@ export function UnlockPdfTool() {
             <div className="m-auto flex flex-col items-center text-center gap-4 max-w-sm">
               {job.status === "done" ? <LockKeyholeOpen className="h-14 w-14 text-success" aria-hidden /> : <LockKeyhole className="h-14 w-14 text-primary" aria-hidden />}
               <p className="text-[17px] font-semibold text-foreground">
-                {job.status === "done" ? "Unlocked!" : encrypted === false ? "This PDF isn't encrypted" : "Enter the password to unlock"}
+                {job.status === "done" ? "Unlocked!" : encrypted === false ? "This PDF isn't locked" : encrypted && !needsPw ? "No password needed" : "Enter the password to unlock"}
               </p>
               <p className="text-[15px] text-muted-foreground">
-                {encrypted === false
+                {encrypted && !needsPw
+                  ? "This PDF opens without a password, but limits printing, copying or editing. Press Unlock PDF to save a copy without those limits."
+                  : encrypted === false
                   ? "It may still carry permission flags — unlocking will save a clean copy without them."
                   : "Decryption happens right here in your browser. Your password is never sent anywhere."}
               </p>

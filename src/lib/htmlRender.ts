@@ -13,7 +13,8 @@
  *     at the measured word positions so the PDF stays searchable/selectable.
  */
 
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { PDFDocument, PDFString, StandardFonts, rgb, type PDFFont, type PDFPage } from "pdf-lib";
+import { hiddenTextWriter, type HiddenWord } from "./invisibleText";
 import { nextFrame } from "./fileUtils";
 
 export type PageSizeName = "A4" | "Letter" | "Legal";
@@ -39,6 +40,8 @@ export interface FlowOptions {
   css?: string;
   /** Shrink wide content (spreadsheets) to fit the page width. */
   fitWidth?: boolean;
+  /** Carry content that is wider than the page over to extra pages. */
+  splitWide?: boolean;
   background?: string;
   pageNumbers?: boolean;
   textLayer?: boolean;
@@ -257,6 +260,8 @@ let foreignObjectTaints: boolean | null = null;
 async function paintSliceForeignObject(
   frame: Frame,
   serializedBody: string,
+  layoutPx: number,
+  left: number,
   widthPx: number,
   top: number,
   height: number,
@@ -268,7 +273,7 @@ async function paintSliceForeignObject(
     `<foreignObject x="0" y="0" width="${widthPx}" height="${height}">` +
     `<div xmlns="${XHTML}" style="width:${widthPx}px;height:${height}px;overflow:hidden;position:relative;background:${escapeAttr(background)}">` +
     `<style>${frame.css.replace(/<\/style/gi, "<\\/style")}</style>` +
-    `<div style="position:absolute;left:0;top:${-top}px;width:${widthPx}px">${serializedBody}</div>` +
+    `<div style="position:absolute;left:${-left}px;top:${-top}px;width:${layoutPx}px">${serializedBody}</div>` +
     `</div></foreignObject></svg>`;
   // A data: URL (not blob:) keeps Chromium from tainting the canvas.
   const url = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
@@ -285,26 +290,26 @@ async function paintSliceForeignObject(
   }
 }
 
-async function paintSliceHtml2Canvas(frame: Frame, widthPx: number, top: number, height: number, scale: number, background: string) {
+async function paintSliceHtml2Canvas(frame: Frame, layoutPx: number, left: number, widthPx: number, top: number, height: number, scale: number, background: string) {
   const { default: html2canvas } = await import("html2canvas-pro");
   return html2canvas(frame.doc.body, {
     scale,
     backgroundColor: background,
-    x: 0,
+    x: left,
     y: top,
     width: widthPx,
     height,
-    windowWidth: widthPx,
+    windowWidth: layoutPx,
     windowHeight: Math.max(height, contentHeight(frame.doc)),
     useCORS: true,
     logging: false,
   });
 }
 
-async function paintSlice(frame: Frame, serializedBody: string, widthPx: number, top: number, height: number, scale: number, background: string, quality: number) {
+async function paintSlice(frame: Frame, serializedBody: string, layoutPx: number, left: number, widthPx: number, top: number, height: number, scale: number, background: string, quality: number) {
   if (foreignObjectTaints !== true) {
     try {
-      const canvas = await paintSliceForeignObject(frame, serializedBody, widthPx, top, height, scale, background);
+      const canvas = await paintSliceForeignObject(frame, serializedBody, layoutPx, left, widthPx, top, height, scale, background);
       const blob = await toJpeg(canvas, quality); // throws SecurityError if tainted
       foreignObjectTaints = false;
       return blob;
@@ -314,7 +319,7 @@ async function paintSlice(frame: Frame, serializedBody: string, widthPx: number,
       foreignObjectTaints = true;
     }
   }
-  const canvas = await paintSliceHtml2Canvas(frame, widthPx, top, height, scale, background);
+  const canvas = await paintSliceHtml2Canvas(frame, layoutPx, left, widthPx, top, height, scale, background);
   return toJpeg(canvas, quality);
 }
 
@@ -383,22 +388,56 @@ function safeText(font: PDFFont, s: string): string {
   }
 }
 
-function drawTextLayer(page: PDFPage, font: PDFFont, words: Word[], top: number, height: number, ox: number, oy: number, k: number) {
-  for (const w of words) {
-    if (w.y < top - 0.5 || w.y + w.h > top + height + 0.5) continue;
-    const text = safeText(font, w.text);
-    if (!text) continue;
-    const unit = font.widthOfTextAtSize(text, 1);
-    if (unit <= 0) continue;
-    const size = Math.max(1, Math.min((w.h * k) * 0.8, (w.w * k) / unit));
-    page.drawText(text, {
-      x: ox + w.x * k,
-      y: oy - (w.y - top) * k - w.h * k * 0.78,
-      size,
-      font,
-      opacity: 0,
-    });
+interface Area { left: number; right: number; top: number; bottom: number }
+
+/** Words inside one page's area, placed in PDF points. */
+function wordsOnPage(words: Word[], a: Area, ox: number, oy: number, k: number): HiddenWord[] {
+  return words
+    .filter((w) => w.y >= a.top - 0.5 && w.y + w.h <= a.bottom + 0.5 && w.x >= a.left - 0.5 && w.x < a.right)
+    .map((w) => ({ text: w.text, x: ox + (w.x - a.left) * k, y: oy - (w.y - a.top) * k - w.h * k * 0.78, width: w.w * k, size: w.h * k * 0.8 }));
+}
+
+interface PageLink { url: string; x: number; y: number; w: number; h: number }
+
+function collectLinks(doc: Document): PageLink[] {
+  return Array.from(doc.querySelectorAll("a[href]")).flatMap((a) => {
+    const url = a.getAttribute("href")!.trim();
+    if (!/^(https?:|mailto:|tel:)/i.test(url)) return [];
+    return Array.from(a.getClientRects(), (r) => ({ url, x: r.left, y: r.top, w: r.width, h: r.height }));
+  });
+}
+
+/** Makes web links clickable on a page that is otherwise a picture. */
+function addLinks(pdf: PDFDocument, page: PDFPage, links: PageLink[], a: Area, ox: number, oy: number, k: number) {
+  for (const l of links) {
+    const x0 = Math.max(l.x, a.left);
+    const x1 = Math.min(l.x + l.w, a.right);
+    const y0 = Math.max(l.y, a.top);
+    const y1 = Math.min(l.y + l.h, a.bottom);
+    if (x1 - x0 < 1 || y1 - y0 < 1) continue;
+    const rect = [ox + (x0 - a.left) * k, oy - (y1 - a.top) * k, ox + (x1 - a.left) * k, oy - (y0 - a.top) * k];
+    page.node.addAnnot(pdf.context.register(pdf.context.obj({ Type: "Annot", Subtype: "Link", Rect: rect, Border: [0, 0, 0], F: 4, A: { S: "URI", URI: PDFString.of(encodeURI(decodeSafely(l.url))) } })));
   }
+}
+
+function decodeSafely(url: string) {
+  try {
+    return decodeURI(url);
+  } catch {
+    return url;
+  }
+}
+
+/** Where to cut wide content into pages: at the edge of a column if there is one. */
+function computeColumns(doc: Document, pageWPx: number, totalW: number): number[] {
+  const edges = Array.from(new Set(Array.from(doc.querySelectorAll("td, th"), (c) => Math.floor(c.getBoundingClientRect().left)))).sort((a, b) => a - b);
+  const starts = [0];
+  for (let x = 0; x + pageWPx < totalW - 2; ) {
+    const cut = edges.filter((e) => e > x + pageWPx * 0.2 && e <= x + pageWPx).pop() ?? x + pageWPx;
+    starts.push(cut);
+    x = cut;
+  }
+  return starts;
 }
 
 // ─── Public API ──────────────────────────────────────────────────────────────
@@ -411,6 +450,7 @@ export async function renderHtmlToPdf(bodyHtml: string, opts: FlowOptions = {}):
     marginPt = 40,
     css = "",
     fitWidth = false,
+    splitWide = false,
     background = "#ffffff",
     pageNumbers = false,
     textLayer = true,
@@ -447,6 +487,15 @@ export async function renderHtmlToPdf(bodyHtml: string, opts: FlowOptions = {}):
         setFrameWidth(frame, widthPx);
       }
     }
+    // Wide content keeps its size and runs on to extra pages.
+    let layoutPx = widthPx;
+    if (splitWide && !fitWidth) {
+      const natural = Math.max(frame.doc.body.scrollWidth, frame.doc.documentElement.scrollWidth);
+      if (natural > widthPx + 2) {
+        layoutPx = natural + 2;
+        setFrameWidth(frame, layoutPx);
+      }
+    }
     await nextFrame();
 
     const realContentWPt = pw - marginPt * 2;
@@ -458,7 +507,9 @@ export async function renderHtmlToPdf(bodyHtml: string, opts: FlowOptions = {}):
     await nextFrame();
 
     const starts = computeBreaks(frame.doc, pageHPx, totalH);
-    const words = textLayer ? collectWords(frame.doc) : [];
+    const columns = layoutPx > widthPx ? computeColumns(frame.doc, widthPx, layoutPx) : [0];
+    const words = textLayer || layoutPx > widthPx ? collectWords(frame.doc) : [];
+    const links = collectLinks(frame.doc);
     const serialized = serializeBody(frame.doc);
 
     const pdf = await PDFDocument.create();
@@ -466,13 +517,17 @@ export async function renderHtmlToPdf(bodyHtml: string, opts: FlowOptions = {}):
     pdf.setProducer("BloomPDF");
     pdf.setCreator("BloomPDF (bloompdf.app)");
     const font = await pdf.embedFont(StandardFonts.Helvetica);
+    const writeHidden = hiddenTextWriter(pdf);
+    const sheets = columns.flatMap((left, c) => starts.map((_, i) => ({ i, left, right: columns[c + 1] ?? Math.min(layoutPx, left + widthPx) })))
+      // Skip the empty right-hand part of narrow sheets.
+      .filter((s) => !s.left || words.some((w) => w.x >= s.left && w.x < s.right && w.y >= starts[s.i] - 0.5 && w.y < (starts[s.i + 1] ?? totalH)));
 
-    for (let i = 0; i < starts.length; i++) {
+    for (const [sheet, { i, left, right }] of sheets.entries()) {
       const top = starts[i];
       const bottom = i + 1 < starts.length ? starts[i + 1] : totalH;
       const sliceH = Math.max(1, Math.min(bottom - top, pageHPx));
-      onProgress(10 + (85 * i) / starts.length, `Rendering page ${i + 1} of ${starts.length}`);
-      const jpg = await paintSlice(frame, serialized, widthPx, top, sliceH, scale, background, quality);
+      onProgress(10 + (85 * sheet) / sheets.length, `Rendering page ${sheet + 1} of ${sheets.length}`);
+      const jpg = await paintSlice(frame, serialized, layoutPx, left, right - left, top, sliceH, scale, background, quality);
       const img = await pdf.embedJpg(jpg);
       const page = pdf.addPage([pw, ph]);
       if (background.toLowerCase() !== "#ffffff" && background !== "white") {
@@ -481,14 +536,16 @@ export async function renderHtmlToPdf(bodyHtml: string, opts: FlowOptions = {}):
       }
       const drawH = sliceH * k;
       const topY = ph - marginPt;
-      page.drawImage(img, { x: marginPt, y: topY - drawH, width: widthPx * k, height: drawH });
-      if (textLayer) drawTextLayer(page, font, words, top, sliceH, marginPt, topY, k);
+      page.drawImage(img, { x: marginPt, y: topY - drawH, width: (right - left) * k, height: drawH });
+      const area = { left, right, top, bottom: top + sliceH };
+      if (textLayer) writeHidden(page, wordsOnPage(words, area, marginPt, topY, k));
+      addLinks(pdf, page, links, area, marginPt, topY, k);
       if (header) {
         const text = safeText(font, header);
         if (text) page.drawText(text, { x: marginPt, y: ph - Math.max(14, marginPt / 2) - 4, size: 8.5, font, color: rgb(0.55, 0.55, 0.55) });
       }
       if (pageNumbers) {
-        const label = `${i + 1} / ${starts.length}`;
+        const label = `${sheet + 1} / ${sheets.length}`;
         page.drawText(label, {
           x: pw / 2 - font.widthOfTextAtSize(label, 8.5) / 2,
           y: marginPt / 2,
@@ -516,7 +573,7 @@ export async function renderFixedPagesToPdf(
   const pdf = await PDFDocument.create();
   if (title) pdf.setTitle(title);
   pdf.setProducer("BloomPDF");
-  const font = await pdf.embedFont(StandardFonts.Helvetica);
+  const writeHidden = hiddenTextWriter(pdf);
 
   for (let i = 0; i < pages.length; i++) {
     const p = pages[i];
@@ -531,13 +588,15 @@ export async function renderFixedPagesToPdf(
       await inlineImages(frame.doc);
       await nextFrame();
       const serialized = serializeBody(frame.doc);
-      const jpg = await paintSlice(frame, serialized, p.widthPx, 0, p.heightPx, scale, "#ffffff", quality);
+      const jpg = await paintSlice(frame, serialized, p.widthPx, 0, p.widthPx, 0, p.heightPx, scale, "#ffffff", quality);
       const img = await pdf.embedJpg(jpg);
       const wPt = p.widthPx / PX_PER_PT;
       const hPt = p.heightPx / PX_PER_PT;
       const page = pdf.addPage([wPt, hPt]);
       page.drawImage(img, { x: 0, y: 0, width: wPt, height: hPt });
-      if (textLayer) drawTextLayer(page, font, collectWords(frame.doc), 0, p.heightPx, 0, hPt, 1 / PX_PER_PT);
+      const area = { left: 0, right: p.widthPx, top: 0, bottom: p.heightPx };
+      if (textLayer) writeHidden(page, wordsOnPage(collectWords(frame.doc), area, 0, hPt, 1 / PX_PER_PT));
+      addLinks(pdf, page, collectLinks(frame.doc), area, 0, hPt, 1 / PX_PER_PT);
     } finally {
       unmount(frame);
     }

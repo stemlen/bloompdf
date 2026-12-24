@@ -167,6 +167,11 @@ input[type="range"], input[type="checkbox"], input[type="radio"] { accent-color:
 .prose-bloom a:hover { text-decoration-thickness: 2px; }
 .prose-bloom code { font-size: .88em; background: var(--muted); padding: .15em .35em; border-radius: 4px; overflow-wrap: anywhere; }
 .prose-bloom blockquote { border-left: 2px solid var(--input); padding-left: 1.1em; margin: 1.4em 0; color: var(--muted-foreground); }
+.prose-bloom .table-scroll { overflow-x: auto; margin: 1.5em 0; }
+.prose-bloom figure { margin: 1.5em 0; }
+.prose-bloom figure img { width: 100%; height: auto; border: 1px solid var(--border); border-radius: 8px; }
+.prose-bloom h2, .prose-bloom h3 { scroll-margin-top: 5.5rem; }
+.prose-bloom table.wide { min-width: 760px; }
 .prose-bloom table { width: 100%; border-collapse: collapse; font-size: 1rem; line-height: 1.5; }
 .prose-bloom th { text-align: left; font-weight: 700; border-bottom: 2px solid var(--foreground); padding: .6em .9em .6em 0; }
 .prose-bloom td { border-bottom: 1px solid var(--border); padding: .6em .9em .6em 0; vertical-align: top; }

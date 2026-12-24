@@ -9,64 +9,16 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 export const metadata: Metadata = {
   metadataBase: new URL("https://bloompdf.app"),
   title: {
-    default: "BloomPDF — 100% Free & Open Source PDF Editor & Tools Suite",
-    template: "%s | BloomPDF (Open Source PDF)",
+    default: "BloomPDF: Free PDF Editor and Tools, No Upload",
+    template: "%s | BloomPDF",
   },
-  description:
-    "BloomPDF is the 100% free, private, open source PDF editor & tool suite. Merge, split, compress, edit, OCR, convert, and protect PDF files directly in your web browser with zero file uploads.",
-  keywords: [
-    "open source PDF tool",
-    "open source PDF editor",
-    "free open source PDF tools",
-    "open source PDF merger",
-    "open source PDF compressor",
-    "self hosted PDF editor",
-    "open source PDF suite",
-    "BloomPDF",
-    "bloompdf.app",
-    "free PDF editor",
-    "merge PDF online free",
-    "compress PDF without uploading",
-    "split PDF",
-    "OCR PDF online",
-    "edit PDF free",
-    "iLovePDF open source alternative",
-    "Adobe Acrobat free alternative",
-    "private open source PDF tools",
-  ],
+  description: "Edit, merge, compress, convert and sign PDFs with free, open-source tools in your browser. No account, no watermark, and your files stay on your device.",
   authors: [{ name: "BloomPDF Team & Stemlen", url: "https://bloompdf.app" }],
   creator: "BloomPDF",
   publisher: "BloomPDF",
   icons: {
     icon: "/logo.png",
     apple: "/logo.png",
-  },
-  alternates: {
-    canonical: "https://bloompdf.app",
-  },
-  openGraph: {
-    title: "BloomPDF — 100% Free & Open Source Online PDF Editor & Tools",
-    description:
-      "Open source, 100% private, browser-based PDF toolkit. Merge, split, compress, edit, OCR, and convert PDFs directly in your browser. Free alternative to iLovePDF & Adobe Acrobat.",
-    url: "https://bloompdf.app",
-    siteName: "BloomPDF — Open Source PDF Engine",
-    locale: "en_US",
-    type: "website",
-    images: [
-      {
-        url: "https://bloompdf.app/logo.png",
-        width: 512,
-        height: 512,
-        alt: "BloomPDF Logo — Open Source PDF Tools",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "BloomPDF — Free & Open Source PDF Editor & Tools",
-    description:
-      "100% Open Source PDF editor & tools running entirely in your browser. Private, fast, zero server uploads.",
-    images: ["https://bloompdf.app/logo.png"],
   },
   robots: {
     index: true,
@@ -116,14 +68,9 @@ export default function RootLayout({
   const webSiteSchema = {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    "name": "BloomPDF — Open Source PDF Tools",
+    "name": "BloomPDF",
     "url": "https://bloompdf.app",
-    "description": "100% Free & Open Source Browser-Based PDF Suite.",
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://bloompdf.app/#tools?search={search_term_string}",
-      "query-input": "required name=search_term_string",
-    },
+    "description": "Free, open-source PDF tools that run in your browser.",
   };
 
   const softwareAppSchema = {

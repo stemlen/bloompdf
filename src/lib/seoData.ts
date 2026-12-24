@@ -1,3 +1,4 @@
+import { toolMeta } from "./toolMeta";
 import { getSteps } from "./toolSteps";
 
 export interface FAQItem {
@@ -287,15 +288,16 @@ export const seoDataMap: Record<string, Omit<ToolSeoData, "howToSteps">> = {
 
 export function getToolSeoData(slug: string, fallbackName: string, fallbackDesc: string): ToolSeoData {
   if (seoDataMap[slug]) {
-    return { ...seoDataMap[slug], howToSteps: getSteps(slug) };
+    const [seoTitle, metaDescription] = toolMeta[slug] ?? [seoDataMap[slug].seoTitle, seoDataMap[slug].metaDescription];
+    return { ...seoDataMap[slug], seoTitle, metaDescription, howToSteps: getSteps(slug) };
   }
 
   // Generative Fallback for tools without custom manual entries
   const formattedName = fallbackName || slug.split("-").map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
   
   return {
-    seoTitle: `${formattedName} Online Free — 100% Open Source & Private | BloomPDF`,
-    metaDescription: `${fallbackDesc || `Use ${formattedName} online with BloomPDF.`} 100% free & open source in-browser PDF processing with zero server uploads. The open-source alternative to iLovePDF and Adobe Acrobat.`,
+    seoTitle: toolMeta[slug]?.[0] ?? `${formattedName} Free Online | BloomPDF`,
+    metaDescription: toolMeta[slug]?.[1] ?? fallbackDesc,
     keywords: [
       "open source PDF tool",
       "open source PDF editor",

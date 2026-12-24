@@ -15,7 +15,9 @@
     "fixtures": "node scripts/make-fixtures.mjs",
     "serve:out": "serve out -l 4173",
     "test:e2e": "playwright test",
-    "screens": "node scripts/make-screens.mjs"
+    "screens": "node scripts/make-screens.mjs",
+    "guides:images": "node scripts/make-guide-images.mjs",
+    "guides:share": "node scripts/make-share-images.mjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.9.1",

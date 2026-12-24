@@ -1,11 +1,11 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { TermsContent } from "./TermsContent";
 
-export const metadata: Metadata = {
-  title: "Terms & Conditions | BloomPDF",
-  description:
-    "Read the Terms and Conditions governing your use of BloomPDF's free PDF tools and services.",
-};
+export const metadata = pageMetadata({
+  path: "/terms-and-conditions",
+  title: "Terms and Conditions | BloomPDF",
+  description: "The terms and conditions for using BloomPDF's free PDF tools and services, provided by Stemlen Private Limited.",
+});
 
 export default function TermsAndConditionsPage() {
   return <TermsContent />;

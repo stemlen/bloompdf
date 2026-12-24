@@ -1,14 +1,14 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import Image from "next/image";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { tools } from "@/lib/tools";
 
-export const metadata: Metadata = {
-  title: "About Us | BloomPDF — A Product by Stemlen",
-  description:
-    "Learn about BloomPDF and Stemlen Private Limited. Discover our mission to provide private, high-performance, client-side document tools for everyone.",
-};
+export const metadata = pageMetadata({
+  path: "/about",
+  title: "About BloomPDF and Stemlen",
+  description: "BloomPDF is a set of free, open-source PDF tools made by Stemlen Private Limited in India. Who we are, why files stay on your device, and how to reach us.",
+});
 
 const FACTS: [string, React.ReactNode][] = [
   ["Company", "Stemlen Private Limited"],
