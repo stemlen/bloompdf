@@ -1,21 +1,7 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/art/PageHero";
-import { PrivacyIllustration } from "@/components/art/Illustrations";
+import { PageHeader } from "@/components/layout/PageHeader";
 import Link from "next/link";
-import {
-  ShieldCheck,
-  Lock,
-  Cookie,
-  Eye,
-  Server,
-  Mail,
-  FileText,
-  Globe,
-  Users,
-  Trash2,
-  Scale,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | BloomPDF — Your Data, Your Control",
@@ -30,68 +16,53 @@ export default function PrivacyPolicyPage() {
   const lastUpdated = "August 27, 2026";
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div>
       {/* ═══ HERO ═══ */}
-      <PageHero
-        eyebrow={`last updated ${lastUpdated}`}
-        title="Privacy, plainly:"
-        accent="your files stay yours."
-        subtitle={<>BloomPDF is built on one simple principle — <strong className="text-foreground">your documents never leave your device.</strong> Here&apos;s exactly what that means.</>}
-        illustration={<PrivacyIllustration className="w-full h-auto" />}
-      />
+      <PageHeader title="Privacy policy" eyebrow={`Last updated ${lastUpdated}`}>
+        Your documents never leave your device. This page explains what that means, and what we do collect when you visit the site.
+      </PageHeader>
 
       {/* ═══ CONTENT ═══ */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <div className="space-y-16">
+      <div className="wrap border-t border-border pb-20 pt-12">
+        <div className="max-w-[760px] space-y-14">
           {/* Section 1 */}
           <section className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center">
-                <Eye className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 1. Overview
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               This Privacy Policy explains how <strong className="text-foreground">BloomPDF</strong> (accessible at{" "}
               <a href="https://bloompdf.app" className="text-primary font-semibold hover:underline">bloompdf.app</a>), a product of{" "}
               <strong className="text-foreground">Stemlen Private Limited</strong> (CIN: U62011TS2026PTC210559), collects, uses, and protects information when you use our website and PDF tools. By using BloomPDF, you agree to the practices described in this policy.
             </p>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               BloomPDF is fundamentally different from traditional online PDF tools. All PDF processing operations — including merging, splitting, compressing, converting, OCR, editing, and encrypting — are executed <strong className="text-foreground">entirely within your web browser</strong> using WebAssembly and client-side JavaScript. Your files are never uploaded to, stored on, or transmitted through any of our servers.
             </p>
           </section>
 
           {/* Section 2 */}
           <section className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center">
-                <Server className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 2. Information We Do NOT Collect
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               We want to be transparent about what we <strong className="text-foreground">do not</strong> collect or access:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
-                { icon: FileText, title: "Your PDF Files", desc: "Your documents are processed locally in your browser memory. We never receive, store, cache, or have access to any file you load into BloomPDF." },
-                { icon: Lock, title: "Document Contents", desc: "The text, images, metadata, and structure of your PDFs remain exclusively on your device. No content is ever transmitted to our infrastructure." },
-                { icon: Users, title: "Personal Accounts", desc: "BloomPDF does not require user registration, login, or account creation. We do not collect names, email addresses, or passwords through the tool." },
-                { icon: Trash2, title: "File History", desc: "We do not maintain any history of documents you have processed. Once you close the browser tab, all data associated with your session is permanently discarded." },
+                { title: "Your PDF Files", desc: "Your documents are processed locally in your browser memory. We never receive, store, cache, or have access to any file you load into BloomPDF." },
+                { title: "Document Contents", desc: "The text, images, metadata, and structure of your PDFs remain exclusively on your device. No content is ever transmitted to our infrastructure." },
+                { title: "Personal Accounts", desc: "BloomPDF does not require user registration, login, or account creation. We do not collect names, email addresses, or passwords through the tool." },
+                { title: "File History", desc: "We do not maintain any history of documents you have processed. Once you close the browser tab, all data associated with your session is permanently discarded." },
               ].map((item) => (
                 <div
                   key={item.title}
-                  className="bg-card border border-border/80 rounded-2xl p-5 space-y-2"
+                  className="border border-border rounded-xl p-5 space-y-2"
                 >
                   <div className="flex items-center gap-2">
-                    <item.icon className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                    <h3 className="text-[14px] font-bold text-foreground">{item.title}</h3>
+                    <h3 className="text-[17px] font-semibold">{item.title}</h3>
                   </div>
-                  <p className="text-[13px] text-muted-foreground leading-relaxed">{item.desc}</p>
+                  <p className="text-[16px] text-muted-foreground ">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -99,35 +70,30 @@ export default function PrivacyPolicyPage() {
 
           {/* Section 3 */}
           <section className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
-                <Globe className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 3. Information We DO Collect
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               While we do not collect any document data, we do use certain services to improve the website experience and sustain the platform financially:
             </p>
 
             <div className="space-y-6 mt-4">
               {/* Analytics */}
-              <div className="bg-card border border-border/80 rounded-2xl p-6 space-y-3">
-                <h3 className="text-[17px] font-bold text-foreground">
+              <div className="border border-border rounded-xl p-6 space-y-3">
+                <h3 className="text-[19px] font-bold text-foreground">
                   3.1 Google Analytics
                 </h3>
-                <p className="text-[14px] text-muted-foreground leading-relaxed">
+                <p className="text-[17px] text-muted-foreground ">
                   We use <strong className="text-foreground">Google Analytics</strong> (measurement ID: G-DT90DQL3XY) to understand how visitors interact with our website. Google Analytics collects anonymized usage data including:
                 </p>
-                <ul className="list-disc pl-6 space-y-1 text-[14px] text-muted-foreground">
+                <ul className="list-disc pl-6 space-y-1 text-[17px] text-muted-foreground">
                   <li>Pages visited and time spent on each page</li>
                   <li>Approximate geographic location (country/city level, not precise location)</li>
                   <li>Browser type, operating system, and device category</li>
                   <li>Referral source (how you arrived at our website)</li>
                   <li>General interaction events (e.g., which tools are used most frequently)</li>
                 </ul>
-                <p className="text-[14px] text-muted-foreground leading-relaxed">
+                <p className="text-[17px] text-muted-foreground ">
                   This data is aggregated and anonymized. It does not include any personally identifiable information (PII) or any content from your documents. You can opt out of Google Analytics by installing the{" "}
                   <a
                     href="https://tools.google.com/dlpage/gaoptout"
@@ -141,14 +107,14 @@ export default function PrivacyPolicyPage() {
               </div>
 
               {/* Advertising */}
-              <div className="bg-card border border-border/80 rounded-2xl p-6 space-y-3">
-                <h3 className="text-[17px] font-bold text-foreground">
+              <div className="border border-border rounded-xl p-6 space-y-3">
+                <h3 className="text-[19px] font-bold text-foreground">
                   3.2 Google AdSense (Advertising)
                 </h3>
-                <p className="text-[14px] text-muted-foreground leading-relaxed">
+                <p className="text-[17px] text-muted-foreground ">
                   BloomPDF uses <strong className="text-foreground">Google AdSense</strong> to display advertisements on the website. Google AdSense may use cookies and web beacons to serve ads based on your prior visits to our website or other websites on the internet. Specifically:
                 </p>
-                <ul className="list-disc pl-6 space-y-1 text-[14px] text-muted-foreground">
+                <ul className="list-disc pl-6 space-y-1 text-[17px] text-muted-foreground">
                   <li>Google uses the <strong>DoubleClick cookie</strong> to serve ads based on your browsing activity across websites</li>
                   <li>You may opt out of personalized advertising by visiting{" "}
                     <a
@@ -178,20 +144,15 @@ export default function PrivacyPolicyPage() {
 
           {/* Section 4 */}
           <section className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center">
-                <Cookie className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 4. Cookies & Local Storage
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               BloomPDF uses the following cookies and browser storage mechanisms:
             </p>
 
-            <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-sm">
-              <table className="w-full text-left text-sm border-collapse">
+            <div className="overflow-x-auto rounded-xl border border-border ">
+              <table className="w-full text-left text-[16px] border-collapse">
                 <thead>
                   <tr className="border-b border-border bg-muted/40">
                     <th className="p-4 font-semibold text-foreground">Type</th>
@@ -224,25 +185,20 @@ export default function PrivacyPolicyPage() {
               </table>
             </div>
 
-            <p className="text-[14px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               You can clear cookies and local storage at any time through your browser settings. Doing so will reset your theme preference and tool favorites but will not affect any documents, as no document data is ever stored.
             </p>
           </section>
 
           {/* Section 5 */}
           <section className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Lock className="w-5 h-5 text-primary" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 5. Data Security
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               Security is at the core of BloomPDF&apos;s architecture:
             </p>
-            <ul className="list-disc pl-6 space-y-2 text-[15px] text-muted-foreground leading-relaxed">
+            <ul className="list-disc pl-6 space-y-2 text-[17px] text-muted-foreground ">
               <li>
                 <strong className="text-foreground">SSL/TLS Encryption:</strong> All connections to bloompdf.app are encrypted using HTTPS with modern TLS protocols, preventing man-in-the-middle interception.
               </li>
@@ -269,18 +225,13 @@ export default function PrivacyPolicyPage() {
 
           {/* Section 6 */}
           <section className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/10 flex items-center justify-center">
-                <Scale className="w-5 h-5 text-rose-600 dark:text-rose-400" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 6. Your Rights (GDPR & CCPA)
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               Depending on your jurisdiction, you may have the following rights regarding your personal data:
             </p>
-            <ul className="list-disc pl-6 space-y-2 text-[15px] text-muted-foreground leading-relaxed">
+            <ul className="list-disc pl-6 space-y-2 text-[17px] text-muted-foreground ">
               <li>
                 <strong className="text-foreground">Right of Access:</strong> You may request information about what personal data (if any) we hold about you.
               </li>
@@ -294,7 +245,7 @@ export default function PrivacyPolicyPage() {
                 <strong className="text-foreground">Do Not Track:</strong> We respect Do Not Track (DNT) browser signals where technically feasible.
               </li>
             </ul>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               To exercise any of these rights, please contact us at{" "}
               <a href="mailto:info@stemlen.com" className="text-primary font-semibold hover:underline">
                 info@stemlen.com
@@ -304,63 +255,43 @@ export default function PrivacyPolicyPage() {
 
           {/* Section 7 */}
           <section className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center">
-                <Users className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 7. Third-Party Links
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               BloomPDF may contain links to external websites such as our parent company (<a href="https://stemlen.com" target="_blank" rel="noopener noreferrer" className="text-primary font-semibold hover:underline">stemlen.com</a>), our GitHub repository, and other third-party resources. We are not responsible for the privacy practices or content of these external sites. We encourage you to review the privacy policies of any third-party websites you visit.
             </p>
           </section>
 
           {/* Section 8 */}
           <section className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-orange-500/10 flex items-center justify-center">
-                <FileText className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 8. Children&apos;s Privacy
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               BloomPDF is not directed at children under the age of 13 (or the applicable age of digital consent in your jurisdiction). We do not knowingly collect personal information from children. If we become aware that a child under 13 has provided us with personal data, we will take steps to delete such information promptly.
             </p>
           </section>
 
           {/* Section 9 */}
           <section className="space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-indigo-500/10 flex items-center justify-center">
-                <Globe className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 9. Changes to This Policy
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               We may update this Privacy Policy from time to time to reflect changes in our practices, technologies, or legal requirements. Any updates will be posted on this page with a revised &quot;Last Updated&quot; date. We encourage you to periodically review this page for the latest information on our privacy practices.
             </p>
           </section>
 
           {/* Section 10 - Contact */}
-          <section className="bg-card border border-border/80 rounded-3xl p-8 sm:p-10 space-y-4">
-            <div className="flex items-center gap-3 mb-2">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center">
-                <Mail className="w-5 h-5 text-primary" />
-              </div>
-              <h2 className="text-[24px] sm:text-[28px] font-bold text-foreground tracking-tight">
+          <section className="border-t border-border pt-10 space-y-4">
+            <h2 className="text-[1.625rem] font-bold leading-tight">
                 10. Contact Us
               </h2>
-            </div>
-            <p className="text-[15px] text-muted-foreground leading-relaxed">
+            <p className="text-[17px] text-muted-foreground ">
               If you have any questions, concerns, or requests regarding this Privacy Policy or our data handling practices, please contact us:
             </p>
-            <div className="space-y-2 text-[15px]">
+            <div className="space-y-2 text-[17px]">
               <p className="text-foreground font-semibold">Stemlen Private Limited</p>
               <p className="text-muted-foreground">CIN: U62011TS2026PTC210559</p>
               <p className="text-muted-foreground">Telangana, India</p>
@@ -383,19 +314,19 @@ export default function PrivacyPolicyPage() {
           <div className="flex flex-wrap gap-4 pt-4">
             <Link
               href="/terms-and-conditions"
-              className="inline-flex items-center gap-2 text-[14px] font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-2 text-[17px] font-semibold text-primary hover:underline"
             >
               Terms & Conditions <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 text-[14px] font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-2 text-[17px] font-semibold text-primary hover:underline"
             >
               Contact Us <ArrowRight className="w-4 h-4" />
             </Link>
             <Link
               href="/about"
-              className="inline-flex items-center gap-2 text-[14px] font-semibold text-primary hover:underline"
+              className="inline-flex items-center gap-2 text-[17px] font-semibold text-primary hover:underline"
             >
               About BloomPDF <ArrowRight className="w-4 h-4" />
             </Link>

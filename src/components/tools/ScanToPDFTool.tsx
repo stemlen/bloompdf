@@ -1,10 +1,11 @@
 "use client";
+import { Notice, StartButton } from "./kit";
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import Script from "next/script";
 import {
-  X, Download, Loader2, CheckCircle2, AlertCircle, RefreshCw,
-  Plus, Trash2, Crop, RotateCw, Image as ImageIcon, SlidersHorizontal,
+  X, Download, Loader2, CheckCircle2, AlertCircle, 
+  Plus, Trash2, RotateCw, Image as ImageIcon, 
   GripVertical
 } from "lucide-react";
 import {
@@ -82,8 +83,8 @@ function SortableItem({ id, page, isActive, onClick, onDelete }: SortableItemPro
       style={style}
       className={cn(
         "relative flex items-center p-2 rounded-lg border-2 transition-colors bg-card",
-        isActive ? "border-[#2563EB]" : "border-transparent hover:border-sky-500/25",
-        isDragging && "opacity-50 z-10 shadow-lg border-[#2563EB]"
+        isActive ? "border-primary" : "border-transparent hover:border-primary/30",
+        isDragging && "opacity-50 z-10  border-primary"
       )}
       onClick={onClick}
     >
@@ -105,13 +106,13 @@ function SortableItem({ id, page, isActive, onClick, onDelete }: SortableItemPro
       </div>
 
       <div className="ml-3 flex-1 min-w-0">
-        <p className="text-[12px] font-semibold text-foreground truncate">{page.file.name}</p>
-        <p className="text-[11px] text-muted-foreground uppercase mt-0.5">{page.filter}</p>
+        <p className="text-[15px] font-semibold text-foreground truncate">{page.file.name}</p>
+        
       </div>
 
-      <button
+      <button aria-label="Delete page"
         onClick={(e) => { e.stopPropagation(); onDelete(); }}
-        className="p-1.5 text-muted-foreground hover:text-[#E8607A] hover:bg-red-500/10 rounded-md transition-colors ml-1"
+        className="ml-1 flex h-10 w-10 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
         title="Delete page"
       >
         <Trash2 className="w-3.5 h-3.5" />
@@ -418,45 +419,28 @@ export function ScanToPDFTool() {
     }
   };
 
-  // ── Helpers for rendering SVG overlay ──────────────────────────────────────
-
-  const getSvgPolygonPoints = () => {
-    if (!activePage || !containerRef.current) return "";
-    
-    const rect = containerRef.current.getBoundingClientRect();
-    const nw = activePage.naturalWidth;
-    const nh = activePage.naturalHeight;
-    const scale = Math.min(rect.width / nw, rect.height / nh);
-    
-    const displayedW = nw * scale;
-    const displayedH = nh * scale;
-    const offsetX = (rect.width - displayedW) / 2;
-    const offsetY = (rect.height - displayedH) / 2;
-
-    return activePage.corners.map((pt) => {
-      const sx = pt.x * scale + offsetX;
-      const sy = pt.y * scale + offsetY;
-      return `${sx},${sy}`;
-    }).join(" ");
+  /** Lets the corners be nudged with the arrow keys. */
+  const handleCornerKey = (e: React.KeyboardEvent, i: number) => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!d || !activePage) return;
+    e.preventDefault();
+    const { id, naturalWidth: nw, naturalHeight: nh } = activePage;
+    const step = Math.max(nw, nh) * (e.shiftKey ? 0.03 : 0.005);
+    setPages((prev) =>
+      prev.map((p) =>
+        p.id === id
+          ? { ...p, corners: p.corners.map((c, k) => (k === i ? { x: Math.max(0, Math.min(nw, c.x + d[0] * step)), y: Math.max(0, Math.min(nh, c.y + d[1] * step)) } : c)) as typeof p.corners }
+          : p
+      )
+    );
   };
 
-  const getSvgHandlePos = (pt: Point) => {
-    if (!activePage || !containerRef.current) return { cx: 0, cy: 0 };
-    const rect = containerRef.current.getBoundingClientRect();
-    const scale = Math.min(rect.width / activePage.naturalWidth, rect.height / activePage.naturalHeight);
-    
-    const displayedW = activePage.naturalWidth * scale;
-    const displayedH = activePage.naturalHeight * scale;
-    const offsetX = (rect.width - displayedW) / 2;
-    const offsetY = (rect.height - displayedH) / 2;
-
-    return { cx: pt.x * scale + offsetX, cy: pt.y * scale + offsetY };
-  };
+  const open = toolState === "ready" || toolState === "processing" || toolState === "done";
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="h-full overflow-y-auto custom-scrollbar p-4 sm:p-6 space-y-5">
+    <div className="ws" data-empty={!open}>
       <Script
         src="https://docs.opencv.org/4.8.0/opencv.js"
         strategy="afterInteractive"
@@ -464,252 +448,167 @@ export function ScanToPDFTool() {
         onError={() => setCvError(true)}
       />
 
-      {cvError && (
-        <div role="alert" className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-[13px] font-medium text-red-700 dark:text-red-300">
-          The scanning engine couldn&apos;t be downloaded. Check your connection (or ad-blocker) and reload the page.
-        </div>
-      )}
 
-      {toolState === "loading" && (
-        <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/40 py-16 gap-3">
-          <Loader2 className="w-7 h-7 text-[#2563EB] animate-spin" />
-          <p className="text-[14px] font-semibold text-foreground">{cvLoaded ? "Finding document edges…" : "Loading the scanning engine…"}</p>
-          <p className="text-[12px] text-muted-foreground">This happens on your device — nothing is uploaded.</p>
-        </div>
-      )}
-
-      {toolState === "error" && (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-red-500/30 bg-red-500/10 py-12 gap-3 text-center px-6">
-          <p className="text-[14px] font-semibold text-red-700 dark:text-red-300">{errorMessage ?? "Something went wrong while scanning."}</p>
-          <button type="button" onClick={() => { setErrorMessage(null); setToolState("idle"); }} className="h-9 px-4 rounded-lg bg-card border border-border text-[13px] font-semibold text-foreground hover:bg-muted">
-            Try again
-          </button>
-        </div>
-      )}
-
-      {/* ── Initial Empty State ────────────────────────────────────────────── */}
-      {toolState === "idle" && (
-        <div
-          onDrop={handleDropzoneDrop}
-          onDragOver={handleDragOver}
-          onClick={() => inputRef.current?.click()}
-          role="button" tabIndex={0}
-          className="relative flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-border bg-muted/40 hover:border-[#2563EB] hover:bg-sky-500/10 transition-all select-none py-16 cursor-pointer"
-        >
-          <input ref={inputRef} type="file" multiple accept="image/*" onChange={handleInputChange} className="hidden" />
-          
-          <div className="w-14 h-14 rounded-full bg-card shadow-sm flex items-center justify-center mb-4">
-            {cvLoaded ? <Crop className="w-6 h-6 text-[#2563EB]" /> : <Loader2 className="w-6 h-6 text-muted-foreground animate-spin" />}
+      <div className="ws-canvas custom-scrollbar flex flex-col p-4 sm:p-6" onDragOver={handleDragOver} onDrop={handleDropzoneDrop}>
+        {cvError && (
+          <div className="mb-4">
+            <Notice tone="error">The scanning engine couldn&apos;t be downloaded. Check your connection, or turn off your ad blocker for this page, then reload.</Notice>
           </div>
-          
-          <h3 className="text-[16px] font-bold text-foreground">
-            {cvLoaded ? "Upload images to scan" : "Loading Scanner Engine..."}
-          </h3>
-          <p className="text-[13px] text-muted-foreground mt-1">
-            Drag & drop JPG, PNG images here
-          </p>
-        </div>
-      )}
+        )}
 
-      {/* ── Main Interface ─────────────────────────────────────────────────── */}
-      {(toolState === "ready" || toolState === "processing" || toolState === "done") && (
-        <div className="flex flex-col md:flex-row gap-5">
-          
-          {/* Left Panel: Pages List (25%) */}
-          <div className="w-full lg:w-[260px] flex-shrink-0 flex flex-col gap-3">
-             <div className="bg-card border border-border rounded-xl flex flex-col h-[500px]">
-                <div className="px-4 py-3 border-b border-border bg-muted flex items-center justify-between">
-                  <span className="text-[12px] font-semibold text-foreground">Scanned Pages</span>
-                  <span className="text-[11px] font-medium bg-card border border-border px-2 py-0.5 rounded-full text-muted-foreground">
-                    {pages.length}
-                  </span>
-                </div>
-                
-                <div className="p-3 flex-1 overflow-y-auto space-y-2">
-                  <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                    <SortableContext items={pages.map(p => p.id)} strategy={verticalListSortingStrategy}>
-                      {pages.map((page) => (
-                        <SortableItem
-                          key={page.id}
-                          id={page.id}
-                          page={page}
-                          isActive={page.id === activePageId}
-                          onClick={() => setActivePageId(page.id)}
-                          onDelete={() => deletePage(page.id)}
-                        />
-                      ))}
-                    </SortableContext>
-                  </DndContext>
-                </div>
-
-                <div className="p-3 border-t border-border bg-muted/40">
-                   <button
-                     onClick={() => inputRef.current?.click()}
-                     className="w-full h-9 flex items-center justify-center gap-2 rounded-lg border border-border bg-card text-foreground text-[12px] font-semibold hover:border-[#2563EB] hover:text-[#2563EB] transition-colors shadow-sm"
-                   >
-                     <Plus className="w-3.5 h-3.5" />
-                     Add More Pages
-                   </button>
-                   <input ref={inputRef} type="file" multiple accept="image/*" onChange={handleInputChange} className="hidden" />
-                </div>
-             </div>
+        {toolState === "loading" && (
+          <div className="m-auto text-center" role="status">
+            <Loader2 className="mx-auto h-8 w-8 animate-spin text-primary" />
+            <p className="mt-3 text-[18px] font-semibold">{cvLoaded ? "Finding the edges of the paper…" : "Getting the scanner ready…"}</p>
+            <p className="text-[16px] text-muted-foreground">Your photos stay on your device.</p>
           </div>
+        )}
 
-          {/* Center Panel: Editor Canvas (50%) */}
-          <div className="flex-1 bg-[#1A1A1A] rounded-xl border border-[#333] overflow-hidden flex flex-col relative min-h-[500px]">
-             {/* Canvas Header */}
-             <div className="h-12 bg-[#222] border-b border-[#333] flex items-center px-4 justify-between">
-                <span className="text-[12px] font-medium text-muted-foreground">Adjust document boundaries</span>
-                {toolState === "processing" && (
-                  <span className="flex items-center gap-1.5 text-[11px] text-[#2563EB] font-medium">
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" /> Processing
-                  </span>
-                )}
-             </div>
+        {toolState === "error" && (
+          <div className="m-auto max-w-md text-center">
+            <Notice tone="error">{errorMessage ?? "Something went wrong while reading that photo."}</Notice>
+            <button type="button" onClick={() => { setErrorMessage(null); setToolState("idle"); }} className="btn-secondary mt-4">
+              Try again
+            </button>
+          </div>
+        )}
 
-             {/* Canvas Area */}
-             <div
-               ref={containerRef}
-               className="flex-1 relative w-full h-full flex items-center justify-center p-4 touch-none"
-               onPointerMove={handleSvgPointerMove}
-               onPointerUp={handleSvgPointerUp}
-               onPointerLeave={handleSvgPointerUp}
-             >
-                {activePage && (
-                   <div className="relative w-full h-full">
-                      {/* Base Image */}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={activePage.originalImage.src}
-                        alt="Original"
-                        draggable={false}
-                        className="absolute inset-0 w-full h-full object-contain pointer-events-none opacity-80"
+        {toolState === "idle" && (
+          <div className="m-auto w-full max-w-2xl">
+            <StartButton
+              className="m-0"
+              onClick={() => inputRef.current?.click()}
+              title="Choose photos of your paper"
+              button="Choose photos"
+              accept={[".jpg", ".png", ".webp"]}
+              note={cvLoaded ? "We'll find the edges and straighten each page." : "The scanner is still loading. You can choose photos now."}
+            />
+          </div>
+        )}
+        <input ref={inputRef} type="file" multiple accept="image/*" onChange={handleInputChange} className="hidden" />
+
+        {open && (
+          <div className="flex min-h-[420px] flex-1 flex-col">
+            <p className="mb-3 text-[16px]">Drag the four corners to the edges of the paper.</p>
+            <div className="relative flex-1 touch-none" ref={containerRef} onPointerMove={handleSvgPointerMove} onPointerUp={handleSvgPointerUp} onPointerLeave={handleSvgPointerUp}>
+              {activePage && (
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={activePage.originalImage.src} alt="Original" draggable={false} className="pointer-events-none absolute inset-0 h-full w-full object-contain" />
+                  {/* Same box and fit as the photo, in the photo's own pixels, so the corners always line up. */}
+                  <svg viewBox={`0 0 ${activePage.naturalWidth} ${activePage.naturalHeight}`} className="absolute inset-0 h-full w-full overflow-visible" aria-label="Edges of the paper" role="group">
+                    <polygon points={activePage.corners.map((c) => `${c.x},${c.y}`).join(" ")} fill="rgba(190, 30, 75, 0.16)" stroke="#BE1E4B" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+                    {activePage.corners.map((c, i) => (
+                      <circle
+                        key={i}
+                        cx={c.x}
+                        cy={c.y}
+                        r={Math.max(activePage.naturalWidth, activePage.naturalHeight) * 0.02}
+                        fill="#FFFFFF"
+                        stroke="#BE1E4B"
+                        strokeWidth="3.5"
+                        vectorEffect="non-scaling-stroke"
+                        className="cursor-move"
+                        tabIndex={0}
+                        role="button"
+                        aria-label={`${["Top left", "Top right", "Bottom right", "Bottom left"][i]} corner. Use the arrow keys to move it.`}
+                        onKeyDown={(e) => handleCornerKey(e, i)}
+                        onKeyUp={() => updateProcessedImage(activePage.id)}
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
+                          e.currentTarget.setPointerCapture(e.pointerId);
+                          handleSvgPointerDown(i);
+                        }}
                       />
-                      
-                      {/* Overlay SVG for Cropping Handles */}
-                      <svg className="absolute inset-0 w-full h-full pointer-events-none">
-                         <polygon
-                           points={getSvgPolygonPoints()}
-                           fill="rgba(37, 99, 235, 0.15)"
-                           stroke="#2563EB"
-                           strokeWidth="2"
-                         />
-                         {activePage.corners.map((pt, i) => {
-                            const pos = getSvgHandlePos(pt);
-                            return (
-                               <circle
-                                 key={i}
-                                 cx={pos.cx}
-                                 cy={pos.cy}
-                                 r={8}
-                                 fill="#FFFFFF"
-                                 stroke="#2563EB"
-                                 strokeWidth="3"
-                                 className="pointer-events-auto cursor-move hover:scale-125 transition-transform"
-                                 onPointerDown={(e) => {
-                                   e.stopPropagation();
-                                   if ((e.target as Element).setPointerCapture) (e.target as Element).setPointerCapture(e.pointerId);
-                                   handleSvgPointerDown(i);
-                                 }}
-                               />
-                            );
-                         })}
-                      </svg>
-                   </div>
-                )}
-             </div>
+                    ))}
+                  </svg>
+                </>
+              )}
+            </div>
           </div>
+        )}
+      </div>
 
-          {/* Right Panel: Controls & Result Preview (25%) */}
-          <div className="w-full lg:w-[280px] flex-shrink-0 flex flex-col gap-4">
-             {/* Controls Box */}
-             <div className="bg-card border border-border rounded-xl p-5 space-y-6">
-                <div>
-                   <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                     <SlidersHorizontal className="w-3.5 h-3.5" /> Filter
-                   </label>
-                   <div className="grid grid-cols-2 gap-2">
-                     {(
-                       [
-                         { id: "original", label: "Original" },
-                         { id: "enhanced", label: "Enhanced" },
-                         { id: "color",    label: "Color" },
-                         { id: "grayscale",label: "Grayscale" },
-                         { id: "bw",       label: "B&W" },
-                       ] as const
-                     ).map((f) => (
-                       <button
-                         key={f.id}
-                         onClick={() => changeFilter(f.id)}
-                         className={cn(
-                           "py-1.5 px-2 rounded border text-[11px] font-semibold transition-colors",
-                           activePage?.filter === f.id
-                             ? "bg-[#2563EB] text-white border-[#2563EB]"
-                             : "bg-muted/40 text-muted-foreground border-border hover:border-muted-foreground/50"
-                         )}
-                       >
-                         {f.label}
-                       </button>
-                     ))}
-                   </div>
-                </div>
-
-                <div>
-                   <label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                     <RotateCw className="w-3.5 h-3.5" /> Rotation
-                   </label>
-                   <button
-                     onClick={rotateActive}
-                     className="w-full h-9 flex items-center justify-center gap-2 rounded-lg border border-border bg-muted/40 text-foreground text-[12px] font-semibold hover:border-[#2563EB] hover:text-[#2563EB] transition-colors"
-                   >
-                     <RotateCw className="w-4 h-4" /> Rotate 90°
-                   </button>
-                </div>
+      <div className="ws-panel">
+        <div className="custom-scrollbar space-y-7 p-5 sm:p-6 md:flex-1 md:overflow-y-auto">
+          <section>
+            <h3 className="mb-2.5 text-[16px] font-semibold">{pages.length === 1 ? "1 page" : `${pages.length} pages`}</h3>
+            <div className="space-y-2">
+              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                <SortableContext items={pages.map(p => p.id)} strategy={verticalListSortingStrategy}>
+                  {pages.map((page) => (
+                    <SortableItem
+                      key={page.id}
+                      id={page.id}
+                      page={page}
+                      isActive={page.id === activePageId}
+                      onClick={() => setActivePageId(page.id)}
+                      onDelete={() => deletePage(page.id)}
+                    />
+                  ))}
+                </SortableContext>
+              </DndContext>
+            </div>
+            <button type="button" onClick={() => inputRef.current?.click()} className="btn-secondary mt-3 w-full">
+              <Plus className="h-5 w-5" /> Add more photos
+            </button>
+          </section>
+          <section>
+            <h3 className="mb-2.5 text-[16px] font-semibold">How should it look?</h3>
+             <div className="grid grid-cols-2 gap-2">
+               {(
+                 [
+                   { id: "original", label: "Original" },
+                   { id: "enhanced", label: "Clean up" },
+                   { id: "color",    label: "Colour" },
+                   { id: "grayscale",label: "Grey" },
+                   { id: "bw",       label: "Black & white" },
+                 ] as const
+               ).map((f) => (
+                 <button
+                   key={f.id}
+                   onClick={() => changeFilter(f.id)}
+                   className={cn(
+                     "min-h-[44px] rounded-lg border px-2 text-[15px] font-semibold transition-colors",
+                     activePage?.filter === f.id
+                       ? "bg-primary text-white border-primary"
+                       : "bg-muted/40 text-muted-foreground border-border hover:border-muted-foreground/50"
+                   )}
+                 >
+                   {f.label}
+                 </button>
+               ))}
              </div>
-
-             {/* Output Action */}
-             <div className="bg-card border border-border rounded-xl p-4 shadow-sm">
-                {errorMessage && toolState === "ready" && (
-                  <p role="alert" className="text-[12.5px] font-medium text-red-600 dark:text-red-400">{errorMessage}</p>
-                )}
-                {toolState === "done" ? (
-                   <div className="space-y-3">
-                     <div className="flex items-center gap-2 text-[#10B981] bg-emerald-500/10 p-2 rounded-lg border border-[#10B981]/20">
-                       <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
-                       <span className="text-[11px] font-semibold">PDF generated successfully!</span>
-                     </div>
-                     <button
-                        onClick={() => { setToolState("ready"); setPages([]); setActivePageId(null); }}
-                        className="w-full h-10 bg-muted hover:bg-border text-foreground rounded-lg font-semibold text-[13px] transition-colors flex items-center justify-center gap-2"
-                      >
-                        <RefreshCw className="w-3.5 h-3.5" /> Scan More
-                      </button>
-                   </div>
-                ) : (
-                  <button
-                    onClick={handleGeneratePDF}
-                    disabled={pages.length === 0 || toolState === "processing" || pages.some(p => !p.processedDataUrl)}
-                    className={cn(
-                      "w-full h-11 rounded-lg font-semibold text-[14px] flex items-center justify-center gap-2 transition-all",
-                      toolState === "processing"
-                        ? "bg-[#2563EB]/80 text-white cursor-wait"
-                        : pages.length === 0
-                        ? "bg-muted text-muted-foreground cursor-not-allowed"
-                        : "bg-[#2563EB] hover:bg-[#1D4ED8] text-white shadow-sm hover:shadow-md active:scale-[0.98]"
-                    )}
-                  >
-                    {toolState === "processing" ? (
-                      <><Loader2 className="w-4 h-4 animate-spin" /> Processing…</>
-                    ) : (
-                      <><Download className="w-4 h-4" /> Generate PDF</>
-                    )}
-                  </button>
-                )}
-             </div>
-
-          </div>
+          </section>
+          <button type="button" onClick={rotateActive} className="btn-secondary w-full">
+            <RotateCw className="h-5 w-5" /> Turn this page
+          </button>
+          {errorMessage && toolState === "ready" && <Notice tone="error">{errorMessage}</Notice>}
         </div>
-      )}
+      </div>
+
+      <div className="ws-bar">
+        {toolState === "done" ? (
+          <>
+            <p className="flex items-center gap-2 text-[16px] font-semibold text-success" role="status">
+              <CheckCircle2 className="h-5 w-5" /> Saved to your downloads
+            </p>
+            <button type="button" onClick={() => { setToolState("idle"); setPages([]); setActivePageId(null); }} className="btn-secondary">
+              Scan more
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={handleGeneratePDF}
+            disabled={pages.length === 0 || toolState === "processing" || pages.some((p) => !p.processedDataUrl)}
+            className="btn-primary ml-auto w-full sm:w-auto sm:px-8"
+          >
+            {toolState === "processing" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />}
+            {toolState === "processing" ? "Saving…" : "Save as PDF"}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

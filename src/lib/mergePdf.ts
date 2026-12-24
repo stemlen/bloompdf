@@ -6,8 +6,8 @@
 
 import { PDFDocument } from "pdf-lib";
 
-/** Max file size allowed per PDF (50 MB) */
-export const MAX_FILE_SIZE_BYTES = 50 * 1024 * 1024;
+/** Max file size allowed per PDF (100 MB) */
+export const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024;
 
 /** Max number of files allowed */
 export const MAX_FILE_COUNT = 20;

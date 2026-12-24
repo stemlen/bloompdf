@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { getToolBySlug, tools } from "@/lib/tools";
 import { getToolSeoData } from "@/lib/seoData";
-import { ClientToolWrapper } from "@/components/tools/ClientToolWrapper";
+import { ToolShell } from "@/components/tools/ToolShell";
 import { ToolSeoContent } from "@/components/seo/ToolSeoContent";
 
 interface Props {
@@ -160,10 +160,10 @@ export default async function ToolPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <div className="w-full max-w-7xl mx-auto px-1 sm:px-4 py-2 sm:py-8">
-        <ClientToolWrapper tool={tool} />
-        <ToolSeoContent toolName={tool.name} seoData={seoData} />
+      <div className="wrap max-sm:px-3">
+        <ToolShell tool={tool} />
       </div>
+      <ToolSeoContent tool={tool} seoData={seoData} />
     </>
   );
 }

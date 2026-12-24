@@ -1,5 +1,5 @@
 "use client";
-import { UploadDoodle } from "@/components/art/Illustrations";
+import { StartButton } from "./kit";
 
 import { useState, useRef, useEffect } from "react";
 import {
@@ -414,7 +414,7 @@ export function CropPdfTool() {
   const renderHandle = (type: string, cls: string) => (
     <div
       onPointerDown={(e) => handlePointerDown(e, type)}
-      className={cn("absolute bg-[#E8607A] z-50 transition-transform hover:scale-125 touch-none select-none", cls)}
+      className={cn("absolute bg-primary z-50 transition-transform  touch-none select-none", cls)}
     />
   );
 
@@ -426,46 +426,33 @@ export function CropPdfTool() {
   // ── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-full bg-muted relative overflow-hidden">
+    <div className="ws" data-empty={!pdfInfo}>
       <input ref={fileInputRef} type="file" accept=".pdf" onChange={handleInputChange} className="hidden" aria-hidden />
 
       {/* ── Left Panel: Minimal Controls ─────────────────────────────────── */}
-      <div className="w-full md:w-[320px] lg:w-[360px] bg-card border-r border-border flex flex-col flex-shrink-0 z-20 shadow-[4px_0_24px_rgba(0,0,0,0.02)] h-[40vh] md:h-full">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-border flex-shrink-0 bg-muted/40">
-          <h2 className="text-[14px] font-bold text-foreground">Crop PDF</h2>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-medium">Trim margins and crop pages accurately</p>
-        </div>
+      <div className="ws-panel">
 
         {/* Scrollable Controls Body */}
         <div className="flex-1 overflow-y-auto custom-scrollbar p-5 flex flex-col gap-6">
-          {!pdfInfo ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center h-full">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
-                <Crop className="w-5 h-5 text-[#E8607A]" />
-              </div>
-              <p className="text-[13px] font-bold text-foreground">No file selected</p>
-              <p className="text-[12px] text-muted-foreground mt-1">Upload a PDF to start cropping</p>
-            </div>
-          ) : (
+          {pdfInfo && (
             <>
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-lg ">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-4 h-4 text-[#E8607A]" />
+                  <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-4 h-4 text-primary" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
-                    <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <p className="text-[15px] font-semibold text-foreground truncate">{pdfInfo.name}</p>
+                    <p className="text-[14px] text-muted-foreground flex items-center gap-1.5">
                       {formatFileSize(pdfInfo.size)} <span className="text-muted-foreground/50">•</span> {pdfInfo.totalPages} pages
                     </p>
                   </div>
                 </div>
-                <button
+                <button aria-label="Remove file"
                   onClick={handleReset}
                   disabled={toolState === "processing"}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -473,8 +460,8 @@ export function CropPdfTool() {
 
               {/* Scope Selection */}
               <div className="space-y-3">
-                <label className="text-[12px] font-bold text-foreground uppercase tracking-wider flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-muted-foreground" /> Apply Crop To
+                <label className="text-[15px] font-semibold text-foreground flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-muted-foreground" /> Which pages?
                 </label>
                 <div className="space-y-2">
                   <button
@@ -482,24 +469,24 @@ export function CropPdfTool() {
                     disabled={toolState === "processing" || toolState === "done"}
                     onClick={() => handleScopeChange("current")}
                     className={cn(
-                      "w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all",
+                      "w-full flex items-start gap-3 p-3.5 rounded-lg border text-left transition-all",
                       cropScope === "current"
-                        ? "border-[#E8607A] bg-primary/10 shadow-sm"
-                        : "border-border bg-card hover:border-[#E8607A]/40",
+                        ? "border-primary bg-accent "
+                        : "border-border bg-card hover:border-primary/40",
                       (toolState === "processing" || toolState === "done") && "opacity-60 cursor-not-allowed"
                     )}
                   >
                     <div className={cn(
                       "w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all",
-                      cropScope === "current" ? "border-[#E8607A] bg-[#E8607A]" : "border-border bg-card"
+                      cropScope === "current" ? "border-primary bg-primary" : "border-border bg-card"
                     )}>
                       {cropScope === "current" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <span className={cn("text-[13px] font-bold block", cropScope === "current" ? "text-[#E8607A]" : "text-foreground")}>
-                        Current Page Only
+                      <span className={cn("text-[15px] font-semibold block", cropScope === "current" ? "text-primary" : "text-foreground")}>
+                        This page only
                       </span>
-                      <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                      <p className="text-[14px] text-muted-foreground mt-0.5 leading-relaxed">
                         Crop box applies only to Page {currentPreviewSlide + 1}
                       </p>
                     </div>
@@ -510,24 +497,24 @@ export function CropPdfTool() {
                     disabled={toolState === "processing" || toolState === "done"}
                     onClick={() => handleScopeChange("all")}
                     className={cn(
-                      "w-full flex items-start gap-3 p-3.5 rounded-xl border text-left transition-all",
+                      "w-full flex items-start gap-3 p-3.5 rounded-lg border text-left transition-all",
                       cropScope === "all"
-                        ? "border-[#E8607A] bg-primary/10 shadow-sm"
-                        : "border-border bg-card hover:border-[#E8607A]/40",
+                        ? "border-primary bg-accent "
+                        : "border-border bg-card hover:border-primary/40",
                       (toolState === "processing" || toolState === "done") && "opacity-60 cursor-not-allowed"
                     )}
                   >
                     <div className={cn(
                       "w-4 h-4 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 transition-all",
-                      cropScope === "all" ? "border-[#E8607A] bg-[#E8607A]" : "border-border bg-card"
+                      cropScope === "all" ? "border-primary bg-primary" : "border-border bg-card"
                     )}>
                       {cropScope === "all" && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <span className={cn("text-[13px] font-bold block", cropScope === "all" ? "text-[#E8607A]" : "text-foreground")}>
-                        All Pages
+                      <span className={cn("text-[15px] font-semibold block", cropScope === "all" ? "text-primary" : "text-foreground")}>
+                        All pages
                       </span>
-                      <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                      <p className="text-[14px] text-muted-foreground mt-0.5 leading-relaxed">
                         Apply identical crop area across all {pdfInfo.totalPages} pages
                       </p>
                     </div>
@@ -536,93 +523,93 @@ export function CropPdfTool() {
               </div>
 
               {/* Crop Margins Precision Inputs */}
-              <div className="bg-muted border border-border rounded-xl p-4 shadow-sm space-y-3">
-                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">Crop Margins (%)</p>
+              <div className="bg-muted border border-border rounded-lg p-4 space-y-3">
+                <p className="text-[13px] font-semibold text-muted-foreground">Trim from each side (%)</p>
                 <div className="grid grid-cols-2 gap-2.5">
                   {/* Top Margin */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-foreground flex items-center justify-between">
+                    <label className="text-[14px] font-semibold text-foreground flex items-center justify-between">
                       <span>Top</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">{Math.round(currentCrop.top)}%</span>
+                      <span className="text-[13px] text-muted-foreground">{Math.round(currentCrop.top)}%</span>
                     </label>
-                    <input
+                    <input aria-label="Trim from the top, percent"
                       type="number"
                       min={0}
                       max={100 - Math.round(100 - (currentCrop.top + currentCrop.height)) - 2}
                       value={Math.round(currentCrop.top)}
                       disabled={toolState === "processing" || toolState === "done"}
                       onChange={(e) => handleMarginChange("top", parseInt(e.target.value, 10))}
-                      className="w-full h-8 px-2.5 text-[12px] font-mono font-bold bg-card border border-border rounded-lg focus:outline-none focus:border-[#E8607A] transition-colors"
+                      className="w-full h-11 px-2.5 text-[15px] font-semibold bg-card border border-input rounded-lg focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
 
                   {/* Bottom Margin */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-foreground flex items-center justify-between">
+                    <label className="text-[14px] font-semibold text-foreground flex items-center justify-between">
                       <span>Bottom</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">{Math.round(100 - (currentCrop.top + currentCrop.height))}%</span>
+                      <span className="text-[13px] text-muted-foreground">{Math.round(100 - (currentCrop.top + currentCrop.height))}%</span>
                     </label>
-                    <input
+                    <input aria-label="Trim from the bottom, percent"
                       type="number"
                       min={0}
                       max={100 - Math.round(currentCrop.top) - 2}
                       value={Math.round(100 - (currentCrop.top + currentCrop.height))}
                       disabled={toolState === "processing" || toolState === "done"}
                       onChange={(e) => handleMarginChange("bottom", parseInt(e.target.value, 10))}
-                      className="w-full h-8 px-2.5 text-[12px] font-mono font-bold bg-card border border-border rounded-lg focus:outline-none focus:border-[#E8607A] transition-colors"
+                      className="w-full h-11 px-2.5 text-[15px] font-semibold bg-card border border-input rounded-lg focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
 
                   {/* Left Margin */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-foreground flex items-center justify-between">
+                    <label className="text-[14px] font-semibold text-foreground flex items-center justify-between">
                       <span>Left</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">{Math.round(currentCrop.left)}%</span>
+                      <span className="text-[13px] text-muted-foreground">{Math.round(currentCrop.left)}%</span>
                     </label>
-                    <input
+                    <input aria-label="Trim from the left, percent"
                       type="number"
                       min={0}
                       max={100 - Math.round(100 - (currentCrop.left + currentCrop.width)) - 2}
                       value={Math.round(currentCrop.left)}
                       disabled={toolState === "processing" || toolState === "done"}
                       onChange={(e) => handleMarginChange("left", parseInt(e.target.value, 10))}
-                      className="w-full h-8 px-2.5 text-[12px] font-mono font-bold bg-card border border-border rounded-lg focus:outline-none focus:border-[#E8607A] transition-colors"
+                      className="w-full h-11 px-2.5 text-[15px] font-semibold bg-card border border-input rounded-lg focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
 
                   {/* Right Margin */}
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-foreground flex items-center justify-between">
+                    <label className="text-[14px] font-semibold text-foreground flex items-center justify-between">
                       <span>Right</span>
-                      <span className="text-[10px] text-muted-foreground font-mono">{Math.round(100 - (currentCrop.left + currentCrop.width))}%</span>
+                      <span className="text-[13px] text-muted-foreground">{Math.round(100 - (currentCrop.left + currentCrop.width))}%</span>
                     </label>
-                    <input
+                    <input aria-label="Trim from the right, percent"
                       type="number"
                       min={0}
                       max={100 - Math.round(currentCrop.left) - 2}
                       value={Math.round(100 - (currentCrop.left + currentCrop.width))}
                       disabled={toolState === "processing" || toolState === "done"}
                       onChange={(e) => handleMarginChange("right", parseInt(e.target.value, 10))}
-                      className="w-full h-8 px-2.5 text-[12px] font-mono font-bold bg-card border border-border rounded-lg focus:outline-none focus:border-[#E8607A] transition-colors"
+                      className="w-full h-11 px-2.5 text-[15px] font-semibold bg-card border border-input rounded-lg focus:outline-none focus:border-primary transition-colors"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Crop Bounding Box Dimensions & Reset All */}
-              <div className="bg-muted border border-border rounded-xl p-4 text-center shadow-sm space-y-3">
+              <div className="bg-muted border border-border rounded-lg p-4 text-center space-y-3">
                 <div>
-                  <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-1">Crop Area Size</p>
-                  <div className="text-[18px] font-mono font-bold text-foreground">
-                    {actualW} <span className="text-muted-foreground font-normal mx-1">×</span> {actualH} <span className="text-[12px] font-sans text-muted-foreground font-normal ml-1">pts</span>
+                  <p className="text-[13px] font-semibold text-muted-foreground mb-1">Size after cropping</p>
+                  <div className="text-[18px] font-semibold text-foreground">
+                    {actualW} <span className="text-muted-foreground font-normal mx-1">×</span> {actualH} <span className="text-[15px] font-sans text-muted-foreground font-normal ml-1">pts</span>
                   </div>
                 </div>
                 <button
                   onClick={handleResetAll}
                   disabled={toolState === "processing" || toolState === "done"}
-                  className="w-full text-[12px] font-bold text-foreground bg-card border border-border hover:bg-muted py-2 rounded-xl flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-50 cursor-pointer"
+                  className="w-full text-[15px] font-semibold text-foreground bg-card border border-border hover:bg-muted py-2 rounded-lg flex items-center justify-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 text-[#E8607A]" /> Reset All Selections
+                  <RotateCcw className="w-3.5 h-3.5 text-primary" /> Start again
                 </button>
               </div>
             </>
@@ -635,7 +622,7 @@ export function CropPdfTool() {
             {toolState === "done" ? (
               <button
                 onClick={handleDownload}
-                className="w-full h-11 bg-[#E8607A] hover:bg-[#D94D6A] text-white rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98]"
+                className="w-full h-11 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-[16px] flex items-center justify-center gap-2 transition-all "
               >
                 <Download className="w-4 h-4" /> Download PDF
               </button>
@@ -644,17 +631,17 @@ export function CropPdfTool() {
                 onClick={handleProcess}
                 disabled={!canProcess || toolState === "processing"}
                 className={cn(
-                  "w-full h-11 rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98]",
+                  "w-full h-11 rounded-lg font-semibold text-[16px] flex items-center justify-center gap-2 transition-all  ",
                   toolState === "processing"
-                    ? "bg-[#E8607A]/80 text-white cursor-wait"
+                    ? "bg-primary/80 text-white cursor-wait"
                     : !canProcess
                     ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
-                    : "bg-primary hover:bg-bloom-600 text-white cursor-pointer"
+                    : "bg-primary hover:bg-primary-hover text-white cursor-pointer"
                 )}
               >
                 {toolState === "processing" ? (
                   <>
-                    <Loader2 className="w-4 h-4 animate-spin" /> Cropping PDF...
+                    <Loader2 className="w-4 h-4 animate-spin" /> Saving…
                   </>
                 ) : (
                   <>
@@ -669,51 +656,44 @@ export function CropPdfTool() {
 
       {/* ── Right Panel: Large Preview Workspace ────────────────────────────── */}
       <div
-        className="flex-1 flex flex-col relative min-h-0 h-full bg-muted overflow-hidden"
+        className="ws-canvas flex flex-col md:overflow-hidden"
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
       >
         {isDragOver && (
-          <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
-              <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
-              <p className="text-[15px] font-bold text-foreground">Drop PDF file here</p>
+          <div className="absolute inset-0 z-50 bg-accent border-4 border-dashed border-primary m-4 rounded-2xl flex items-center justify-center pointer-events-none">
+            <div className="bg-card px-6 py-4 rounded-lg flex flex-col items-center border border-primary/30">
+              <Upload className="w-8 h-8 text-primary mb-2 " />
+              <p className="text-[17px] font-semibold text-foreground">Drop PDF file here</p>
             </div>
           </div>
         )}
 
         {!pdfInfo ? (
           <div className="flex-1 flex flex-col items-center justify-center">
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
-            >
-              <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
-              <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF Document</h3>
-              <p className="text-[14px] text-muted-foreground">Interactively crop pages with precision</p>
-            </button>
+            <StartButton onClick={() => fileInputRef.current?.click()} title="Choose a PDF to crop" />
           </div>
         ) : toolState === "done" && resultBlobUrl ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 animate-slide-up">
-            <div className="w-full max-w-md bg-card rounded-3xl p-8 border border-border shadow-sm text-center">
-              <div className="w-16 h-16 bg-emerald-500/10 rounded-2xl flex items-center justify-center mx-auto mb-5 border border-[#10B981]/20 shadow-inner">
-                <CheckCircle2 className="w-8 h-8 text-[#10B981]" />
+            <div className="w-full max-w-md bg-card rounded-2xl p-8 border border-border text-center">
+              <div className="w-16 h-16 bg-success-soft rounded-2xl flex items-center justify-center mx-auto mb-5 border border-success/20 ">
+                <CheckCircle2 className="w-8 h-8 text-success" />
               </div>
-              <h2 className="text-[24px] font-bold text-foreground mb-2">PDF Cropped Successfully!</h2>
-              <p className="text-[14px] text-muted-foreground mb-6">
+              <h2 className="text-[24px] font-semibold text-foreground mb-2">Your PDF is cropped</h2>
+              <p className="text-[16px] text-muted-foreground mb-6">
                 Applied crop margins across {pdfInfo.totalPages} {pdfInfo.totalPages === 1 ? "page" : "pages"}.
               </p>
               <div className="flex items-center gap-3">
                 <button
                   onClick={handleReset}
-                  className="flex-1 h-11 bg-card border border-border hover:bg-muted text-foreground rounded-xl font-bold text-[14px] transition-colors flex items-center justify-center gap-2"
+                  className="flex-1 h-11 bg-card border border-border hover:bg-muted text-foreground rounded-lg font-semibold text-[16px] transition-colors flex items-center justify-center gap-2"
                 >
                   <RefreshCw className="w-4 h-4" /> Start Over
                 </button>
                 <button
                   onClick={handleDownload}
-                  className="flex-1 h-11 bg-[#E8607A] hover:bg-[#D94D6A] text-white rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-colors shadow-md"
+                  className="flex-1 h-11 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-[16px] flex items-center justify-center gap-2 transition-colors "
                 >
                   <Download className="w-4 h-4" /> Download PDF
                 </button>
@@ -723,10 +703,10 @@ export function CropPdfTool() {
         ) : (
           <div className="flex-1 flex flex-col h-full min-h-0 overflow-hidden">
             {/* Top Workspace Toolbar */}
-            <div className="px-6 py-3 border-b border-border bg-card flex flex-wrap items-center justify-between gap-3 flex-shrink-0 z-20 shadow-sm">
+            <div className="px-6 py-3 border-b border-border bg-card flex flex-wrap items-center justify-between gap-3 flex-shrink-0 z-20 ">
               <div className="flex items-center gap-2">
-                <h3 className="text-[14px] font-bold text-foreground flex items-center gap-2">
-                  <LayoutGrid className="w-4 h-4 text-muted-foreground" /> Page Preview Workspace
+                <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-2">
+                  <LayoutGrid className="w-4 h-4 text-muted-foreground" /> Drag the edges to crop
                 </h3>
               </div>
 
@@ -734,22 +714,22 @@ export function CropPdfTool() {
               <div className="flex items-center gap-4">
                 {/* Page Selector */}
                 {thumbnails.length > 0 && (
-                  <div className="flex items-center gap-2 bg-muted border border-border rounded-xl px-2 py-1">
-                    <button
+                  <div className="flex items-center gap-2 bg-muted border border-border rounded-lg px-2 py-1">
+                    <button aria-label="Previous page"
                       onClick={() => setCurrentPreviewSlide((p) => Math.max(0, p - 1))}
                       disabled={currentPreviewSlide === 0}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-card text-foreground disabled:opacity-30 transition-colors"
+                      className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-card text-foreground disabled:opacity-30 transition-colors"
                       title="Previous page"
                     >
                       <ChevronLeft className="w-4 h-4" />
                     </button>
-                    <span className="text-[12px] font-bold text-foreground min-w-[80px] text-center">
+                    <span className="text-[15px] font-semibold text-foreground min-w-[80px] text-center">
                       Page {currentPreviewSlide + 1} of {pdfInfo.totalPages}
                     </span>
-                    <button
+                    <button aria-label="Next page"
                       onClick={() => setCurrentPreviewSlide((p) => Math.min(thumbnails.length - 1, p + 1))}
                       disabled={currentPreviewSlide === thumbnails.length - 1}
-                      className="w-7 h-7 rounded-lg flex items-center justify-center hover:bg-card text-foreground disabled:opacity-30 transition-colors"
+                      className="w-9 h-9 rounded-lg flex items-center justify-center hover:bg-card text-foreground disabled:opacity-30 transition-colors"
                       title="Next page"
                     >
                       <ChevronRight className="w-4 h-4" />
@@ -758,8 +738,8 @@ export function CropPdfTool() {
                 )}
 
                 {/* Zoom Controls */}
-                <div className="flex items-center bg-muted border border-border rounded-xl p-1 gap-1">
-                  <button
+                <div className="flex items-center bg-muted border border-border rounded-lg p-1 gap-1">
+                  <button aria-label="Zoom out"
                     onClick={() => setZoom((z) => Math.max(50, z - 25))}
                     disabled={zoom <= 50}
                     className="p-1 hover:bg-card rounded-lg text-foreground disabled:opacity-30"
@@ -767,8 +747,8 @@ export function CropPdfTool() {
                   >
                     <ZoomOut className="w-3.5 h-3.5" />
                   </button>
-                  <span className="text-[12px] font-bold w-12 text-center text-foreground">{zoom}%</span>
-                  <button
+                  <span className="text-[15px] font-semibold w-12 text-center text-foreground">{zoom}%</span>
+                  <button aria-label="Zoom in"
                     onClick={() => setZoom((z) => Math.min(200, z + 25))}
                     disabled={zoom >= 200}
                     className="p-1 hover:bg-card rounded-lg text-foreground disabled:opacity-30"
@@ -781,7 +761,7 @@ export function CropPdfTool() {
                 {zoom !== 100 && (
                   <button
                     onClick={() => setZoom(100)}
-                    className="h-8 px-2.5 bg-muted border border-border rounded-xl text-[12px] font-bold text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
+                    className="h-8 px-2.5 bg-muted border border-border rounded-lg text-[15px] font-semibold text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
                     title="Reset zoom to fit"
                   >
                     <Maximize2 className="w-3.5 h-3.5" /> Fit
@@ -791,11 +771,11 @@ export function CropPdfTool() {
             </div>
 
             {/* Preview Workspace Area */}
-            <div className="flex-1 overflow-auto py-8 px-4 md:px-8 flex flex-col items-center justify-start sm:justify-center relative custom-scrollbar bg-muted/50">
+            <div tabIndex={0} aria-label="Page preview" role="region" className="flex-1 overflow-auto py-8 px-4 md:px-8 flex flex-col items-center justify-start sm:justify-center relative custom-scrollbar bg-muted/50">
               {toolState === "loading" ? (
                 <div className="flex flex-col items-center">
-                  <Loader2 className="w-8 h-8 animate-spin text-[#E8607A] mb-4" />
-                  <p className="text-[14px] font-bold text-muted-foreground">Rendering full page preview...</p>
+                  <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
+                  <p className="text-[16px] font-semibold text-muted-foreground">Loading pages…</p>
                 </div>
               ) : thumbnails.length > 0 ? (
                 <div
@@ -804,7 +784,7 @@ export function CropPdfTool() {
                 >
                   <div
                     ref={containerRef}
-                    className="relative inline-block shadow-2xl rounded-md touch-none select-none max-h-[calc(100vh-260px)]"
+                    className="relative inline-block rounded-md touch-none select-none max-h-[calc(100vh-260px)]"
                   >
                     {/* Rendered Full PDF Page Image */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -853,14 +833,14 @@ export function CropPdfTool() {
                       />
 
                       {/* 8 Handles */}
-                      {renderHandle("nw", "top-0 left-0 w-4 h-4 -ml-2 -mt-2 cursor-nwse-resize rounded-full border-2 border-white shadow-md")}
-                      {renderHandle("n", "top-0 left-1/2 w-8 h-4 -ml-4 -mt-2 cursor-ns-resize rounded-full border-2 border-white shadow-md")}
-                      {renderHandle("ne", "top-0 right-0 w-4 h-4 -mr-2 -mt-2 cursor-nesw-resize rounded-full border-2 border-white shadow-md")}
-                      {renderHandle("w", "top-1/2 left-0 w-4 h-8 -mt-4 -ml-2 cursor-ew-resize rounded-full border-2 border-white shadow-md")}
-                      {renderHandle("e", "top-1/2 right-0 w-4 h-8 -mt-4 -mr-2 cursor-ew-resize rounded-full border-2 border-white shadow-md")}
-                      {renderHandle("sw", "bottom-0 left-0 w-4 h-4 -ml-2 -mb-2 cursor-nesw-resize rounded-full border-2 border-white shadow-md")}
-                      {renderHandle("s", "bottom-0 left-1/2 w-8 h-4 -ml-4 -mb-2 cursor-ns-resize rounded-full border-2 border-white shadow-md")}
-                      {renderHandle("se", "bottom-0 right-0 w-4 h-4 -mr-2 -mb-2 cursor-nwse-resize rounded-full border-2 border-white shadow-md")}
+                      {renderHandle("nw", "top-0 left-0 w-4 h-4 -ml-2 -mt-2 cursor-nwse-resize rounded-full border-2 border-white ")}
+                      {renderHandle("n", "top-0 left-1/2 w-8 h-4 -ml-4 -mt-2 cursor-ns-resize rounded-full border-2 border-white ")}
+                      {renderHandle("ne", "top-0 right-0 w-4 h-4 -mr-2 -mt-2 cursor-nesw-resize rounded-full border-2 border-white ")}
+                      {renderHandle("w", "top-1/2 left-0 w-4 h-8 -mt-4 -ml-2 cursor-ew-resize rounded-full border-2 border-white ")}
+                      {renderHandle("e", "top-1/2 right-0 w-4 h-8 -mt-4 -mr-2 cursor-ew-resize rounded-full border-2 border-white ")}
+                      {renderHandle("sw", "bottom-0 left-0 w-4 h-4 -ml-2 -mb-2 cursor-nesw-resize rounded-full border-2 border-white ")}
+                      {renderHandle("s", "bottom-0 left-1/2 w-8 h-4 -ml-4 -mb-2 cursor-ns-resize rounded-full border-2 border-white ")}
+                      {renderHandle("se", "bottom-0 right-0 w-4 h-4 -mr-2 -mb-2 cursor-nwse-resize rounded-full border-2 border-white ")}
                     </div>
                   </div>
                 </div>

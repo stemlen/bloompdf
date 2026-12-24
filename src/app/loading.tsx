@@ -1,14 +1,9 @@
-import { LogoMark } from "@/components/art/Logo";
+import { Loader2 } from "lucide-react";
 
 export default function Loading() {
   return (
-    <div className="min-h-[60vh] flex flex-col items-center justify-center gap-4" role="status" aria-live="polite">
-      <div className="relative">
-        <span className="absolute inset-0 rounded-[14px] bg-primary/30 animate-ping" />
-        <LogoMark size={48} className="relative animate-float" />
-      </div>
-      <p className="font-hand text-[22px] text-primary">blooming…</p>
-      <span className="sr-only">Loading</span>
+    <div className="flex min-h-[60vh] items-center justify-center gap-3 text-[17px] text-muted-foreground" role="status">
+      <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> Loading…
     </div>
   );
 }

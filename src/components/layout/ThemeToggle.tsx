@@ -54,12 +54,12 @@ export function ThemeToggle() {
   return (
     <button
       onClick={handleToggle}
-      className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors relative cursor-pointer"
-      aria-label="Toggle theme"
+      className="relative flex h-11 w-11 items-center justify-center rounded-lg hover:bg-muted"
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      <Sun className={`h-[18px] w-[18px] transition-transform duration-150 ${isDark ? "-rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`} />
-      <Moon className={`absolute h-[18px] w-[18px] transition-transform duration-150 ${isDark ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-0 opacity-0"}`} />
+      <Sun className={`h-5 w-5 transition-transform duration-150 ${isDark ? "-rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"}`} />
+      <Moon className={`absolute h-5 w-5 transition-transform duration-150 ${isDark ? "rotate-0 scale-100 opacity-100" : "rotate-90 scale-0 opacity-0"}`} />
     </button>
   );
 }

@@ -1,5 +1,5 @@
 "use client";
-import { UploadDoodle } from "@/components/art/Illustrations";
+import { StartButton } from "./kit";
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import {
@@ -61,19 +61,19 @@ interface DoneSnapshot {
 const ANGLE_OPTIONS: { value: RotationAngle; label: string; shortLabel: string; icon: React.ReactNode }[] = [
   {
     value: 90,
-    label: "90° clockwise",
+    label: "Turn right",
     shortLabel: "90° CW",
     icon: <RotateCw className="w-3.5 h-3.5" />,
   },
   {
     value: 270,
-    label: "90° counter-clockwise",
+    label: "Turn left",
     shortLabel: "90° CCW",
     icon: <RotateCcw className="w-3.5 h-3.5" />,
   },
   {
     value: 180,
-    label: "180°",
+    label: "Upside down",
     shortLabel: "180°",
     icon: <FlipHorizontal2 className="w-3.5 h-3.5" />,
   },
@@ -306,46 +306,34 @@ export function RotatePDFTool() {
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-full bg-muted relative">
+    <div className="ws" data-empty={!pdfInfo}>
       <input ref={inputRef} type="file" accept="application/pdf,.pdf" onChange={handleInputChange} className="hidden" aria-hidden />
 
       {/* ── Left Panel: Sidebar ────────────────────────────────────────────── */}
-      <div className="w-full md:w-[320px] lg:w-[360px] bg-card border-r border-border flex flex-col flex-shrink-0 z-20 shadow-[4px_0_24px_rgba(0,0,0,0.02)] h-[40vh] md:h-full">
-        <div className="px-5 py-4 border-b border-border flex-shrink-0 bg-muted/40">
-          <h2 className="text-[14px] font-bold text-foreground">Rotate PDF</h2>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-medium">Rotate pages exactly as you want</p>
-        </div>
+      <div className="ws-panel">
 
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
-          {!pdfInfo ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-violet-500/10 flex items-center justify-center mb-3">
-                 <RotateCw className="w-5 h-5 text-[#7C3AED]" />
-              </div>
-              <p className="text-[13px] font-bold text-foreground">No file selected</p>
-              <p className="text-[12px] text-muted-foreground mt-1">Upload a PDF to view and rotate</p>
-            </div>
-          ) : (
+          {pdfInfo && (
             <div className="p-5 flex flex-col gap-6">
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-lg ">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-violet-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-4 h-4 text-[#7C3AED]" />
+                  <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-4 h-4 text-primary" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
-                    <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <p className="text-[15px] font-semibold text-foreground truncate">{pdfInfo.name}</p>
+                    <p className="text-[14px] text-muted-foreground flex items-center gap-1.5">
                       {formatFileSize(pdfInfo.size)} 
                       <span className="text-muted-foreground/50">•</span> 
                       {pdfInfo.totalPages} pages
                     </p>
                   </div>
                 </div>
-                <button
+                <button aria-label="Remove file"
                   onClick={handleRemoveFile}
                   disabled={toolState === "processing"}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#7C3AED] hover:bg-violet-500/10 transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-accent transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -355,25 +343,25 @@ export function RotatePDFTool() {
                 <div className="space-y-6">
                    {/* Rotate Mode */}
                    <div className="space-y-3">
-                      <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider">Apply Rotation To</h3>
-                      <div className="flex bg-muted rounded-xl p-1 border border-border">
+                      <h3 className="text-[15px] font-semibold text-foreground">Which pages?</h3>
+                      <div className="flex bg-muted rounded-lg p-1 border border-border">
                          <button
                            onClick={() => setRotateMode("all")}
                            className={cn(
-                             "flex-1 text-[12px] font-bold py-2 rounded-lg transition-all",
-                             rotateMode === "all" ? "bg-card text-[#7C3AED] shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground"
+                             "flex-1 text-[15px] font-semibold py-2 rounded-lg transition-all",
+                             rotateMode === "all" ? "bg-card text-primary  border border-border/50" : "text-muted-foreground hover:text-foreground"
                            )}
                          >
-                           All Pages
+                           All pages
                          </button>
                          <button
                            onClick={() => setRotateMode("selected")}
                            className={cn(
-                             "flex-1 text-[12px] font-bold py-2 rounded-lg transition-all flex items-center justify-center gap-1.5",
-                             rotateMode === "selected" ? "bg-card text-[#7C3AED] shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground"
+                             "flex-1 text-[15px] font-semibold py-2 rounded-lg transition-all flex items-center justify-center gap-1.5",
+                             rotateMode === "selected" ? "bg-card text-primary  border border-border/50" : "text-muted-foreground hover:text-foreground"
                            )}
                          >
-                           Selected <span className={cn("text-[10px] px-1.5 py-0.5 rounded-full", rotateMode === "selected" ? "bg-violet-500/10 text-[#7C3AED]" : "bg-border text-muted-foreground")}>{selectedCount}</span>
+                           Selected <span className={cn("text-[13px] px-1.5 py-0.5 rounded-full", rotateMode === "selected" ? "bg-accent text-primary" : "bg-border text-muted-foreground")}>{selectedCount}</span>
                          </button>
                       </div>
                    </div>
@@ -381,11 +369,11 @@ export function RotatePDFTool() {
                    {/* Rotate Actions */}
                    <div className="space-y-3">
                       <div className="flex items-center justify-between">
-                         <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider">Rotate</h3>
+                         <h3 className="text-[15px] font-semibold text-foreground">Rotate</h3>
                          {rotatedCount > 0 && (
                            <button
                              onClick={resetAllRotations}
-                             className="text-[11px] font-bold text-[#E8607A] hover:text-[#D94D6A] flex items-center gap-1"
+                             className="text-[14px] font-semibold text-primary hover:text-primary flex items-center gap-1"
                            >
                               Reset All ({rotatedCount})
                            </button>
@@ -399,9 +387,9 @@ export function RotatePDFTool() {
                              onClick={() => applyRotation(opt.value)}
                              disabled={toolState !== "ready" || (rotateMode === "selected" && selectedCount === 0)}
                              className={cn(
-                               "flex flex-col items-center justify-center gap-2 p-3 rounded-xl border transition-all",
+                               "flex flex-col items-center justify-center gap-2 p-3 rounded-lg border transition-all",
                                toolState === "ready" && (rotateMode === "all" || selectedCount > 0)
-                                 ? "bg-card border-border text-muted-foreground hover:text-[#7C3AED] hover:border-[#7C3AED]/50 hover:bg-violet-500/10/50"
+                                 ? "bg-card border-border text-muted-foreground hover:text-primary hover:border-primary/50 hover:bg-accent/50"
                                  : "bg-muted border-border text-muted-foreground cursor-not-allowed",
                                opt.value === 180 && "col-span-2"
                              )}
@@ -409,16 +397,16 @@ export function RotatePDFTool() {
                              <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-[inherit]">
                                 {opt.icon}
                              </div>
-                             <span className="text-[12px] font-bold">{opt.label}</span>
+                             <span className="text-[15px] font-semibold">{opt.label}</span>
                            </button>
                          ))}
                       </div>
 
                       {rotateMode === "selected" && selectedCount === 0 && (
-                         <div className="flex items-start gap-2 p-3 bg-muted rounded-xl border border-border mt-2">
+                         <div className="flex items-start gap-2 p-3 bg-muted rounded-lg border border-border mt-2">
                             <AlertCircle className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-0.5" />
-                            <p className="text-[11px] text-muted-foreground leading-tight">
-                               Select pages on the canvas first, then use these buttons to rotate them.
+                            <p className="text-[14px] text-muted-foreground leading-tight">
+                               Click the pages you want first, then turn them here.
                             </p>
                          </div>
                       )}
@@ -427,19 +415,19 @@ export function RotatePDFTool() {
                    {/* Selection Controls */}
                    {rotateMode === "selected" && toolState === "ready" && (
                       <div className="space-y-3 pt-4 border-t border-border">
-                         <h3 className="text-[12px] font-bold text-foreground uppercase tracking-wider">Selection</h3>
-                         <div className="flex bg-muted rounded-xl p-1 border border-border">
+                         <h3 className="text-[15px] font-semibold text-foreground">Selection</h3>
+                         <div className="flex bg-muted rounded-lg p-1 border border-border">
                             <button
                               onClick={selectAll}
-                              className="flex-1 text-[11px] font-bold py-2 rounded-lg text-muted-foreground hover:bg-card hover:text-foreground transition-all"
+                              className="flex-1 text-[14px] font-semibold py-2 rounded-lg text-muted-foreground hover:bg-card hover:text-foreground transition-all"
                             >
-                              Select All
+                              Select all
                             </button>
                             <button
                               onClick={deselectAll}
-                              className="flex-1 text-[11px] font-bold py-2 rounded-lg text-muted-foreground hover:bg-card hover:text-foreground transition-all"
+                              className="flex-1 text-[14px] font-semibold py-2 rounded-lg text-muted-foreground hover:bg-card hover:text-foreground transition-all"
                             >
-                              Clear All
+                              Clear
                             </button>
                          </div>
                       </div>
@@ -453,46 +441,39 @@ export function RotatePDFTool() {
 
       {/* ── Right Panel: Canvas & Action Bar ───────────────────────────────── */}
       <div 
-         className="flex-1 flex flex-col relative min-h-0 h-full bg-muted"
+         className="ws-main"
          onDrop={handleDrop}
          onDragOver={handleDragOver}
          onDragLeave={handleDragLeave}
       >
         {isDragOver && (
-          <div className="absolute inset-0 z-50 bg-[#7C3AED]/5 backdrop-blur-[2px] border-4 border-dashed border-[#7C3AED] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-[#E9D5FF]">
-              <Upload className="w-8 h-8 text-[#7C3AED] mb-2 animate-bounce" />
-              <p className="text-[15px] font-bold text-foreground">Drop PDF here</p>
+          <div className="absolute inset-0 z-50 bg-accent border-4 border-dashed border-primary m-4 rounded-2xl flex items-center justify-center pointer-events-none">
+            <div className="bg-card px-6 py-4 rounded-lg flex flex-col items-center border border-border">
+              <Upload className="w-8 h-8 text-primary mb-2 " />
+              <p className="text-[17px] font-semibold text-foreground">Drop PDF here</p>
             </div>
           </div>
         )}
 
         {/* Canvas Area */}
-        <div className="flex-1 overflow-y-auto p-6 md:p-10 relative custom-scrollbar">
+        <div className="ws-canvas custom-scrollbar p-6 md:p-10">
            
            {!pdfInfo ? (
               <div className="absolute inset-0 flex items-center justify-center">
-                 <button 
-                   onClick={() => inputRef.current?.click()}
-                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#7C3AED] hover:bg-card/50 transition-all cursor-pointer group"
-                 >
-                    <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
-                    <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF to rotate</h3>
-                    <p className="text-[14px] text-muted-foreground">Drag & drop your file anywhere in this space</p>
-                 </button>
+                 <StartButton onClick={() => inputRef.current?.click()} title="Choose a PDF to rotate" />
               </div>
            ) : toolState === "done" && doneSnapshot ? (
              <div className="max-w-xl mx-auto py-10 space-y-6">
-                <div className="bg-card p-8 rounded-2xl border border-border shadow-sm text-center">
-                   <div className="w-16 h-16 rounded-full bg-violet-500/10 flex items-center justify-center mx-auto mb-4">
-                     <CheckCircle2 className="w-8 h-8 text-[#7C3AED]" />
+                <div className="bg-card p-8 rounded-2xl border border-border text-center">
+                   <div className="w-16 h-16 rounded-full bg-accent flex items-center justify-center mx-auto mb-4">
+                     <CheckCircle2 className="w-8 h-8 text-primary" />
                    </div>
-                   <h2 className="text-[24px] font-bold text-foreground mb-2">Rotation Applied!</h2>
-                   <p className="text-muted-foreground text-[14px] mb-6">Rotated {doneSnapshot.rotatedPages} {doneSnapshot.rotatedPages === 1 ? "page" : "pages"}.</p>
+                   <h2 className="text-[24px] font-semibold text-foreground mb-2">Your pages are turned</h2>
+                   <p className="text-muted-foreground text-[16px] mb-6">Rotated {doneSnapshot.rotatedPages} {doneSnapshot.rotatedPages === 1 ? "page" : "pages"}.</p>
                    
                    <button
                      onClick={handleDownload}
-                     className="h-12 px-8 bg-[#7C3AED] hover:bg-[#6D28D9] text-white rounded-xl font-bold text-[15px] transition-all shadow-md mx-auto flex items-center gap-2"
+                     className="h-12 px-8 bg-primary hover:bg-[#6D28D9] text-white rounded-lg font-semibold text-[17px] transition-all mx-auto flex items-center gap-2"
                    >
                      <Download className="w-5 h-5" />
                      Download PDF ({formatFileSize(doneSnapshot.outputBytes)})
@@ -501,7 +482,7 @@ export function RotatePDFTool() {
              </div>
            ) : (
              <div 
-               className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 max-w-6xl mx-auto py-4"
+               className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 sm:gap-6"
                style={{ transform: `scale(${zoom / 100})`, transformOrigin: "top left", transition: "transform 0.2s ease" }}
              >
                 {thumbnails.map((thumb) => {
@@ -517,18 +498,18 @@ export function RotatePDFTool() {
                       tabIndex={isInteractive ? 0 : -1}
                       onClick={() => rotateMode === "selected" && isInteractive && toggleSelect(thumb.index)}
                       className={cn(
-                        "relative flex flex-col group transition-all duration-200 rounded-xl overflow-hidden",
+                        "relative flex flex-col group transition-all duration-200 rounded-lg overflow-hidden",
                         rotateMode === "selected" && isInteractive && "cursor-pointer"
                       )}
                     >
                       <div className={cn(
-                        "relative aspect-[1/1.4] bg-card rounded-xl shadow-sm overflow-hidden transition-all border-2",
+                        "relative aspect-[1/1.4] bg-card rounded-lg  overflow-hidden transition-all border-2",
                         isSelected 
-                          ? "border-[#7C3AED] ring-2 ring-[#7C3AED]/20 shadow-[0_4px_16px_rgba(124,58,237,0.15)]" 
+                          ? "border-primary ring-2 ring-primary/20 " 
                           : hasRotation
-                          ? "border-[#7C3AED]/50"
+                          ? "border-primary/50"
                           : "border-border",
-                        rotateMode === "selected" && isInteractive && !isSelected && "hover:border-[#7C3AED]/50 hover:shadow-md"
+                        rotateMode === "selected" && isInteractive && !isSelected && "hover:border-primary/50 "
                       )}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -543,21 +524,21 @@ export function RotatePDFTool() {
 
                         {/* Badges and Overlays */}
                         {hasRotation && (
-                           <div className="absolute top-2 right-2 bg-[#7C3AED] text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md animate-scale-in">
+                           <div className="absolute top-2 right-2 bg-primary text-white text-[13px] font-semibold px-2 py-0.5 rounded-full animate-scale-in">
                               {rotationLabel(thumb.rotation)}
                            </div>
                         )}
 
                         {isSelected && (
-                          <div className="absolute top-2 left-2 w-6 h-6 bg-[#7C3AED] rounded-md flex items-center justify-center shadow-md animate-scale-in">
+                          <div className="absolute top-2 left-2 w-6 h-6 bg-primary rounded-md flex items-center justify-center animate-scale-in">
                             <CheckSquare className="w-4 h-4 text-white" />
                           </div>
                         )}
 
                         {isInteractive && hasRotation && (
-                           <button
+                           <button aria-label="Reset rotation"
                              onClick={(e) => { e.stopPropagation(); resetPageRotation(thumb.index); }}
-                             className="absolute bottom-2 right-2 w-8 h-8 bg-card/90 backdrop-blur border border-border rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-primary/10 hover:border-[#E8607A] hover:text-[#E8607A] shadow-sm"
+                             className="absolute bottom-2 right-2 w-8 h-8 bg-card/90 border border-border rounded-full flex items-center justify-center [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity hover:bg-primary/10 hover:border-primary hover:text-primary "
                              title="Reset rotation"
                            >
                              <RotateCcw className="w-4 h-4" />
@@ -565,16 +546,16 @@ export function RotatePDFTool() {
                         )}
 
                         {!isSelected && isInteractive && rotateMode === "selected" && (
-                          <div className="absolute inset-0 bg-[#7C3AED]/5 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                          <div className="absolute inset-0 bg-accent [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity pointer-events-none" />
                         )}
                       </div>
 
                       <div className="py-2 text-center">
                         <span
                           className={cn(
-                            "text-[12px] font-bold px-2 py-0.5 rounded-full transition-colors inline-flex items-center justify-center gap-1 min-w-[3rem]",
+                            "text-[15px] font-semibold px-2 py-0.5 rounded-full transition-colors inline-flex items-center justify-center gap-1 min-w-[3rem]",
                             isSelected || hasRotation
-                              ? "bg-violet-500/10 text-[#7C3AED]"
+                              ? "bg-accent text-primary"
                               : "bg-muted text-muted-foreground",
                             rotateMode === "selected" && isInteractive && !isSelected && "group-hover:bg-border group-hover:text-foreground"
                           )}
@@ -594,9 +575,9 @@ export function RotatePDFTool() {
                   }).map((_, i) => (
                     <div
                       key={`skel-${i}`}
-                      className="flex flex-col gap-2 rounded-xl"
+                      className="flex flex-col gap-2 rounded-lg"
                     >
-                      <div className="relative aspect-[1/1.4] bg-border rounded-xl shadow-sm overflow-hidden animate-pulse" />
+                      <div className="relative aspect-[1/1.4] bg-border rounded-lg overflow-hidden animate-pulse" />
                       <div className="py-2 flex justify-center">
                         <div className="w-12 h-5 bg-border rounded-full animate-pulse" />
                       </div>
@@ -607,15 +588,15 @@ export function RotatePDFTool() {
         </div>
 
         {/* Sticky Action Bar */}
-        <div className="bg-card border-t border-border h-[80px] px-6 flex items-center justify-between flex-shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.02)] z-30 relative">
+        <div className="ws-bar">
           
           {errorMessage && toolState === "error" && (
-            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-primary/10 rounded-xl border border-[#E8607A]/20 shadow-lg animate-slide-up max-w-sm">
-              <AlertCircle className="w-5 h-5 text-[#E8607A] flex-shrink-0" />
-              <p className="text-[12px] font-semibold text-foreground leading-tight">
+            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-accent rounded-lg border border-primary/20 animate-slide-up max-w-sm">
+              <AlertCircle className="w-5 h-5 text-primary flex-shrink-0" />
+              <p className="text-[15px] font-semibold text-foreground leading-tight">
                 {errorMessage}
               </p>
-              <button onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]">
+              <button aria-label="Close message" onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-primary">
                  <X className="w-4 h-4" />
               </button>
             </div>
@@ -625,14 +606,14 @@ export function RotatePDFTool() {
           <div className="flex items-center gap-3">
              {pdfInfo && toolState !== "done" && (
                <div className="hidden sm:flex items-center bg-muted border border-border rounded-lg p-1">
-                  <button 
+                  <button aria-label="Zoom out" 
                     onClick={() => setZoom(Math.max(50, zoom - 10))}
                     className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card rounded-md transition-all"
                   >
                     <ZoomOut className="w-4 h-4" />
                   </button>
-                  <span className="text-[12px] font-bold text-foreground w-12 text-center tabular-nums">{zoom}%</span>
-                  <button 
+                  <span className="text-[15px] font-semibold text-foreground w-12 text-center tabular-nums">{zoom}%</span>
+                  <button aria-label="Zoom in" 
                     onClick={() => setZoom(Math.min(200, zoom + 10))}
                     className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card rounded-md transition-all"
                   >
@@ -647,7 +628,7 @@ export function RotatePDFTool() {
             {toolState === "done" ? (
               <button
                 onClick={handleReset}
-                className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-xl font-bold text-[14px] transition-colors flex items-center gap-2 w-full sm:w-auto justify-center"
+                className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-lg font-semibold text-[16px] transition-colors flex items-center gap-2 w-full sm:w-auto justify-center"
               >
                 <RefreshCw className="w-4 h-4" />
                 Start over
@@ -657,18 +638,18 @@ export function RotatePDFTool() {
                 onClick={handleRotate}
                 disabled={!canProcess}
                 className={cn(
-                  "flex-1 sm:flex-none h-11 px-8 rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-all w-full sm:w-auto",
+                  "flex-1 sm:flex-none h-11 px-8 rounded-lg font-semibold text-[16px] flex items-center justify-center gap-2 transition-all w-full sm:w-auto",
                   toolState === "processing"
-                    ? "bg-[#7C3AED]/80 text-white cursor-wait"
+                    ? "bg-primary/80 text-white cursor-wait"
                     : !canProcess
                     ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
-                    : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
+                    : "bg-primary hover:bg-primary-hover text-white  "
                 )}
               >
                 {toolState === "processing" ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
-                    Processing...
+                    Saving…
                   </>
                 ) : (
                   <>

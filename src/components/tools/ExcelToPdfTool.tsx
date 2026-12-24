@@ -8,7 +8,7 @@ import { baseName, bytesToBlob, friendlyError, MIME } from "@/lib/fileUtils";
 import { cn } from "@/lib/utils";
 import {
   FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ReadyCard, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, useJob, PanelIntro,
+  Segmented, Stage, Toggle, UploadZone, Workspace, useJob,
 } from "./kit";
 
 export function ExcelToPdfTool() {
@@ -77,6 +77,7 @@ export function ExcelToPdfTool() {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -103,7 +104,6 @@ export function ExcelToPdfTool() {
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a .xlsx file to begin." />}
           {file && (
             <>
               <FileRow name={file.name} size={file.size} onRemove={job.status === "working" ? undefined : reset} />
@@ -119,7 +119,7 @@ export function ExcelToPdfTool() {
                         {sheets.map((s) => {
                           const on = chosen.has(s.name);
                           return (
-                            <label key={s.name} className={cn("flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer transition", on ? "border-primary/50 bg-primary/5" : "border-border hover:bg-muted/50")}>
+                            <label key={s.name} className={cn("flex items-center gap-3 px-3 py-2 rounded-lg border cursor-pointer transition", on ? "border-primary/50 bg-accent" : "border-border hover:bg-muted/50")}>
                               <input
                                 type="checkbox"
                                 checked={on}
@@ -131,8 +131,8 @@ export function ExcelToPdfTool() {
                                 }}
                                 className="accent-[var(--primary)]"
                               />
-                              <span className="flex-1 text-[13px] font-medium text-foreground truncate">{s.name}</span>
-                              <span className="text-[11px] text-muted-foreground">{s.rows ? `${s.rows}×${s.cols}` : "empty"}</span>
+                              <span className="flex-1 text-[15px] font-medium text-foreground truncate">{s.name}</span>
+                              <span className="text-[14px] text-muted-foreground">{s.rows ? `${s.rows}×${s.cols}` : "empty"}</span>
                             </label>
                           );
                         })}

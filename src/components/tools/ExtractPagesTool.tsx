@@ -1,5 +1,5 @@
 "use client";
-import { UploadDoodle } from "@/components/art/Illustrations";
+import { StartButton } from "./kit";
 
 import {
   useState,
@@ -293,47 +293,34 @@ export function ExtractPagesTool() {
   // ─── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-full bg-muted relative">
+    <div className="ws" data-empty={!pdfInfo}>
       <input ref={inputRef} type="file" accept="application/pdf,.pdf" onChange={handleInputChange} className="hidden" aria-hidden />
 
       {/* ── Left Panel: Sidebar ────────────────────────────────────────────── */}
-      <div className="w-full md:w-[320px] lg:w-[360px] bg-card border-r border-border flex flex-col flex-shrink-0 z-20 shadow-[4px_0_24px_rgba(0,0,0,0.02)] h-[40vh] md:h-full">
-        {/* Header */}
-        <div className="px-5 py-4 border-b border-border flex-shrink-0 bg-muted/40">
-          <h2 className="text-[14px] font-bold text-foreground">Extract Pages</h2>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-medium">Extract and save specific pages</p>
-        </div>
+      <div className="ws-panel">
 
         <div className="flex-1 overflow-y-auto custom-scrollbar flex flex-col">
-          {!pdfInfo ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center">
-              <div className="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center mb-3">
-                 <FileOutput className="w-5 h-5 text-[#2563EB]" />
-              </div>
-              <p className="text-[13px] font-bold text-foreground">No file selected</p>
-              <p className="text-[12px] text-muted-foreground mt-1">Upload a PDF to configure extraction</p>
-            </div>
-          ) : (
+          {pdfInfo && (
             <div className="flex flex-col gap-5 p-5">
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-lg ">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-sky-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <FileText className="w-4 h-4 text-[#2563EB]" />
+                  <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                    <FileText className="w-4 h-4 text-primary" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
-                    <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <p className="text-[15px] font-semibold text-foreground truncate">{pdfInfo.name}</p>
+                    <p className="text-[14px] text-muted-foreground flex items-center gap-1.5">
                       {formatFileSize(pdfInfo.size)} 
                       <span className="text-muted-foreground/50">•</span> 
                       {pdfInfo.totalPages} pages
                     </p>
                   </div>
                 </div>
-                <button
+                <button aria-label="Remove file"
                   onClick={handleRemoveFile}
                   disabled={toolState === "processing"}
-                  className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#2563EB] hover:bg-sky-500/10 transition-colors disabled:opacity-50 flex-shrink-0"
+                  className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-accent transition-colors disabled:opacity-50 flex-shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -342,7 +329,7 @@ export function ExtractPagesTool() {
               {/* Mode Tabs */}
               {toolState !== "done" && (
                 <>
-                  <div className="flex bg-muted rounded-xl p-1 border border-border">
+                  <div className="flex bg-muted rounded-lg p-1 border border-border">
                     {(
                       [
                         { id: "range", label: "Range" },
@@ -354,8 +341,8 @@ export function ExtractPagesTool() {
                         key={tab.id}
                         onClick={() => setMode(tab.id)}
                         className={cn(
-                          "flex-1 text-[11px] font-bold py-1.5 rounded-lg transition-all",
-                          mode === tab.id ? "bg-card text-[#2563EB] shadow-sm border border-border/50" : "text-muted-foreground hover:text-foreground"
+                          "flex-1 text-[14px] font-semibold py-1.5 rounded-lg transition-all",
+                          mode === tab.id ? "bg-card text-primary  border border-border/50" : "text-muted-foreground hover:text-foreground"
                         )}
                       >
                         {tab.label}
@@ -367,20 +354,20 @@ export function ExtractPagesTool() {
                   <div className="min-h-[90px]">
                     {mode === "range" && (
                       <div className="space-y-2 animate-fade-in">
-                        <label className="text-[12px] font-medium text-muted-foreground">
-                          Enter page ranges (e.g., 1-5, 8, 10-12)
+                        <label className="text-[15px] font-medium text-muted-foreground">
+                          Which pages? For example 1-5, 8, 10-12
                         </label>
-                        <input
+                        <input aria-label="Which pages? For example 1-5, 8, 10-12"
                           type="text"
                           value={rangeInput}
                           onChange={(e) => setRangeInput(e.target.value)}
                           disabled={toolState === "processing"}
                           className={cn(
-                            "w-full h-10 px-3 border rounded-lg text-[13px] focus:outline-none transition-all",
-                            rangeError ? "border-red-400 bg-red-500/10 focus:ring-1 focus:ring-red-400" : "border-border focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                            "w-full h-11 px-3 border rounded-lg text-[15px] focus:outline-none transition-all",
+                            rangeError ? "border-red-400 bg-red-500/10 focus:ring-1 focus:ring-red-400" : "border-input focus:border-primary focus:ring-1 focus:ring-primary"
                           )}
                         />
-                        {rangeError && <p className="text-[11px] text-red-500 mt-1">{rangeError}</p>}
+                        {rangeError && <p className="text-[14px] text-red-500 mt-1">{rangeError}</p>}
                       </div>
                     )}
 
@@ -390,16 +377,16 @@ export function ExtractPagesTool() {
                           {(
                             [
                               { id: "all",    label: "All" },
-                              { id: "select", label: "Select visually" },
-                              { id: "manual", label: "Manual input" },
+                              { id: "select", label: "Click pages" },
+                              { id: "manual", label: "Type numbers" },
                             ] as const
                           ).map((s) => (
                             <button
                               key={s.id}
                               onClick={() => setPagesSubMode(s.id)}
                               className={cn(
-                                "flex-1 py-1.5 rounded-lg border text-[11px] font-bold transition-all",
-                                pagesSubMode === s.id ? "bg-[#2563EB] text-white border-[#2563EB]" : "bg-card text-muted-foreground border-border hover:border-[#2563EB] hover:text-[#2563EB]"
+                                "flex-1 py-1.5 rounded-lg border text-[14px] font-semibold transition-all",
+                                pagesSubMode === s.id ? "bg-primary text-white border-primary" : "bg-card text-muted-foreground border-border hover:border-primary hover:text-primary"
                               )}
                             >
                               {s.label}
@@ -408,24 +395,24 @@ export function ExtractPagesTool() {
                         </div>
                         {pagesSubMode === "manual" && (
                           <div className="space-y-2">
-                            <input
+                            <input aria-label="Page numbers"
                               type="text"
                               value={manualInput}
                               onChange={(e) => setManualInput(e.target.value)}
                               disabled={toolState === "processing"}
                               placeholder="e.g. 1, 3, 5-8"
                               className={cn(
-                                "w-full h-10 px-3 border rounded-lg text-[13px] focus:outline-none transition-all mt-1",
-                                rangeError ? "border-red-400 bg-red-500/10" : "border-border focus:border-[#2563EB]"
+                                "w-full h-11 px-3 border rounded-lg text-[15px] focus:outline-none transition-all mt-1",
+                                rangeError ? "border-red-400 bg-red-500/10" : "border-input focus:border-primary"
                               )}
                             />
-                            {rangeError && <p className="text-[11px] text-red-500 mt-1">{rangeError}</p>}
+                            {rangeError && <p className="text-[14px] text-red-500 mt-1">{rangeError}</p>}
                           </div>
                         )}
                         {pagesSubMode === "select" && toolState === "ready" && (
-                           <div className="flex bg-muted rounded-xl p-1 border border-border">
-                             <button onClick={selectAllThumbs} className="flex-1 text-[11px] font-bold py-1.5 rounded-lg text-muted-foreground hover:bg-card transition-all">Select All</button>
-                             <button onClick={deselectAllThumbs} className="flex-1 text-[11px] font-bold py-1.5 rounded-lg text-muted-foreground hover:bg-card transition-all">Clear All</button>
+                           <div className="flex bg-muted rounded-lg p-1 border border-border">
+                             <button onClick={selectAllThumbs} className="flex-1 text-[14px] font-semibold py-1.5 rounded-lg text-muted-foreground hover:bg-card transition-all">Select all</button>
+                             <button onClick={deselectAllThumbs} className="flex-1 text-[14px] font-semibold py-1.5 rounded-lg text-muted-foreground hover:bg-card transition-all">Clear</button>
                            </div>
                         )}
                       </div>
@@ -433,19 +420,19 @@ export function ExtractPagesTool() {
 
                     {mode === "size" && (
                       <div className="space-y-2 animate-fade-in">
-                        <label className="text-[12px] font-medium text-muted-foreground">
-                          Pages per chunk
+                        <label className="text-[15px] font-medium text-muted-foreground">
+                          Pages in each new file
                         </label>
                         <div className="flex items-center gap-3">
-                          <input
+                          <input aria-label="Pages in each new file"
                             type="number"
                             min="1"
                             value={sizeInput}
                             onChange={(e) => setSizeInput(e.target.value)}
                             disabled={toolState === "processing"}
                             className={cn(
-                              "w-24 h-10 px-3 border rounded-lg text-[13px] text-center font-bold focus:outline-none transition-all",
-                              rangeError ? "border-red-400 bg-red-500/10" : "border-border focus:border-[#2563EB]"
+                              "w-24 h-11 px-3 border rounded-lg text-[15px] text-center font-semibold focus:outline-none transition-all",
+                              rangeError ? "border-red-400 bg-red-500/10" : "border-input focus:border-primary"
                             )}
                           />
                           <div className="flex flex-1 gap-1">
@@ -454,8 +441,8 @@ export function ExtractPagesTool() {
                                 key={n}
                                 onClick={() => setSizeInput(String(n))}
                                 className={cn(
-                                  "flex-1 h-10 rounded-lg border text-[12px] font-bold transition-all",
-                                  sizeInput === String(n) ? "bg-[#2563EB] text-white border-[#2563EB]" : "bg-card text-muted-foreground border-border hover:border-[#2563EB] hover:text-[#2563EB]"
+                                  "flex-1 h-10 rounded-lg border text-[15px] font-semibold transition-all",
+                                  sizeInput === String(n) ? "bg-primary text-white border-primary" : "bg-card text-muted-foreground border-border hover:border-primary hover:text-primary"
                                 )}
                               >
                                 {n}
@@ -463,23 +450,23 @@ export function ExtractPagesTool() {
                             ))}
                           </div>
                         </div>
-                        {rangeError && <p className="text-[11px] text-red-500 mt-1">{rangeError}</p>}
+                        {rangeError && <p className="text-[14px] text-red-500 mt-1">{rangeError}</p>}
                       </div>
                     )}
                   </div>
 
                   {/* Merge toggle */}
-                  <div className="flex items-center gap-3 p-3.5 bg-muted rounded-xl border border-border cursor-pointer" onClick={() => setMergeOutput((v) => !v)}>
+                  <div className="flex items-center gap-3 p-3.5 bg-muted rounded-lg border border-border cursor-pointer" onClick={() => setMergeOutput((v) => !v)}>
                     <div className={cn(
                         "w-5 h-5 rounded-md border-2 flex items-center justify-center flex-shrink-0 transition-all",
-                        mergeOutput ? "bg-[#2563EB] border-[#2563EB]" : "bg-card border-border"
+                        mergeOutput ? "bg-primary border-primary" : "bg-card border-border"
                       )}>
                       {mergeOutput && <CheckSquare className="w-3.5 h-3.5 text-white" />}
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <p className="text-[13px] font-bold text-foreground">Merge into one PDF</p>
-                      <p className="text-[11px] text-muted-foreground">
-                        {mergeOutput ? "Combine ranges into a single file" : "Save each range as separate file"}
+                      <p className="text-[15px] font-semibold text-foreground">Save as one PDF</p>
+                      <p className="text-[14px] text-muted-foreground">
+                        {mergeOutput ? "Turn off to get a separate file for each range" : "Save each range as separate file"}
                       </p>
                     </div>
                   </div>
@@ -490,46 +477,46 @@ export function ExtractPagesTool() {
               {toolState !== "done" && (
                 <div className="pt-4 border-t border-border flex-1 flex flex-col">
                   <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-[13px] font-bold text-foreground flex items-center gap-2">
+                    <h3 className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                       <Layers className="w-4 h-4 text-muted-foreground" />
                       Preview
                     </h3>
                     {!rangeError && ranges.length > 0 && (
-                      <span className="text-[11px] text-muted-foreground font-bold">
-                        <span className="text-[#2563EB]">{selectedPageCount}</span> p. / <span className="text-[#2563EB]">{outputFileCount}</span> {outputFileCount === 1 ? "file" : "files"}
+                      <span className="text-[14px] text-muted-foreground font-semibold">
+                        <span className="text-primary">{selectedPageCount}</span> p. / <span className="text-primary">{outputFileCount}</span> {outputFileCount === 1 ? "file" : "files"}
                       </span>
                     )}
                   </div>
                   
                   <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar space-y-2 max-h-[200px]">
                     {!pdfInfo || toolState === "loading_thumbnails" ? (
-                      <p className="text-[12px] text-muted-foreground text-center mt-4">Loading…</p>
+                      <p className="text-[15px] text-muted-foreground text-center mt-4">Loading…</p>
                     ) : rangeError ? (
-                      <p className="text-[12px] text-muted-foreground text-center mt-4 font-medium">Fix errors above to see preview</p>
+                      <p className="text-[15px] text-muted-foreground text-center mt-4 font-medium">Check the page numbers above</p>
                     ) : ranges.length === 0 ? (
-                      <p className="text-[12px] text-muted-foreground text-center mt-4">No ranges selected</p>
+                      <p className="text-[15px] text-muted-foreground text-center mt-4">No pages chosen yet</p>
                     ) : mergeOutput ? (
-                      <div className="flex items-center justify-between p-2.5 bg-sky-500/10 border border-sky-500/25 rounded-lg">
+                      <div className="flex items-center justify-between p-2.5 bg-accent border border-primary/30 rounded-lg">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 bg-[#2563EB] rounded-md flex items-center justify-center">
+                          <div className="w-7 h-7 bg-primary rounded-md flex items-center justify-center">
                             <FileOutput className="w-3.5 h-3.5 text-white" />
                           </div>
-                          <span className="text-[12px] font-bold text-foreground">Merged PDF</span>
+                          <span className="text-[15px] font-semibold text-foreground">One PDF</span>
                         </div>
-                        <span className="text-[11px] text-[#2563EB] font-bold bg-[#DBEAFE] px-2 py-0.5 rounded-full">
+                        <span className="text-[14px] text-primary font-semibold bg-[#DBEAFE] px-2 py-0.5 rounded-full">
                           {selectedPageCount} p.
                         </span>
                       </div>
                     ) : (
                       ranges.map((r, i) => (
-                        <div key={i} className="flex items-center justify-between p-2.5 bg-card border border-border rounded-lg shadow-sm">
+                        <div key={i} className="flex items-center justify-between p-2.5 bg-card border border-border rounded-lg ">
                           <div className="flex items-center gap-2.5">
                             <div className="w-6 h-6 bg-muted rounded flex items-center justify-center">
                               <FileOutput className="w-3.5 h-3.5 text-muted-foreground" />
                             </div>
-                            <span className="text-[12px] font-bold text-foreground">File {i + 1}</span>
+                            <span className="text-[15px] font-semibold text-foreground">File {i + 1}</span>
                           </div>
-                          <span className="text-[10px] text-muted-foreground font-bold bg-muted px-2 py-0.5 rounded-full border border-border/50">
+                          <span className="text-[13px] text-muted-foreground font-semibold bg-muted px-2 py-0.5 rounded-full border border-border/50">
                             {r.start === r.end ? `p. ${r.start}` : `p. ${r.start}–${r.end}`}
                           </span>
                         </div>
@@ -545,69 +532,62 @@ export function ExtractPagesTool() {
 
       {/* ── Right Panel: Canvas & Action Bar ───────────────────────────────── */}
       <div 
-         className="flex-1 flex flex-col relative min-h-0 h-full bg-muted"
+         className="ws-main"
          onDrop={handleDrop}
          onDragOver={handleDragOver}
          onDragLeave={handleDragLeave}
       >
         {isDragOver && (
-          <div className="absolute inset-0 z-50 bg-[#2563EB]/5 backdrop-blur-[2px] border-4 border-dashed border-[#2563EB] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-sky-500/25">
-              <Upload className="w-8 h-8 text-[#2563EB] mb-2 animate-bounce" />
-              <p className="text-[15px] font-bold text-foreground">Drop PDF here</p>
+          <div className="absolute inset-0 z-50 bg-accent border-4 border-dashed border-primary m-4 rounded-2xl flex items-center justify-center pointer-events-none">
+            <div className="bg-card px-6 py-4 rounded-lg flex flex-col items-center border border-primary/30">
+              <Upload className="w-8 h-8 text-primary mb-2 " />
+              <p className="text-[17px] font-semibold text-foreground">Drop PDF here</p>
             </div>
           </div>
         )}
 
         {/* Canvas Area */}
-        <div className="flex-1 overflow-y-auto p-6 md:p-10 relative custom-scrollbar">
+        <div className="ws-canvas custom-scrollbar p-6 md:p-10">
            
            {!pdfInfo ? (
               <div className="absolute inset-0 flex items-center justify-center">
-                 <button 
-                   onClick={() => inputRef.current?.click()}
-                   className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#2563EB] hover:bg-card/50 transition-all cursor-pointer group"
-                 >
-                    <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
-                    <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF to extract pages</h3>
-                    <p className="text-[14px] text-muted-foreground">Drag & drop your file anywhere in this space</p>
-                 </button>
+                 <StartButton onClick={() => inputRef.current?.click()} title="Choose a PDF to copy pages from" />
               </div>
            ) : toolState === "done" ? (
              <div className="max-w-3xl mx-auto py-10 space-y-6">
-                <div className="bg-card p-8 rounded-2xl border border-border shadow-sm text-center">
-                   <div className="w-16 h-16 rounded-full bg-[#DCFCE7] flex items-center justify-center mx-auto mb-4">
-                     <CheckCircle2 className="w-8 h-8 text-[#16A34A]" />
+                <div className="bg-card p-8 rounded-2xl border border-border text-center">
+                   <div className="w-16 h-16 rounded-full bg-success-soft flex items-center justify-center mx-auto mb-4">
+                     <CheckCircle2 className="w-8 h-8 text-success" />
                    </div>
-                   <h2 className="text-[24px] font-bold text-foreground mb-2">Extraction Complete!</h2>
-                   <p className="text-muted-foreground text-[14px] mb-6">Generated {results.length} {results.length === 1 ? "file" : "files"} · {selectedPageCount} pages extracted</p>
+                   <h2 className="text-[24px] font-semibold text-foreground mb-2">Your pages are ready</h2>
+                   <p className="text-muted-foreground text-[16px] mb-6">Generated {results.length} {results.length === 1 ? "file" : "files"} · {selectedPageCount} pages extracted</p>
                    
                    {results.length > 1 && (
                      <button
                        onClick={handleDownloadAll}
-                       className="h-11 px-6 bg-primary hover:bg-bloom-600 text-white rounded-xl font-bold text-[14px] transition-all shadow-md mx-auto flex items-center gap-2"
+                       className="h-11 px-6 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-[16px] transition-all mx-auto flex items-center gap-2"
                      >
                        <Download className="w-4 h-4" />
-                       Download All Files
+                       Download all
                      </button>
                    )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {results.map((res, i) => (
-                    <div key={i} className="bg-card p-4 rounded-xl border border-border shadow-sm flex items-center justify-between">
+                    <div key={i} className="bg-card p-4 rounded-lg border border-border flex items-center justify-between">
                        <div className="flex items-center gap-3 min-w-0">
-                         <div className="w-10 h-10 bg-sky-500/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                           <FileOutput className="w-5 h-5 text-[#2563EB]" />
+                         <div className="w-10 h-10 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                           <FileOutput className="w-5 h-5 text-primary" />
                          </div>
                          <div className="min-w-0">
-                           <p className="text-[13px] font-bold text-foreground truncate">{res.name}</p>
-                           <p className="text-[11px] text-muted-foreground font-medium">{res.pageCount} p. · {formatFileSize(res.bytes.byteLength)}</p>
+                           <p className="text-[15px] font-semibold text-foreground truncate">{res.name}</p>
+                           <p className="text-[14px] text-muted-foreground font-medium">{res.pageCount} p. · {formatFileSize(res.bytes.byteLength)}</p>
                          </div>
                        </div>
-                       <button
+                       <button aria-label="Download this file"
                          onClick={() => downloadFile(res.bytes, res.name)}
-                         className="w-8 h-8 rounded-lg bg-muted hover:bg-[#2563EB] hover:text-white text-muted-foreground flex items-center justify-center transition-colors flex-shrink-0 ml-2"
+                         className="w-8 h-8 rounded-lg bg-muted hover:bg-primary hover:text-white text-muted-foreground flex items-center justify-center transition-colors flex-shrink-0 ml-2"
                        >
                          <Download className="w-4 h-4" />
                        </button>
@@ -617,7 +597,7 @@ export function ExtractPagesTool() {
              </div>
            ) : (
              <div 
-               className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 max-w-6xl mx-auto py-4"
+               className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-4 sm:gap-6"
                style={{ transform: `scale(${zoom / 100})`, transformOrigin: "top left", transition: "transform 0.2s ease" }}
              >
                 {thumbnails.map((thumb) => {
@@ -626,21 +606,21 @@ export function ExtractPagesTool() {
                   return (
                     <div
                       key={thumb.index}
-                      role={isInteractiveSelect ? "checkbox" : "img"}
+                      role={isInteractiveSelect ? "checkbox" : undefined}
                       aria-checked={isInteractiveSelect ? isSelected : undefined}
                       tabIndex={isInteractiveSelect ? 0 : -1}
                       onClick={() => isInteractiveSelect && toggleThumb(thumb.index)}
                       className={cn(
-                        "relative flex flex-col group transition-all duration-200 rounded-xl overflow-hidden",
+                        "relative flex flex-col group transition-all duration-200 rounded-lg overflow-hidden",
                         isInteractiveSelect && "cursor-pointer"
                       )}
                     >
                       <div className={cn(
-                        "relative aspect-[1/1.4] bg-card rounded-xl shadow-sm overflow-hidden transition-all border-2",
+                        "relative aspect-[1/1.4] bg-card rounded-lg  overflow-hidden transition-all border-2",
                         isSelected 
-                          ? "border-[#2563EB] ring-2 ring-[#2563EB]/20 shadow-[0_4px_16px_rgba(37,99,235,0.15)]" 
+                          ? "border-primary ring-2 ring-primary/20 " 
                           : "border-border",
-                        isInteractiveSelect && !isSelected && "hover:border-[#2563EB]/50 hover:shadow-md"
+                        isInteractiveSelect && !isSelected && "hover:border-primary/50 "
                       )}>
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -654,22 +634,22 @@ export function ExtractPagesTool() {
                         />
 
                         {isSelected && (
-                          <div className="absolute top-2 right-2 w-6 h-6 bg-[#2563EB] rounded-md flex items-center justify-center shadow-md animate-scale-in">
+                          <div className="absolute top-2 right-2 w-6 h-6 bg-primary rounded-md flex items-center justify-center animate-scale-in">
                             <CheckSquare className="w-4 h-4 text-white" />
                           </div>
                         )}
 
                         {!isSelected && isInteractiveSelect && (
-                          <div className="absolute inset-0 bg-[#2563EB]/5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                          <div className="absolute inset-0 bg-accent [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity" />
                         )}
                       </div>
 
                       <div className="py-2 text-center">
                         <span
                           className={cn(
-                            "text-[12px] font-bold px-2 py-0.5 rounded-full transition-colors",
+                            "text-[15px] font-semibold px-2 py-0.5 rounded-full transition-colors",
                             isSelected
-                              ? "bg-sky-500/10 text-[#2563EB]"
+                              ? "bg-accent text-primary"
                               : "bg-muted text-muted-foreground",
                             isInteractiveSelect && !isSelected && "group-hover:bg-border group-hover:text-foreground"
                           )}
@@ -687,8 +667,8 @@ export function ExtractPagesTool() {
                   Array.from({
                     length: Math.min((pdfInfo?.totalPages ?? 0) - loadedCount, 6),
                   }).map((_, i) => (
-                    <div key={`skel-${i}`} className="flex flex-col gap-2 rounded-xl">
-                      <div className="relative aspect-[1/1.4] bg-border rounded-xl shadow-sm overflow-hidden animate-pulse" />
+                    <div key={`skel-${i}`} className="flex flex-col gap-2 rounded-lg">
+                      <div className="relative aspect-[1/1.4] bg-border rounded-lg overflow-hidden animate-pulse" />
                       <div className="py-2 flex justify-center">
                         <div className="w-12 h-5 bg-border rounded-full animate-pulse" />
                       </div>
@@ -699,15 +679,15 @@ export function ExtractPagesTool() {
         </div>
 
         {/* Sticky Action Bar */}
-        <div className="bg-card border-t border-border h-[80px] px-6 flex items-center justify-between flex-shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.02)] z-30 relative">
+        <div className="ws-bar">
           
           {errorMessage && toolState === "error" && (
-            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-primary/10 rounded-xl border border-[#E8607A]/20 shadow-lg animate-slide-up max-w-sm">
-              <AlertCircle className="w-5 h-5 text-[#E8607A] flex-shrink-0" />
-              <p className="text-[12px] font-semibold text-foreground leading-tight">
+            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-accent rounded-lg border border-primary/20 animate-slide-up max-w-sm">
+              <AlertCircle className="w-5 h-5 text-primary flex-shrink-0" />
+              <p className="text-[15px] font-semibold text-foreground leading-tight">
                 {errorMessage}
               </p>
-              <button onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]">
+              <button aria-label="Close message" onClick={handleDismissError} className="p-1 hover:bg-primary/20 rounded-lg text-primary">
                  <X className="w-4 h-4" />
               </button>
             </div>
@@ -717,14 +697,14 @@ export function ExtractPagesTool() {
           <div className="flex items-center gap-3">
              {pdfInfo && toolState !== "done" && (
                <div className="hidden sm:flex items-center bg-muted border border-border rounded-lg p-1">
-                  <button 
+                  <button aria-label="Zoom out" 
                     onClick={() => setZoom(Math.max(50, zoom - 10))}
                     className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card rounded-md transition-all"
                   >
                     <ZoomOut className="w-4 h-4" />
                   </button>
-                  <span className="text-[12px] font-bold text-foreground w-12 text-center tabular-nums">{zoom}%</span>
-                  <button 
+                  <span className="text-[15px] font-semibold text-foreground w-12 text-center tabular-nums">{zoom}%</span>
+                  <button aria-label="Zoom in" 
                     onClick={() => setZoom(Math.min(200, zoom + 10))}
                     className="w-8 h-8 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-card rounded-md transition-all"
                   >
@@ -739,7 +719,7 @@ export function ExtractPagesTool() {
             {toolState === "done" ? (
               <button
                 onClick={handleReset}
-                className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-xl font-bold text-[14px] transition-colors flex items-center gap-2 w-full sm:w-auto justify-center"
+                className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-lg font-semibold text-[16px] transition-colors flex items-center gap-2 w-full sm:w-auto justify-center"
               >
                 <RefreshCw className="w-4 h-4" />
                 Start over
@@ -749,12 +729,12 @@ export function ExtractPagesTool() {
                 onClick={handleExtract}
                 disabled={!canProcess}
                 className={cn(
-                  "flex-1 sm:flex-none h-11 px-8 rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-all w-full sm:w-auto",
+                  "flex-1 sm:flex-none h-11 px-8 rounded-lg font-semibold text-[16px] flex items-center justify-center gap-2 transition-all w-full sm:w-auto",
                   toolState === "processing"
-                    ? "bg-[#2563EB]/80 text-white cursor-wait"
+                    ? "bg-primary/80 text-white cursor-wait"
                     : !canProcess
                     ? "bg-muted text-muted-foreground cursor-not-allowed border border-border"
-                    : "bg-primary hover:bg-bloom-600 text-white shadow-md active:scale-[0.98]"
+                    : "bg-primary hover:bg-primary-hover text-white  "
                 )}
               >
                 {toolState === "processing" ? (

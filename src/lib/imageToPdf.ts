@@ -21,8 +21,8 @@ export const ACCEPTED_EXTENSIONS = [
   ".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp",
 ];
 
-/** 50 MB per file */
-export const MAX_IMAGE_SIZE_BYTES = 50 * 1024 * 1024;
+/** 100 MB per file */
+export const MAX_IMAGE_SIZE_BYTES = 100 * 1024 * 1024;
 
 /** Maximum images per conversion */
 export const MAX_IMAGE_COUNT = 30;
@@ -157,7 +157,7 @@ export function validateImageFile(file: File): string | null {
     return `"${file.name}" is not a supported image type. Use JPG, PNG, WebP, GIF, or BMP.`;
   }
   if (file.size > MAX_IMAGE_SIZE_BYTES) {
-    return `"${file.name}" is too large. Maximum file size is 50 MB.`;
+    return `"${file.name}" is too large. Maximum file size is 100 MB.`;
   }
   return null;
 }

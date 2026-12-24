@@ -6,7 +6,7 @@ import { pdfToDocx, pdfToPptx, pdfToXlsx } from "@/lib/pdfConvert";
 import { baseName } from "@/lib/fileUtils";
 import {
   FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, useJob, PanelIntro,
+  Segmented, Stage, Toggle, UploadZone, Workspace, useJob,
 } from "./kit";
 
 type Target = "word" | "excel" | "powerpoint";
@@ -68,6 +68,7 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -92,7 +93,6 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a PDF to begin." />}
           {file && (
             <>
               <FileRow name={file.name} size={file.size} meta={pages ? `${pages} pages` : undefined} onRemove={job.status === "working" ? undefined : reset} />

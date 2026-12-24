@@ -1,24 +1,14 @@
 import { notFound } from "next/navigation";
-import { Lotus, Sparkle, Squiggle } from "@/components/art/Doodles";
 import type { Metadata } from "next";
 import Link from "next/link";
-import {
-  Calendar,
-  Clock,
-  User,
-  Tag,
-  ArrowLeft,
-  ArrowRight,
-  Wrench,
-  BookOpen,
-  ChevronRight,
-} from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { ToolIcon } from "@/components/icons/ToolIcons";
 import {
   blogPosts,
   getBlogPostBySlug,
   getRelatedPosts,
 } from "@/lib/blogPosts";
-import { getToolBySlug } from "@/lib/tools";
+import { getToolBySlug, getToolUrl } from "@/lib/tools";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -135,7 +125,12 @@ export default async function BlogPostPage({ params }: Props) {
   function renderMarkdown(md: string): string {
     const lines = md.trim().split("\n");
     let html = "";
-    let inList = false;
+    let list: "" | "ul" | "ol" = "";
+    const listType = (l: string) => (/^[-*]\s/.test(l.trim()) ? "ul" : /^\d+\.\s/.test(l.trim()) ? "ol" : "");
+    const closeList = () => {
+      if (list) html += `</${list}>`;
+      list = "";
+    };
     let inTable = false;
     let tableHeaders = false;
 
@@ -144,10 +139,9 @@ export default async function BlogPostPage({ params }: Props) {
 
       // Skip empty lines
       if (line.trim() === "") {
-        if (inList) {
-          html += "</ul>";
-          inList = false;
-        }
+        // Items separated by blank lines are still one list.
+        const next = lines.slice(i + 1).find((l) => l.trim() !== "");
+        if (list && listType(next ?? "") !== list) closeList();
         if (inTable) {
           html += "</tbody></table></div>";
           inTable = false;
@@ -171,17 +165,17 @@ export default async function BlogPostPage({ params }: Props) {
         if (!inTable) {
           inTable = true;
           tableHeaders = true;
-          html += `<div class="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-sm my-6"><table class="w-full text-left text-sm border-collapse"><thead><tr class="border-b border-border bg-muted/40">`;
+          html += `<div style="overflow-x:auto;margin:1.5em 0"><table><thead><tr>`;
           cells.forEach(
             (cell) =>
-              (html += `<th class="p-4 font-semibold text-foreground">${inlineFormat(cell)}</th>`)
+              (html += `<th>${inlineFormat(cell)}</th>`)
           );
-          html += `</tr></thead><tbody class="divide-y divide-border/60">`;
+          html += `</tr></thead><tbody>`;
         } else {
           html += `<tr>`;
           cells.forEach(
             (cell) =>
-              (html += `<td class="p-4 text-muted-foreground">${inlineFormat(cell)}</td>`)
+              (html += `<td>${inlineFormat(cell)}</td>`)
           );
           html += `</tr>`;
         }
@@ -193,58 +187,39 @@ export default async function BlogPostPage({ params }: Props) {
 
       // Headings
       if (line.startsWith("### ")) {
-        if (inList) {
-          html += "</ul>";
-          inList = false;
-        }
-        html += `<h3 class="text-[20px] font-bold text-foreground mt-10 mb-3 tracking-tight">${inlineFormat(line.slice(4))}</h3>`;
+        closeList();
+        html += `<h3>${inlineFormat(line.slice(4))}</h3>`;
         continue;
       }
       if (line.startsWith("## ")) {
-        if (inList) {
-          html += "</ul>";
-          inList = false;
-        }
-        html += `<h2 class="text-[24px] sm:text-[28px] font-bold text-foreground mt-14 mb-4 tracking-tight">${inlineFormat(line.slice(3))}</h2>`;
+        closeList();
+        html += `<h2>${inlineFormat(line.slice(3))}</h2>`;
         continue;
       }
 
-      // Unordered list
-      if (/^[-*]\s/.test(line.trim())) {
-        if (!inList) {
-          html += `<ul class="list-disc pl-6 space-y-2 my-4">`;
-          inList = true;
+      const type = listType(line);
+      if (type) {
+        if (type !== list) {
+          closeList();
+          html += `<${type}>`;
+          list = type;
         }
-        html += `<li class="text-[15px] text-muted-foreground leading-relaxed">${inlineFormat(line.trim().slice(2))}</li>`;
+        html += `<li>${inlineFormat(line.trim().replace(/^([-*]|\d+\.)\s/, ""))}</li>`;
         continue;
       }
-
-      // Ordered list
-      if (/^\d+\.\s/.test(line.trim())) {
-        if (!inList) {
-          html += `<ul class="list-decimal pl-6 space-y-2 my-4">`;
-          inList = true;
-        }
-        html += `<li class="text-[15px] text-muted-foreground leading-relaxed">${inlineFormat(line.trim().replace(/^\d+\.\s/, ""))}</li>`;
-        continue;
-      }
-
-      if (inList) {
-        html += "</ul>";
-        inList = false;
-      }
+      closeList();
 
       // Blockquote lines starting with **Q: or > 
       if (line.trim().startsWith(">")) {
-        html += `<blockquote class="border-l-4 border-primary/30 pl-4 py-1 my-4 text-[15px] text-muted-foreground italic">${inlineFormat(line.trim().slice(1).trim())}</blockquote>`;
+        html += `<blockquote>${inlineFormat(line.trim().slice(1).trim())}</blockquote>`;
         continue;
       }
 
       // Regular paragraph
-      html += `<p class="text-[15px] text-muted-foreground leading-relaxed mb-4">${inlineFormat(line.trim())}</p>`;
+      html += `<p>${inlineFormat(line.trim())}</p>`;
     }
 
-    if (inList) html += "</ul>";
+    closeList();
     if (inTable) html += "</tbody></table></div>";
 
     return html;
@@ -256,20 +231,20 @@ export default async function BlogPostPage({ params }: Props) {
     // Bold
     text = text.replace(
       /\*\*(.+?)\*\*/g,
-      '<strong class="text-foreground font-semibold">$1</strong>'
+      '<strong>$1</strong>'
     );
     // Inline code
     text = text.replace(
       /`(.+?)`/g,
-      '<code class="bg-muted px-1.5 py-0.5 rounded text-[13px] font-mono text-foreground">$1</code>'
+      '<code>$1</code>'
     );
     // Italic
     text = text.replace(/(^|[\s(])[*_]([^*_\s][^*_]*?)[*_](?=[\s).,;:!?]|$)/g, "$1<em>$2</em>");
     // Links (internal links stay in the same tab)
     text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, label: string, href: string) =>
       href.startsWith("/")
-        ? `<a href="${href}" class="text-primary font-semibold hover:underline">${label}</a>`
-        : `<a href="${href}" class="text-primary font-semibold hover:underline" target="_blank" rel="noopener noreferrer">${label}</a>`
+        ? `<a href="${href}">${label}</a>`
+        : `<a href="${href}" target="_blank" rel="noopener noreferrer">${label}</a>`
     );
     return text;
   }
@@ -287,172 +262,51 @@ export default async function BlogPostPage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
       />
 
-      <div className="min-h-screen bg-background text-foreground">
-        {/* ═══ HERO ═══ */}
-        <section className="relative overflow-hidden border-b border-border/70 pt-8 pb-12 sm:pt-12 sm:pb-16">
-          <div aria-hidden className="absolute inset-0 bg-paper opacity-60 [mask-image:radial-gradient(ellipse_at_top,black_25%,transparent_75%)]" />
-          <div aria-hidden className="absolute -top-40 right-[-10%] w-[480px] h-[480px] rounded-full bg-primary/10 blur-[110px]" />
-          <Sparkle size={24} className="absolute top-12 right-[12%] text-primary/50 hidden md:block animate-wiggle" />
-          <Lotus size={90} className="absolute bottom-4 right-[6%] text-primary/15 hidden md:block" />
+      <div className="wrap max-w-[820px] pb-20 pt-10 sm:pt-14">
+        <Link href="/blog" className="inline-flex items-center gap-2 text-[16px] text-muted-foreground hover:text-foreground hover:underline underline-offset-4">
+          <ArrowLeft className="h-4 w-4" aria-hidden /> All guides
+        </Link>
+        <h1 className="mt-6 text-[2.125rem] font-bold leading-[1.15] tracking-[-0.02em] sm:text-[2.75rem]">{post.title}</h1>
+        <p className="lede mt-4">{post.description}</p>
+        <p className="mt-5 text-[16px] text-muted-foreground">
+          {post.author}, {new Date(post.date).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" })}. {post.readTime}.
+        </p>
 
-          <div className="relative max-w-4xl mx-auto px-4 sm:px-6">
-            {/* Breadcrumbs */}
-            <nav className="flex items-center gap-1.5 text-[12px] text-muted-foreground mb-6">
-              <Link href="/" className="hover:text-primary transition-colors">
-                Home
-              </Link>
-              <ChevronRight className="w-3 h-3" />
-              <Link
-                href="/blog"
-                className="hover:text-primary transition-colors"
-              >
-                Blog
-              </Link>
-              <ChevronRight className="w-3 h-3" />
-              <span className="text-foreground font-medium truncate max-w-[200px]">
-                {post.title}
-              </span>
-            </nav>
+        <article className="prose-bloom mt-10 border-t border-border pt-10" dangerouslySetInnerHTML={{ __html: contentHtml }} />
 
-            {/* Meta */}
-            <div className="flex flex-wrap items-center gap-3 mb-5">
-              <span className="text-[11px] font-bold uppercase bg-primary/10 text-primary border border-primary/20 px-3 py-1 rounded-full">
-                {post.category}
-              </span>
-              <span className="text-[12px] text-muted-foreground flex items-center gap-1">
-                <Calendar className="w-3 h-3" />
-                {new Date(post.date).toLocaleDateString("en-US", {
-                  year: "numeric",
-                  month: "long",
-                  day: "numeric",
-                })}
-              </span>
-              <span className="text-[12px] text-muted-foreground flex items-center gap-1">
-                <Clock className="w-3 h-3" />
-                {post.readTime}
-              </span>
-              <span className="text-[12px] text-muted-foreground flex items-center gap-1">
-                <User className="w-3 h-3" />
-                {post.author}
-              </span>
-            </div>
-
-            {/* Title */}
-            <h1 className="text-[32px] sm:text-[44px] font-extrabold text-foreground leading-[1.12] tracking-tight mb-5">
-              {post.title}
-            </h1>
-            <Squiggle width={96} height={12} strokeWidth={2.5} className="text-primary mb-5" />
-
-            {/* Description */}
-            <p className="text-[17px] text-muted-foreground leading-relaxed max-w-3xl">
-              {post.description}
-            </p>
-          </div>
-        </section>
-
-        {/* ═══ ARTICLE BODY ═══ */}
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
-          {/* Markdown content */}
-          <article
-            className="prose-bloom"
-            dangerouslySetInnerHTML={{ __html: contentHtml }}
-          />
-
-          {/* Tags */}
-          <div className="mt-14 pt-8 border-t border-border">
-            <div className="flex items-center gap-2 mb-3">
-              <Tag className="w-4 h-4 text-muted-foreground" />
-              <span className="text-[12px] font-bold text-muted-foreground uppercase tracking-wider">
-                Tags
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {post.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="text-[12px] font-medium px-3 py-1 rounded-full bg-muted text-muted-foreground border border-border"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          {/* Related Tools */}
-          {relatedToolObjects.length > 0 && (
-            <div className="mt-12 bg-card border border-border/80 rounded-2xl p-6 sm:p-8">
-              <div className="flex items-center gap-2 mb-5">
-                <Wrench className="w-4 h-4 text-primary" />
-                <h3 className="text-[16px] font-bold text-foreground">
-                  Try These Related Tools
-                </h3>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {relatedToolObjects.map((tool) =>
-                  tool ? (
-                    <Link
-                      key={tool.slug}
-                      href={`/tools/${tool.slug}`}
-                      className="group flex items-center gap-3 p-4 bg-muted/50 rounded-xl hover:bg-primary/5 border border-border/60 hover:border-primary/30 transition-all"
-                    >
-                      <div className="flex-1">
-                        <p className="text-[14px] font-bold text-foreground group-hover:text-primary transition-colors">
-                          {tool.name}
-                        </p>
-                        <p className="text-[12px] text-muted-foreground line-clamp-1">
-                          {tool.description}
-                        </p>
-                      </div>
-                      <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
-                    </Link>
-                  ) : null
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* Related Articles */}
-          {relatedPosts.length > 0 && (
-            <div className="mt-12">
-              <div className="flex items-center gap-2 mb-6">
-                <BookOpen className="w-4 h-4 text-primary" />
-                <h3 className="text-[16px] font-bold text-foreground">
-                  Related Articles
-                </h3>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {relatedPosts.map((rp) => (
-                  <Link
-                    key={rp.slug}
-                    href={`/blog/${rp.slug}`}
-                    className="group bg-card border border-border/80 rounded-xl p-5 hover:shadow-md hover:border-primary/20 transition-all"
-                  >
-                    <span className="text-[10px] font-bold uppercase text-muted-foreground bg-muted px-2 py-0.5 rounded-full">
-                      {rp.category}
+        {relatedToolObjects.length > 0 && (
+          <section className="mt-14 border-t border-border pt-8">
+            <h2 className="h3">Tools mentioned here</h2>
+            <ul className="mt-3 grid gap-x-8 sm:grid-cols-2">
+              {relatedToolObjects.map((tool) => tool && (
+                <li key={tool.slug}>
+                  <Link href={getToolUrl(tool.slug)} className="-mx-3 flex items-center gap-4 rounded-xl p-3 hover:bg-muted">
+                    <ToolIcon slug={tool.slug} size={40} />
+                    <span>
+                      <span className="block font-semibold leading-snug">{tool.name}</span>
+                      <span className="block text-[15px] leading-snug text-muted-foreground">{tool.description}</span>
                     </span>
-                    <h4 className="text-[14px] font-bold text-foreground mt-3 mb-2 leading-snug group-hover:text-primary transition-colors line-clamp-2">
-                      {rp.title}
-                    </h4>
-                    <p className="text-[12px] text-muted-foreground line-clamp-2">
-                      {rp.description}
-                    </p>
                   </Link>
-                ))}
-              </div>
-            </div>
-          )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
-          {/* Back to blog */}
-          <div className="mt-12 flex justify-center">
-            <Link
-              href="/blog"
-              className="inline-flex items-center gap-2 text-primary font-bold text-[14px] hover:underline"
-            >
-              <ArrowLeft className="w-4 h-4" />
-              Back to All Articles
-            </Link>
-          </div>
-        </div>
+        {relatedPosts.length > 0 && (
+          <section className="mt-12 border-t border-border pt-8">
+            <h2 className="h3">Read next</h2>
+            <ul className="mt-2">
+              {relatedPosts.map((rp) => (
+                <li key={rp.slug}>
+                  <Link href={`/blog/${rp.slug}`} className="block py-2 text-[18px] font-semibold text-primary hover:underline underline-offset-4">
+                    {rp.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </>
   );

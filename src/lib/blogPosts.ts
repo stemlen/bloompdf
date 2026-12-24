@@ -107,7 +107,7 @@ You can add files in two ways:
 - **Drag and drop**: Simply drag your PDF files from your file explorer into the upload area
 - **Click to browse**: Click the upload area to open your system's file picker
 
-BloomPDF supports merging up to 20 PDF files at once, with no individual file size limits.
+BloomPDF supports merging up to 20 PDF files at once, up to 100 MB each.
 
 ### Step 3: Arrange File Order
 
@@ -129,7 +129,7 @@ BloomPDF preserves existing bookmarks (outlines) from source PDFs in the merged 
 
 ### Large File Considerations
 
-While BloomPDF has no hard file size limit, extremely large merges (e.g., combining 20 files of 100+ MB each) will consume significant browser memory. For such cases, consider merging in smaller batches.
+BloomPDF opens files up to 100 MB each. Very large merges (e.g., combining 20 files close to that size) will consume significant browser memory. For such cases, consider merging in smaller batches.
 
 ## Frequently Asked Questions
 

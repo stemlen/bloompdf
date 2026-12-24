@@ -6,7 +6,7 @@ import { pdfToImages } from "@/lib/pdfConvert";
 import { parsePageRange } from "@/lib/fileUtils";
 import {
   FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, RangeField, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob, PanelIntro,
+  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob,
 } from "./kit";
 
 export function PdfToImageTool() {
@@ -51,6 +51,7 @@ export function PdfToImageTool() {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -75,7 +76,6 @@ export function PdfToImageTool() {
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a PDF to export its pages." />}
           {file && (
             <>
               <FileRow name={file.name} size={file.size} meta={pages ? `${pages} pages` : "Reading…"} onRemove={job.status === "working" ? undefined : reset} />
@@ -94,7 +94,7 @@ export function PdfToImageTool() {
                   </Section>
                   <Section label="Resolution">
                     <Segmented value={dpi} onChange={setDpi} cols={4} options={[{ value: 72, label: "72" }, { value: 150, label: "150" }, { value: 220, label: "220" }, { value: 300, label: "300" }]} />
-                    <p className="text-[11px] text-muted-foreground">DPI — 150 is great for screens, 300 for print.</p>
+                    <p className="text-[14px] text-muted-foreground">DPI — 150 is great for screens, 300 for print.</p>
                   </Section>
                   {format === "jpg" && <RangeField label="JPG quality" value={quality} onChange={setQuality} min={40} max={100} step={5} format={(v) => `${v}%`} />}
                   <Section label="Pages">
@@ -102,7 +102,7 @@ export function PdfToImageTool() {
                     {scope === "custom" && (
                       <input value={range} onChange={(e) => setRange(e.target.value)} placeholder="e.g. 1-3, 5, 8-" aria-label="Page range" className={inputClass} />
                     )}
-                    {scope === "custom" && <p className="text-[11px] text-muted-foreground">Tip: click thumbnails to pick pages.</p>}
+                    {scope === "custom" && <p className="text-[14px] text-muted-foreground">Tip: click thumbnails to pick pages.</p>}
                   </Section>
                   <Toggle checked={zip} onChange={setZip} label="Bundle as ZIP" description="One download for all images." />
                   {job.status === "working" && <ProgressCard pct={job.progress} stage={job.stage} />}

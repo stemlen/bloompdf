@@ -7,7 +7,7 @@ import { renderFixedPagesToPdf, type FixedPage } from "@/lib/htmlRender";
 import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
 import {
   FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ReadyCard, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, useJob, PanelIntro,
+  Segmented, Stage, Toggle, UploadZone, Workspace, useJob,
 } from "./kit";
 
 export function PptxToPdfTool() {
@@ -46,6 +46,7 @@ export function PptxToPdfTool() {
 
   return (
     <Workspace
+      empty={!file}
       main={
         <Stage>
           {!file ? (
@@ -72,7 +73,6 @@ export function PptxToPdfTool() {
             ) : undefined
           }
         >
-          {!file && <PanelIntro hint="Upload a .pptx file to begin." />}
           {file && (
             <>
               <FileRow name={file.name} size={file.size} onRemove={job.status === "working" ? undefined : reset} />

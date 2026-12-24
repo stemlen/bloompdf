@@ -375,7 +375,7 @@ export async function compressPDF(
 
   onProgress(level === "target" ? 52 : 90, "Writing compressed PDF");
   let best = await doc.save({ useObjectStreams: true });
-  let modeUsed = imagesOptimized > 0 ? `Optimized ${imagesOptimized} image${imagesOptimized === 1 ? "" : "s"} + structure` : "Structural optimization";
+  let modeUsed = imagesOptimized > 0 ? `${imagesOptimized} picture${imagesOptimized === 1 ? " was" : "s were"} made smaller. The text is untouched.` : "Hidden extras were removed. Text and pictures are untouched.";
   let warningMessage: string | undefined;
 
   if (level === "target" && targetSizeKb && best.byteLength > targetSizeKb * 1024) {
@@ -386,7 +386,7 @@ export async function compressPDF(
       const candidate = await rasterize(original, dpi, q, onProgress, 52 + span * i, 52 + span * (i + 1));
       if (candidate.byteLength < best.byteLength) {
         best = candidate;
-        modeUsed = `Pages flattened to images at ${dpi} DPI`;
+        modeUsed = "Pages were saved as pictures to reach your size.";
         warningMessage = "To reach your target size, pages were converted to images, so text is no longer selectable.";
       }
       if (best.byteLength <= targetSizeKb * 1024) break;
@@ -399,7 +399,7 @@ export async function compressPDF(
   // Never hand back something bigger than what came in.
   if (best.byteLength >= originalSize) {
     best = original;
-    modeUsed = "Already optimized";
+    modeUsed = "There was nothing left to remove.";
     warningMessage = warningMessage ?? "This PDF is already well compressed — we couldn't make it any smaller without hurting quality.";
   }
 

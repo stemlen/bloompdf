@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Caveat, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { TopNav } from "@/components/layout/TopNav";
 import { Footer } from "@/components/layout/Footer";
@@ -81,8 +81,18 @@ export const metadata: Metadata = {
   },
 };
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
-const caveat = Caveat({ subsets: ["latin"], variable: "--font-hand", weight: ["500", "700"], display: "swap" });
+/**
+ * Atkinson Hyperlegible Next, drawn by the Braille Institute so letters stay
+ * easy to tell apart for people with low vision. Self-hosted.
+ */
+const sans = localFont({
+  src: [
+    { path: "../fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2", weight: "200 800", style: "normal" },
+    { path: "../fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2", weight: "200 800", style: "italic" },
+  ],
+  variable: "--font-sans",
+  display: "swap",
+});
 
 export default function RootLayout({
   children,
@@ -134,7 +144,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" suppressHydrationWarning className={`${inter.variable} ${caveat.variable}`}>
+    <html lang="en" suppressHydrationWarning className={sans.variable}>
       <head>
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-DT90DQL3XY"
@@ -162,15 +172,21 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareAppSchema) }}
         />
       </head>
-      <body className="bg-background text-foreground min-h-screen flex flex-col font-sans antialiased">
+      <body className="bg-background text-foreground min-h-screen flex flex-col font-sans">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"
           enableSystem
           disableTransitionOnChange
         >
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-3 focus:font-semibold focus:text-primary-foreground"
+          >
+            Skip to content
+          </a>
           <TopNav />
-          <main className="flex-1 pt-[58px]">{children}</main>
+          <main id="main" className="flex-1">{children}</main>
           <Footer />
         </ThemeProvider>
       </body>

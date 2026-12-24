@@ -1,148 +1,97 @@
-import React from "react";
-import { ToolSeoData } from "@/lib/seoData";
-import { ShieldCheck, Zap, Lock, Award, Check, X, HelpCircle, FileCheck } from "lucide-react";
+import { Plus } from "lucide-react";
+import type { ToolSeoData } from "@/lib/seoData";
+import { getToolsByCategory, tools, type Tool } from "@/lib/tools";
+import { ToolRow } from "@/components/landing/ToolDirectory";
 
-interface Props {
-  toolName: string;
-  seoData: ToolSeoData;
-}
+const COMPARE: [string, string, string, string][] = [
+  ["Where your file is processed", "On your device", "On their servers", "On Adobe's servers"],
+  ["Price", "Free", "Free with limits, or paid", "Subscription"],
+  ["Account", "Not needed", "Optional", "Adobe ID"],
+  ["Largest file", "100 MB", "Depends on plan", "Depends on plan"],
+  ["Source code", "Open, on GitHub", "Closed", "Closed"],
+];
 
-export const ToolSeoContent: React.FC<Props> = ({ toolName, seoData }) => {
+export function ToolSeoContent({ tool, seoData }: { tool: Tool; seoData: ToolSeoData }) {
+  const related = [...getToolsByCategory(tool.categoryId), ...tools].filter((t, i, all) => t.slug !== tool.slug && all.findIndex((x) => x.slug === t.slug) === i).slice(0, 4);
+
   return (
-    <section className="mt-16 border-t border-border/60 pt-12 space-y-16 max-w-5xl mx-auto px-4">
-      {/* ── 1. How To Section ── */}
-      <div className="space-y-6">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-primary/10 text-primary uppercase tracking-wider">
-          <FileCheck className="w-3.5 h-3.5" />
-          Step-by-Step Guide
+    <div className="mt-20">
+      <section className="border-t border-border py-14 sm:py-16">
+        <div className="wrap grid gap-8 lg:grid-cols-[4fr_8fr] lg:gap-16">
+          <h2 className="h2">How it works</h2>
+          <ol className="grid gap-8 md:grid-cols-3">
+            {seoData.howToSteps.map((step, i) => (
+              <li key={step.name}>
+                <p className="text-[1.75rem] font-bold leading-none text-primary">{i + 1}</p>
+                <h3 className="mt-3 text-[18px] font-bold leading-snug">{step.name}</h3>
+                <p className="mt-1.5 text-[16px] text-muted-foreground">{step.text}</p>
+              </li>
+            ))}
+          </ol>
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-          How to {toolName} Online in 3 Simple Steps
-        </h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          BloomPDF makes it fast and completely private to process your documents directly in your web browser.
-        </p>
+      </section>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
-          {seoData.howToSteps.map((step, idx) => (
-            <div
-              key={idx}
-              className="relative p-6 rounded-2xl bg-card border border-border/70 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between"
-            >
-              <div className="space-y-3">
-                <div className="w-10 h-10 rounded-full bg-primary text-primary-foreground font-hand text-[24px] leading-none flex items-center justify-center shadow-md -rotate-6">
-                  {idx + 1}
-                </div>
-                <h3 className="font-semibold text-lg text-foreground">{step.name}</h3>
-                <p className="text-xs md:text-sm text-muted-foreground leading-relaxed">
-                  {step.text}
-                </p>
-              </div>
-            </div>
-          ))}
+      <section className="border-t border-border py-14 sm:py-16">
+        <div className="wrap grid gap-8 lg:grid-cols-[4fr_8fr] lg:gap-16">
+          <h2 className="h2">Questions</h2>
+          <div className="border-t border-border">
+            {seoData.faqs.map((faq) => (
+              <details key={faq.question} className="group border-b border-border">
+                <summary className="flex list-none items-center justify-between gap-6 py-4 text-[17px] font-semibold [&::-webkit-details-marker]:hidden">
+                  {faq.question}
+                  <Plus className="h-5 w-5 flex-shrink-0 text-muted-foreground transition-transform group-open:rotate-45" aria-hidden />
+                </summary>
+                <p className="max-w-[62ch] pb-5 text-[17px] text-muted-foreground">{faq.answer}</p>
+              </details>
+            ))}
+          </div>
         </div>
-      </div>
+      </section>
 
-      {/* ── 2. Why BloomPDF Beats iLovePDF & Adobe Acrobat ── */}
-      <div className="space-y-6">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
-          <Award className="w-3.5 h-3.5" />
-          Competitor Comparison
+      <section className="border-t border-border py-14 sm:py-16">
+        <div className="wrap grid gap-8 lg:grid-cols-[4fr_8fr] lg:gap-16">
+          <h2 className="h2">How BloomPDF compares</h2>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[620px] text-left text-[16px]">
+              <thead>
+                <tr className="border-b-2 border-foreground">
+                  <th className="py-3 pr-4 font-semibold">
+                    <span className="sr-only">Feature</span>
+                  </th>
+                  <th className="py-3 pr-4 font-bold">BloomPDF</th>
+                  <th className="py-3 pr-4 font-semibold text-muted-foreground">iLovePDF</th>
+                  <th className="py-3 font-semibold text-muted-foreground">Adobe Acrobat online</th>
+                </tr>
+              </thead>
+              <tbody>
+                {COMPARE.map(([label, us, a, b]) => (
+                  <tr key={label} className="border-b border-border align-top">
+                    <th scope="row" className="py-3 pr-4 font-normal text-muted-foreground">
+                      {label}
+                    </th>
+                    <td className="py-3 pr-4 font-semibold">{us}</td>
+                    <td className="py-3 pr-4 text-muted-foreground">{a}</td>
+                    <td className="py-3 text-muted-foreground">{b}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-          Why BloomPDF is Better Than iLovePDF & Adobe Acrobat
-        </h2>
-        <p className="text-muted-foreground text-sm leading-relaxed">
-          Unlike traditional cloud converters that require uploading your private files to remote servers or paying high monthly subscription fees, BloomPDF processes everything locally on your device.
-        </p>
+      </section>
 
-        <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-sm">
-          <table className="w-full text-left text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-border bg-muted/40">
-                <th className="p-4 font-semibold text-foreground">Feature</th>
-                <th className="p-4 font-bold text-primary bg-primary/5">
-                  BloomPDF (bloompdf.app)
-                </th>
-                <th className="p-4 font-medium text-muted-foreground">iLovePDF</th>
-                <th className="p-4 font-medium text-muted-foreground">Adobe Acrobat</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/60">
-              <tr>
-                <td className="p-4 font-medium text-foreground">Source Code Transparency</td>
-                <td className="p-4 bg-primary/5 font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" /> 100% Open Source (GitHub)
-                </td>
-                <td className="p-4 text-muted-foreground">Closed Source (Proprietary)</td>
-                <td className="p-4 text-muted-foreground">Closed Source (Proprietary)</td>
-              </tr>
-              <tr>
-                <td className="p-4 font-medium text-foreground">File Privacy</td>
-                <td className="p-4 bg-primary/5 font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" /> 100% Client-Side (No Uploads)
-                </td>
-                <td className="p-4 text-muted-foreground">Uploaded to Cloud Servers</td>
-                <td className="p-4 text-muted-foreground">Uploaded to Adobe Cloud</td>
-              </tr>
-              <tr>
-                <td className="p-4 font-medium text-foreground">File Size Limits</td>
-                <td className="p-4 bg-primary/5 font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" /> Unlimited
-                </td>
-                <td className="p-4 text-muted-foreground">Limited on Free Plan</td>
-                <td className="p-4 text-muted-foreground">Quota Restricted</td>
-              </tr>
-              <tr>
-                <td className="p-4 font-medium text-foreground">Pricing & Paywalls</td>
-                <td className="p-4 bg-primary/5 font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" /> 100% Free Forever
-                </td>
-                <td className="p-4 text-muted-foreground">Freemium / Premium Tier</td>
-                <td className="p-4 text-muted-foreground">$19.99 / month</td>
-              </tr>
-              <tr>
-                <td className="p-4 font-medium text-foreground">Account Required</td>
-                <td className="p-4 bg-primary/5 font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-2">
-                  <Check className="w-4 h-4 text-emerald-500" /> No Registration
-                </td>
-                <td className="p-4 text-muted-foreground">Optional / Recommended</td>
-                <td className="p-4 text-muted-foreground">Required Adobe ID</td>
-              </tr>
-            </tbody>
-          </table>
+      <section className="border-t border-border py-14 sm:py-16">
+        <div className="wrap grid gap-8 lg:grid-cols-[4fr_8fr] lg:gap-16">
+          <h2 className="h2">You might also need</h2>
+          <ul className="grid gap-x-10 sm:grid-cols-2">
+            {related.map((t) => (
+              <li key={t.slug}>
+                <ToolRow tool={t} />
+              </li>
+            ))}
+          </ul>
         </div>
-      </div>
-
-      {/* ── 3. Frequently Asked Questions (AEO & FAQ Schema Source) ── */}
-      <div className="space-y-6">
-        <div className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 uppercase tracking-wider">
-          <HelpCircle className="w-3.5 h-3.5" />
-          Answer Engine FAQs
-        </div>
-        <h2 className="text-2xl md:text-3xl font-bold tracking-tight text-foreground">
-          Frequently Asked Questions
-        </h2>
-
-        <div className="space-y-4">
-          {seoData.faqs.map((faq, idx) => (
-            <div
-              key={idx}
-              className="p-6 rounded-2xl bg-card border border-border/70 shadow-sm space-y-2"
-            >
-              <h3 className="font-semibold text-base md:text-lg text-foreground flex items-center gap-2">
-                <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-xs flex items-center justify-center font-bold">
-                  Q
-                </span>
-                {faq.question}
-              </h3>
-              <p className="text-xs md:text-sm text-muted-foreground leading-relaxed pl-8">
-                {faq.answer}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
-};
+}

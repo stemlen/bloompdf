@@ -116,8 +116,11 @@ function checkPDFEOF(bytes: Uint8Array): boolean {
 
 /** Check for xref keyword in the body */
 function checkXref(bytes: Uint8Array): { hasXref: boolean; hasTrailer: boolean } {
-  const sample = bytes.slice(0, Math.min(bytes.length, 2 * 1024 * 1024));
-  const text = new TextDecoder("latin1").decode(sample);
+  // The page index and trailer sit at the end of the file (and at the start of
+  // "web optimised" files), so look at both ends rather than only the beginning.
+  const part = 1024 * 1024;
+  const decode = (b: Uint8Array) => new TextDecoder("latin1").decode(b);
+  const text = bytes.length <= part * 2 ? decode(bytes) : decode(bytes.subarray(0, part)) + "\n" + decode(bytes.subarray(bytes.length - part));
   return {
     hasXref: text.includes("xref") || text.includes("/XRef"),
     hasTrailer: text.includes("trailer") || text.includes("/Root"),
@@ -130,9 +133,17 @@ function checkEncryption(bytes: Uint8Array): boolean {
   return text.includes("/Encrypt");
 }
 
+/**
+ * Start/end pairs only mean something when the whole file is counted: cutting it
+ * short leaves an unmatched pair in a perfectly healthy file. Very large files
+ * skip this check and rely on the two parsers below.
+ */
+const COUNT_LIMIT = 40 * 1024 * 1024;
+
 /** Count rough occurrences of stream/endstream mismatches as proxy for stream errors */
 function countStreamErrors(bytes: Uint8Array): number {
-  const text = new TextDecoder("latin1").decode(bytes.slice(0, Math.min(bytes.length, 1024 * 1024)));
+  if (bytes.length > COUNT_LIMIT) return 0;
+  const text = new TextDecoder("latin1").decode(bytes);
   const streamCount = (text.match(/\bstream\b/g) || []).length;
   const endstreamCount = (text.match(/\bendstream\b/g) || []).length;
   return Math.abs(streamCount - endstreamCount);
@@ -140,7 +151,8 @@ function countStreamErrors(bytes: Uint8Array): number {
 
 /** Count obj/endobj mismatches as a rough proxy for object corruption */
 function countObjectErrors(bytes: Uint8Array): number {
-  const text = new TextDecoder("latin1").decode(bytes.slice(0, Math.min(bytes.length, 1024 * 1024)));
+  if (bytes.length > COUNT_LIMIT) return 0;
+  const text = new TextDecoder("latin1").decode(bytes);
   const objCount = (text.match(/\d+\s+\d+\s+obj\b/g) || []).length;
   const endobjCount = (text.match(/\bendobj\b/g) || []).length;
   return Math.abs(objCount - endobjCount);

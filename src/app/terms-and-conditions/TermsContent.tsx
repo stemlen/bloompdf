@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useCallback } from "react";
-import { PageHero } from "@/components/art/PageHero";
-import { ScrollIllustration } from "@/components/art/Illustrations";
+import { PageHeader } from "@/components/layout/PageHeader";
 import { ChevronDown, ChevronRight, BookOpen, Shield, Scale, FileText, User, Settings, CreditCard, Copyright, Headphones, AlertTriangle, Globe, Megaphone, Lock, Zap, Power, Link2, Scroll, RefreshCw, Mail, ArrowRightLeft, Gavel, MoreHorizontal, Layers, PenLine } from "lucide-react";
 
 // ─── Section definitions ──────────────────────────────────────────────────────
@@ -186,30 +185,19 @@ function SidebarItem({
   active: boolean;
   onClick: (id: string) => void;
 }) {
-  const Icon = section.icon;
   return (
     <li>
       <button
         onClick={() => onClick(section.id)}
         className={cn(
-          "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-sm font-medium transition-all duration-150 group",
+          "w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-left text-[16px] font-medium group",
           active
             ? "bg-[var(--accent)] text-[var(--accent-foreground)] font-semibold"
             : "text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--muted)]"
         )}
         aria-current={active ? "location" : undefined}
       >
-        <Icon
-          size={14}
-          className={cn(
-            "shrink-0 transition-colors",
-            active ? "text-[var(--primary)]" : "text-[var(--muted-foreground)] group-hover:text-[var(--primary)]"
-          )}
-        />
         <span className="truncate leading-tight">{section.title}</span>
-        {active && (
-          <span className="ml-auto w-1 h-4 rounded-full bg-[var(--primary)] shrink-0" />
-        )}
       </button>
       {section.subsections && active && (
         <ul className="mt-1 ml-6 space-y-0.5 border-l border-[var(--border)] pl-3">
@@ -217,7 +205,7 @@ function SidebarItem({
             <li key={sub.id}>
               <button
                 onClick={() => onClick(sub.id)}
-                className="w-full text-left text-xs text-[var(--muted-foreground)] hover:text-[var(--primary)] py-1 transition-colors"
+                className="w-full text-left text-[15px] text-[var(--muted-foreground)] hover:text-primary py-1 transition-colors"
               >
                 {sub.title}
               </button>
@@ -235,7 +223,7 @@ export function TermsContent() {
   const [activeSection, setActiveSection] = useState<string>("scope");
   const [mobileOpen, setMobileOpen] = useState(false);
   const observerRef = useRef<IntersectionObserver | null>(null);
-  const HEADER_OFFSET = 76; // px — navbar height + buffer
+  const HEADER_OFFSET = 92; // px — navbar height + buffer
 
   const scrollTo = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -286,23 +274,18 @@ export function TermsContent() {
 
   return (
     <div className="min-h-screen bg-[var(--background)]">
-      <PageHero
-        compact
-        eyebrow="last revised 2026-08-10"
-        title="Terms &"
-        accent="conditions."
-        subtitle={<>A legally binding agreement between you and <span className="font-semibold text-foreground">BloomPDF</span> (operated by <span className="font-semibold text-foreground">Stemlen Private Limited</span>). The short version: use the tools fairly, and your files remain yours.</>}
-        illustration={<ScrollIllustration className="w-full h-auto max-w-[300px] mx-auto" />}
-      />
+      <PageHeader title="Terms and conditions" eyebrow="Last revised 10 August 2026">
+        The agreement between you and BloomPDF, which is operated by Stemlen Private Limited.
+      </PageHeader>
 
       {/* ── Mobile ToC Dropdown ──────────────────────────────────────────────── */}
-      <div className="lg:hidden sticky top-[58px] z-40 border-b border-[var(--border)] bg-[var(--card)]/95 backdrop-blur-sm">
+      <div className="lg:hidden sticky top-[68px] z-40 border-b border-[var(--border)] bg-background ">
         <button
           onClick={() => setMobileOpen((v) => !v)}
           className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-[var(--foreground)]"
           aria-expanded={mobileOpen}
         >
-          <span className="flex items-center gap-2 text-[var(--primary)]">
+          <span className="flex items-center gap-2 text-primary">
             <BookOpen size={15} />
             <span className="text-[var(--foreground)] font-semibold truncate">{activeLabel}</span>
           </span>
@@ -331,13 +314,13 @@ export function TermsContent() {
       </div>
 
       {/* ── Two-column layout ────────────────────────────────────────────────── */}
-      <div className="w-full pl-3 lg:pl-4 pr-6 lg:pr-12 py-10 lg:py-12">
+      <div className="wrap border-t border-border py-10 lg:py-14">
         <div className="flex gap-12 xl:gap-14 items-start">
 
           {/* ── Desktop Sticky Sidebar ─────────────────────────────────────── */}
-          <aside className="hidden lg:block w-72 shrink-0 sticky top-[76px] max-h-[calc(100vh-96px)] overflow-y-auto">
-            <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 shadow-sm">
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-[var(--muted-foreground)] mb-3 px-1">
+          <aside className="hidden lg:block w-72 shrink-0 sticky top-[92px] max-h-[calc(100vh-96px)] overflow-y-auto">
+            <div>
+              <p className="text-[16px] font-bold mb-2 px-3">
                 Contents
               </p>
               <ul className="space-y-0.5">
@@ -354,7 +337,7 @@ export function TermsContent() {
           </aside>
 
           {/* ── Legal Content ──────────────────────────────────────────────── */}
-          <article className="flex-1 min-w-0 px-6 lg:px-10">
+          <article className="min-w-0 max-w-[760px] flex-1">
             <div className="space-y-0">
 
               {/* ════════════════════════════════════════════════════════════ */}
@@ -1523,7 +1506,6 @@ export function TermsContent() {
 function Section({
   id,
   title,
-  icon: Icon,
   children,
 }: {
   id: string;
@@ -1532,12 +1514,9 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className="pt-12 first:pt-0 scroll-mt-20">
+    <section id={id} className="pt-12 first:pt-0 scroll-mt-28">
       {/* Section header */}
       <div className="flex items-center gap-3 mb-7 pb-5 border-b border-[var(--border)]">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] border border-[var(--border)]">
-          <Icon size={15} className="text-[var(--primary)]" />
-        </div>
         <h2 className="text-xl sm:text-2xl font-bold text-[var(--foreground)] tracking-tight leading-snug">
           {title}
         </h2>
@@ -1549,9 +1528,8 @@ function Section({
 
 function SubsectionHeader({ id, title }: { id: string; title: string }) {
   return (
-    <div id={id} className="mt-9 mb-5 scroll-mt-20">
-      <h3 className="text-sm font-bold uppercase tracking-wider text-[var(--primary)] flex items-center gap-2">
-        <span className="inline-block h-px w-4 bg-[var(--primary)] opacity-60 rounded" />
+    <div id={id} className="mt-9 mb-5 scroll-mt-28">
+      <h3 className="text-[1.1875rem] font-bold">
         {title}
       </h3>
     </div>
@@ -1569,10 +1547,10 @@ function Clause({
 }) {
   return (
     <div className="flex gap-4 py-4 group">
-      <span className="shrink-0 mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-[var(--muted)] text-[10px] font-bold text-[var(--muted-foreground)] tabular-nums leading-none select-none">
+      <span className="shrink-0 mt-0.5 flex h-6 w-6 items-center justify-center text-[16px] font-semibold text-[var(--muted-foreground)] tabular-nums select-none">
         {num}
       </span>
-      <div className="flex-1 text-[15px] text-[var(--foreground)] leading-[1.75] min-w-0">
+      <div className="flex-1 text-[17px] leading-[1.65] min-w-0">
         {label && (
           <span className="font-semibold text-[var(--foreground)]">{label}. </span>
         )}
@@ -1586,8 +1564,8 @@ function BulletList({ items }: { items: React.ReactNode[] }) {
   return (
     <ul className="mt-4 space-y-2.5 ml-1">
       {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-2.5 text-[15px] text-[var(--foreground)] leading-[1.75]">
-          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--primary)] opacity-70" />
+        <li key={i} className="flex items-start gap-2.5 text-[17px] leading-[1.65]">
+          <span className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--muted-foreground)]" />
           <span>{item}</span>
         </li>
       ))}
@@ -1603,8 +1581,8 @@ function NumberedList({
   return (
     <ol className="mt-4 space-y-4 ml-1">
       {items.map((item, i) => (
-        <li key={i} className="flex items-start gap-3 text-[15px] text-[var(--foreground)] leading-[1.75]">
-          <span className="shrink-0 mt-0.5 flex h-5 w-5 items-center justify-center rounded-full bg-[var(--accent)] border border-[var(--border)] text-[10px] font-bold text-[var(--primary)] tabular-nums leading-none">
+        <li key={i} className="flex items-start gap-3 text-[17px] leading-[1.65]">
+          <span className="shrink-0 mt-0.5 flex h-5 w-5 items-center justify-center text-[16px] font-semibold text-[var(--muted-foreground)] tabular-nums">
             {i + 1}
           </span>
           <span>
@@ -1629,9 +1607,9 @@ function InlineNotice({
   return (
     <div
       id={id}
-      className="mt-4 mb-2 flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--muted)] px-4 py-3 text-sm text-[var(--foreground)] leading-relaxed scroll-mt-20"
+      className="mt-4 mb-2 flex items-start gap-3 rounded-xl border border-[var(--border)] bg-[var(--muted)] px-4 py-3 text-[16px] text-[var(--foreground)] leading-relaxed scroll-mt-28"
     >
-      <Icon size={15} className="shrink-0 mt-0.5 text-[var(--primary)]" />
+      <Icon size={15} className="shrink-0 mt-0.5 text-primary" />
       <div>{children}</div>
     </div>
   );

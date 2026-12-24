@@ -1,6 +1,12 @@
 "use client";
 
-import React from "react";
+import React, { useId } from "react";
+
+/**
+ * Gradient ids have to be unique per icon on the page: when two icons share one
+ * and the first copy is hidden, the browser drops the colour from the second.
+ */
+const useIconId = () => useId().replace(/[^a-zA-Z0-9]/g, "");
 
 interface ToolIconProps {
   slug: string;
@@ -29,23 +35,24 @@ function AppleIconBase({
   size?: number;
   className?: string;
 }) {
+  const uid = useIconId();
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
       <defs>
         {/* Main Background Gradient */}
-        <linearGradient id={`apple_bg_${id}`} x1="32" y1="4" x2="32" y2="60" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`apple_bg_${id}${uid}`} x1="32" y1="4" x2="32" y2="60" gradientUnits="userSpaceOnUse">
           <stop stopColor={gradStart} />
           <stop offset="1" stopColor={gradEnd} />
         </linearGradient>
 
         {/* Top Gloss Highlight Reflection */}
-        <linearGradient id={`apple_gloss_${id}`} x1="32" y1="4" x2="32" y2="30" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`apple_gloss_${id}${uid}`} x1="32" y1="4" x2="32" y2="30" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FFFFFF" stopOpacity="0.32" />
           <stop offset="1" stopColor="#FFFFFF" stopOpacity="0.02" />
         </linearGradient>
 
         {/* Ambient Drop Shadow */}
-        <filter id={`apple_shadow_${id}`} x="0" y="0" width="64" height="64" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
+        <filter id={`apple_shadow_${id}${uid}`} x="0" y="0" width="64" height="64" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
           <feDropShadow dx="0" dy="4" stdDeviation="3.5" floodColor="#000000" floodOpacity="0.22" />
         </filter>
       </defs>
@@ -57,14 +64,14 @@ function AppleIconBase({
         width="54"
         height="54"
         rx="13"
-        fill={`url(#apple_bg_${id})`}
-        filter={`url(#apple_shadow_${id})`}
+        fill={`url(#apple_bg_${id}${uid})`}
+        filter={`url(#apple_shadow_${id}${uid})`}
       />
 
       {/* Glossy Reflection Overlay */}
       <path
         d="M5 18C5 10.8203 10.8203 5 18 5H46C53.1797 5 59 10.8203 59 18V28C40 28 24 22 5 18Z"
-        fill={`url(#apple_gloss_${id})`}
+        fill={`url(#apple_gloss_${id}${uid})`}
       />
 
       {/* 1px Fine Metallic Rim Border */}
@@ -91,21 +98,22 @@ function AppleIconBase({
 
 // 1. Word to PDF
 function WordToPdfIcon({ size = 48, className }: { size?: number; className?: string }) {
+  const uid = useIconId();
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
       <defs>
-        <linearGradient id="w2p_w" x1="16" y1="6" x2="16" y2="44" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`w2p_w${uid}`} x1="16" y1="6" x2="16" y2="44" gradientUnits="userSpaceOnUse">
           <stop stopColor="#0076FF" />
           <stop offset="1" stopColor="#0046B3" />
         </linearGradient>
-        <linearGradient id="w2p_p" x1="48" y1="20" x2="48" y2="58" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`w2p_p${uid}`} x1="48" y1="20" x2="48" y2="58" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FF3B30" />
           <stop offset="1" stopColor="#C62828" />
         </linearGradient>
       </defs>
 
       {/* Word App Squircle */}
-      <rect x="4" y="8" width="28" height="34" rx="7" fill="url(#w2p_w)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
+      <rect x="4" y="8" width="28" height="34" rx="7" fill={`url(#w2p_w${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
       <rect x="4.5" y="8.5" width="27" height="33" rx="6.5" stroke="#FFFFFF" strokeOpacity="0.2" />
       {/* 'W' Symbol */}
       <path d="M10 18L13.5 30H16.2L18 23L19.8 30H22.5L26 18H23.5L21.2 26.2L19.2 18H16.8L14.8 26.2L12.5 18H10Z" fill="#FFFFFF" />
@@ -114,7 +122,7 @@ function WordToPdfIcon({ size = 48, className }: { size?: number; className?: st
       <path d="M28 32L36 32M36 32L32 28M36 32L32 36" stroke="#007AFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* PDF App Squircle */}
-      <rect x="32" y="22" width="28" height="34" rx="7" fill="url(#w2p_p)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
+      <rect x="32" y="22" width="28" height="34" rx="7" fill={`url(#w2p_p${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
       <rect x="32.5" y="22.5" width="27" height="33" rx="6.5" stroke="#FFFFFF" strokeOpacity="0.2" />
       <text x="46" y="44" fontFamily="SF Pro Display, -apple-system, sans-serif" fontWeight="800" fontSize="10" fill="#FFFFFF" textAnchor="middle" letterSpacing="0.5">PDF</text>
     </svg>
@@ -123,21 +131,22 @@ function WordToPdfIcon({ size = 48, className }: { size?: number; className?: st
 
 // 2. PDF to Word
 function PdfToWordIcon({ size = 48, className }: { size?: number; className?: string }) {
+  const uid = useIconId();
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
       <defs>
-        <linearGradient id="p2w_p" x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`p2w_p${uid}`} x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FF3B30" />
           <stop offset="1" stopColor="#C62828" />
         </linearGradient>
-        <linearGradient id="p2w_w" x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`p2w_w${uid}`} x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
           <stop stopColor="#0076FF" />
           <stop offset="1" stopColor="#0046B3" />
         </linearGradient>
       </defs>
 
       {/* PDF App Squircle */}
-      <rect x="4" y="8" width="28" height="34" rx="7" fill="url(#p2w_p)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
+      <rect x="4" y="8" width="28" height="34" rx="7" fill={`url(#p2w_p${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
       <rect x="4.5" y="8.5" width="27" height="33" rx="6.5" stroke="#FFFFFF" strokeOpacity="0.2" />
       <text x="18" y="30" fontFamily="SF Pro Display, -apple-system, sans-serif" fontWeight="800" fontSize="9" fill="#FFFFFF" textAnchor="middle" letterSpacing="0.5">PDF</text>
 
@@ -145,7 +154,7 @@ function PdfToWordIcon({ size = 48, className }: { size?: number; className?: st
       <path d="M28 32L36 32M36 32L32 28M36 32L32 36" stroke="#FF3B30" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* Word App Squircle */}
-      <rect x="32" y="22" width="28" height="34" rx="7" fill="url(#p2w_w)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
+      <rect x="32" y="22" width="28" height="34" rx="7" fill={`url(#p2w_w${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
       <rect x="32.5" y="22.5" width="27" height="33" rx="6.5" stroke="#FFFFFF" strokeOpacity="0.2" />
       <path d="M38 32L41.5 44H44.2L46 37L47.8 44H50.5L54 32H51.5L49.2 40.2L47.2 32H44.8L42.8 40.2L40.5 32H38Z" fill="#FFFFFF" />
     </svg>
@@ -154,21 +163,22 @@ function PdfToWordIcon({ size = 48, className }: { size?: number; className?: st
 
 // 3. Excel to PDF
 function ExcelToPdfIcon({ size = 48, className }: { size?: number; className?: string }) {
+  const uid = useIconId();
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
       <defs>
-        <linearGradient id="e2p_e" x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`e2p_e${uid}`} x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
           <stop stopColor="#34C759" />
           <stop offset="1" stopColor="#1E8E3E" />
         </linearGradient>
-        <linearGradient id="e2p_p" x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`e2p_p${uid}`} x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FF3B30" />
           <stop offset="1" stopColor="#C62828" />
         </linearGradient>
       </defs>
 
       {/* Excel App Squircle */}
-      <rect x="4" y="8" width="28" height="34" rx="7" fill="url(#e2p_e)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
+      <rect x="4" y="8" width="28" height="34" rx="7" fill={`url(#e2p_e${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
       <rect x="4.5" y="8.5" width="27" height="33" rx="6.5" stroke="#FFFFFF" strokeOpacity="0.2" />
       <path d="M11 18L15 24.5L11 31H14L16.5 26.8L19 31H22L18 24.5L22 18H19L16.5 22.2L14 18H11Z" fill="#FFFFFF" />
 
@@ -176,7 +186,7 @@ function ExcelToPdfIcon({ size = 48, className }: { size?: number; className?: s
       <path d="M28 32L36 32M36 32L32 28M36 32L32 36" stroke="#34C759" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* PDF App Squircle */}
-      <rect x="32" y="22" width="28" height="34" rx="7" fill="url(#e2p_p)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
+      <rect x="32" y="22" width="28" height="34" rx="7" fill={`url(#e2p_p${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
       <rect x="32.5" y="22.5" width="27" height="33" rx="6.5" stroke="#FFFFFF" strokeOpacity="0.2" />
       <text x="46" y="44" fontFamily="SF Pro Display, -apple-system, sans-serif" fontWeight="800" fontSize="10" fill="#FFFFFF" textAnchor="middle">PDF</text>
     </svg>
@@ -185,28 +195,29 @@ function ExcelToPdfIcon({ size = 48, className }: { size?: number; className?: s
 
 // 4. PDF to Excel
 function PdfToExcelIcon({ size = 48, className }: { size?: number; className?: string }) {
+  const uid = useIconId();
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
       <defs>
-        <linearGradient id="p2e_p" x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`p2e_p${uid}`} x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FF3B30" />
           <stop offset="1" stopColor="#C62828" />
         </linearGradient>
-        <linearGradient id="p2e_e" x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`p2e_e${uid}`} x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
           <stop stopColor="#34C759" />
           <stop offset="1" stopColor="#1E8E3E" />
         </linearGradient>
       </defs>
 
       {/* PDF App Squircle */}
-      <rect x="4" y="8" width="28" height="34" rx="7" fill="url(#p2e_p)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
+      <rect x="4" y="8" width="28" height="34" rx="7" fill={`url(#p2e_p${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
       <text x="18" y="30" fontFamily="SF Pro Display, -apple-system, sans-serif" fontWeight="800" fontSize="9" fill="#FFFFFF" textAnchor="middle">PDF</text>
 
       {/* Arrow */}
       <path d="M28 32L36 32M36 32L32 28M36 32L32 36" stroke="#FF3B30" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* Excel App Squircle */}
-      <rect x="32" y="22" width="28" height="34" rx="7" fill="url(#p2e_e)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
+      <rect x="32" y="22" width="28" height="34" rx="7" fill={`url(#p2e_e${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
       <path d="M39 32L43 38.5L39 45H42L44.5 40.8L47 45H50L46 38.5L50 32H47L44.5 36.2L42 32H39Z" fill="#FFFFFF" />
     </svg>
   );
@@ -214,28 +225,29 @@ function PdfToExcelIcon({ size = 48, className }: { size?: number; className?: s
 
 // 5. PowerPoint to PDF
 function PowerpointToPdfIcon({ size = 48, className }: { size?: number; className?: string }) {
+  const uid = useIconId();
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
       <defs>
-        <linearGradient id="ppt_bg" x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`ppt_bg${uid}`} x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FF9500" />
           <stop offset="1" stopColor="#C66900" />
         </linearGradient>
-        <linearGradient id="ppt_pdf" x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`ppt_pdf${uid}`} x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FF3B30" />
           <stop offset="1" stopColor="#C62828" />
         </linearGradient>
       </defs>
 
       {/* PPT App Squircle */}
-      <rect x="4" y="8" width="28" height="34" rx="7" fill="url(#ppt_bg)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
+      <rect x="4" y="8" width="28" height="34" rx="7" fill={`url(#ppt_bg${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
       <path d="M12 18H18C20.5 18 22 19.5 22 21.5C22 23.5 20.5 25 18 25H15V31H12V18ZM15 20.5V22.8H17.8C19 22.8 19.5 22.3 19.5 21.65C19.5 21 19 20.5 17.8 20.5H15Z" fill="#FFFFFF" />
 
       {/* Arrow */}
       <path d="M28 32L36 32M36 32L32 28M36 32L32 36" stroke="#FF9500" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* PDF App Squircle */}
-      <rect x="32" y="22" width="28" height="34" rx="7" fill="url(#ppt_pdf)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
+      <rect x="32" y="22" width="28" height="34" rx="7" fill={`url(#ppt_pdf${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
       <text x="46" y="44" fontFamily="SF Pro Display, -apple-system, sans-serif" fontWeight="800" fontSize="10" fill="#FFFFFF" textAnchor="middle">PDF</text>
     </svg>
   );
@@ -243,28 +255,29 @@ function PowerpointToPdfIcon({ size = 48, className }: { size?: number; classNam
 
 // 6. PDF to PowerPoint
 function PdfToPowerpointIcon({ size = 48, className }: { size?: number; className?: string }) {
+  const uid = useIconId();
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" className={className}>
       <defs>
-        <linearGradient id="p2ppt_p" x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`p2ppt_p${uid}`} x1="18" y1="8" x2="18" y2="44" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FF3B30" />
           <stop offset="1" stopColor="#C62828" />
         </linearGradient>
-        <linearGradient id="p2ppt_ppt" x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
+        <linearGradient id={`p2ppt_ppt${uid}`} x1="46" y1="20" x2="46" y2="58" gradientUnits="userSpaceOnUse">
           <stop stopColor="#FF9500" />
           <stop offset="1" stopColor="#C66900" />
         </linearGradient>
       </defs>
 
       {/* PDF App Squircle */}
-      <rect x="4" y="8" width="28" height="34" rx="7" fill="url(#p2ppt_p)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
+      <rect x="4" y="8" width="28" height="34" rx="7" fill={`url(#p2ppt_p${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.25))" />
       <text x="18" y="30" fontFamily="SF Pro Display, -apple-system, sans-serif" fontWeight="800" fontSize="9" fill="#FFFFFF" textAnchor="middle">PDF</text>
 
       {/* Arrow */}
       <path d="M28 32L36 32M36 32L32 28M36 32L32 36" stroke="#FF3B30" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* PPT App Squircle */}
-      <rect x="32" y="22" width="28" height="34" rx="7" fill="url(#p2ppt_ppt)" filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
+      <rect x="32" y="22" width="28" height="34" rx="7" fill={`url(#p2ppt_ppt${uid})`} filter="drop-shadow(0 3px 6px rgba(0,0,0,0.2))" />
       <path d="M40 32H46C48.5 32 50 33.5 50 35.5C50 37.5 48.5 39 46 39H43V45H40V32ZM43 34.5V36.8H45.8C47 36.8 47.5 36.3 47.5 35.65C47.5 35 47 34.5 45.8 34.5H43Z" fill="#FFFFFF" />
     </svg>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { UploadDoodle } from "@/components/art/Illustrations";
+import { StartButton } from "./kit";
 
 import { useState, useRef, useEffect } from "react";
 import {
@@ -32,6 +32,15 @@ interface PageThumb {
 }
 
 // ─── Component ──────────────────────────────────────────────────────────────
+
+const POSITION_NAMES: Record<Position, string> = {
+  tl: "Top left", tc: "Top centre", tr: "Top right",
+  ml: "Middle left", mc: "Centre", mr: "Middle right",
+  bl: "Bottom left", bc: "Bottom centre", br: "Bottom right",
+};
+
+/** Preview pictures are drawn at this many pixels per PDF point. */
+const PREVIEW_SCALE = 1.2;
 
 export function AddPageNumbersTool() {
   // State
@@ -98,7 +107,7 @@ export function AddPageNumbersTool() {
       const limit = Math.min(total, 50);
       const newThumbs: PageThumb[] = [];
       for (let i = 1; i <= limit; i++) {
-        const dataUrl = await renderPageToDataURL(pdfDoc, i, 0.4);
+        const dataUrl = await renderPageToDataURL(pdfDoc, i, PREVIEW_SCALE);
         newThumbs.push({ index: i - 1, dataUrl });
       }
       setThumbnails(newThumbs);
@@ -164,28 +173,17 @@ export function AddPageNumbersTool() {
       .replace(/\{total\}/g, String(numberedTotal));
   };
 
-  const getMarginCss = () => {
-    switch (margin) {
-      case "none": return "4px";
-      case "small": return "12px";
-      case "medium": return "24px";
-      case "recommended": return "36px";
-      default: return "24px";
-    }
-  };
+  /** Size of the page on screen, in PDF points, so the preview matches the saved file. */
+  const [pageSize, setPageSize] = useState({ w: 595, h: 842 });
+  /** A length in points as a share of the preview's width. */
+  const pt = (points: number) => `${(points / pageSize.w) * 100}cqw`;
+  const marginPt = { none: 9, small: 18, medium: 36, recommended: 54 }[margin];
 
-  const getPositionClasses = (effectivePos: Position) => {
-    switch(effectivePos) {
-      case "tl": return "top-0 left-0";
-      case "tc": return "top-0 left-1/2 -translate-x-1/2";
-      case "tr": return "top-0 right-0";
-      case "ml": return "top-1/2 left-0 -translate-y-1/2";
-      case "mc": return "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2";
-      case "mr": return "top-1/2 right-0 -translate-y-1/2";
-      case "bl": return "bottom-0 left-0";
-      case "bc": return "bottom-0 left-1/2 -translate-x-1/2";
-      case "br": return "bottom-0 right-0";
-    }
+  const numberStyle = (pos: Position): React.CSSProperties => {
+    const edge = pt(marginPt);
+    const across = pos.endsWith("l") ? { left: edge } : pos.endsWith("r") ? { right: edge } : { left: "50%" };
+    const down = pos.startsWith("t") ? { top: edge } : pos.startsWith("b") ? { bottom: edge } : { top: "50%" };
+    return { ...across, ...down, transform: `translate(${pos.endsWith("c") ? "-50%" : "0"}, ${pos.startsWith("m") ? "-50%" : "0"})` };
   };
 
   const hexToRgb = (hex: string) => {
@@ -226,6 +224,7 @@ export function AddPageNumbersTool() {
 
       let marginPts = 36;
       switch (margin) {
+        case "none": marginPts = 9; break;
         case "small": marginPts = 18; break;
         case "medium": marginPts = 36; break;
         case "recommended": marginPts = 54; break;
@@ -278,14 +277,14 @@ export function AddPageNumbersTool() {
   };
 
   const CheckboxItem = ({ checked, onChange, label, desc, disabled }: { checked: boolean; onChange: (v: boolean) => void; label: string; desc?: string; disabled?: boolean }) => (
-    <label className={cn("flex items-start gap-2.5 p-2 rounded-xl border transition-colors group", checked ? "bg-primary/10 border-[#E8607A]" : "bg-card border-border", disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-[#E8607A]/50")}>
-      <div className={cn("mt-0.5 w-4 h-4 rounded-[4px] border flex items-center justify-center flex-shrink-0 transition-colors", checked && !disabled ? "bg-[#E8607A] border-[#E8607A]" : "border-border bg-card")}>
+    <label className={cn("flex items-start gap-2.5 p-2 rounded-lg border transition-colors group", checked ? "bg-accent border-primary" : "bg-card border-border", disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer hover:border-primary/50")}>
+      <div className={cn("mt-0.5 w-4 h-4 rounded-[4px] border flex items-center justify-center flex-shrink-0 transition-colors", checked && !disabled ? "bg-primary border-primary" : "border-border bg-card")}>
         {checked && <CheckSquare className="w-3 h-3 text-white" />}
         <input type="checkbox" className="hidden" checked={checked} onChange={(e) => !disabled && onChange(e.target.checked)} />
       </div>
       <div>
-        <div className={cn("text-[12px] font-bold leading-tight", checked ? "text-[#E8607A]" : "text-foreground")}>{label}</div>
-        {desc && <div className="text-[11px] text-muted-foreground leading-tight mt-0.5">{desc}</div>}
+        <div className={cn("text-[15px] font-semibold leading-tight", checked ? "text-primary" : "text-foreground")}>{label}</div>
+        {desc && <div className="text-[14px] text-muted-foreground leading-tight mt-0.5">{desc}</div>}
       </div>
     </label>
   );
@@ -295,123 +294,111 @@ export function AddPageNumbersTool() {
   // ── Render ───────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col md:flex-row w-full h-full bg-muted relative">
+    <div className="ws" data-empty={!pdfInfo}>
       <input ref={fileInputRef} type="file" accept=".pdf" onChange={handleInputChange} className="hidden" />
 
       {/* Left Panel */}
-      <div className="w-full md:w-[320px] lg:w-[360px] bg-card border-r border-border flex flex-col flex-shrink-0 z-20 shadow-[4px_0_24px_rgba(0,0,0,0.02)] h-[40vh] md:h-full">
-        <div className="px-5 py-4 border-b border-border flex-shrink-0 bg-muted/40">
-          <h2 className="text-[14px] font-bold text-foreground">Add Page Numbers</h2>
-          <p className="text-[12px] text-muted-foreground mt-0.5 font-medium">Insert numbers into your PDF pages</p>
-        </div>
+      <div className="ws-panel">
 
         <div className="flex-1 overflow-y-auto custom-scrollbar">
-          {!pdfInfo ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-6 text-center h-full">
-              <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mb-3">
-                 <Hash className="w-5 h-5 text-[#E8607A]" />
-              </div>
-              <p className="text-[13px] font-bold text-foreground">No file selected</p>
-              <p className="text-[12px] text-muted-foreground mt-1">Upload a PDF to number pages</p>
-            </div>
-          ) : (
+          {pdfInfo && (
             <div className="p-5 flex flex-col gap-6">
               
               {/* File Info */}
-              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-xl shadow-sm">
+              <div className="flex items-center justify-between p-3 bg-muted border border-border rounded-lg ">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-8 h-8 bg-primary/10 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Hash className="w-4 h-4 text-[#E8607A]" />
+                  <div className="w-8 h-8 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                    <Hash className="w-4 h-4 text-primary" />
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[13px] font-bold text-foreground truncate">{pdfInfo.name}</p>
-                    <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
+                    <p className="text-[15px] font-semibold text-foreground truncate">{pdfInfo.name}</p>
+                    <p className="text-[14px] text-muted-foreground flex items-center gap-1.5">
                       {formatFileSize(pdfInfo.size)} <span className="text-muted-foreground/50">•</span> {pdfInfo.totalPages} pages
                     </p>
                   </div>
                 </div>
-                <button onClick={handleReset} className="w-7 h-7 flex items-center justify-center rounded-lg text-muted-foreground hover:text-[#E8607A] hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0">
+                <button aria-label="Remove file" onClick={handleReset} className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors disabled:opacity-50 flex-shrink-0">
                   <X className="w-3.5 h-3.5" />
                 </button>
               </div>
 
               {/* Position */}
               <div className="space-y-3">
-                 <label className="text-[12px] font-bold text-foreground flex items-center gap-2">
+                 <label className="text-[15px] font-semibold text-foreground flex items-center gap-2">
                    <LayoutGrid className="w-3.5 h-3.5 text-muted-foreground" /> Position
                  </label>
-                 <div className="w-[150px] aspect-[3/4] mx-auto border-2 border-border rounded-xl bg-card p-1.5 grid grid-cols-3 grid-rows-3 gap-1 shadow-sm">
+                 <div className="w-[150px] aspect-[3/4] mx-auto border-2 border-border rounded-lg bg-card p-1.5 grid grid-cols-3 grid-rows-3 gap-1 ">
                     {(["tl", "tc", "tr", "ml", "mc", "mr", "bl", "bc", "br"] as Position[]).map(pos => (
-                      <button key={pos} onClick={() => setPosition(pos)} className={cn("w-full h-full rounded border flex items-center justify-center transition-all", position === pos ? "bg-[#E8607A] border-[#E8607A] shadow-inner" : "bg-muted border-border hover:bg-muted")}>
-                        {position === pos && <div className="w-2 h-2 bg-card rounded-full shadow-sm" />}
+                      <button key={pos} type="button" aria-label={POSITION_NAMES[pos]} aria-pressed={position === pos} onClick={() => setPosition(pos)} className={cn("w-full h-full rounded border flex items-center justify-center transition-all", position === pos ? "bg-primary border-primary " : "bg-muted border-border hover:bg-muted")}>
+                        {position === pos && <div className="w-2 h-2 bg-card rounded-full " />}
                       </button>
                     ))}
                  </div>
               </div>
 
-              {/* Page Mode */}
+              {/* Printing */}
               <div className="space-y-3 border-t border-border pt-5">
-                 <label className="text-[12px] font-bold text-foreground">Page Mode</label>
+                 <label className="text-[15px] font-semibold text-foreground">Printing</label>
                  <div className="flex gap-2">
-                   <button onClick={() => setPageMode("single")} className={cn("flex-1 h-10 rounded-xl border text-[13px] font-bold transition-all", pageMode === "single" ? "bg-primary text-white border-foreground" : "bg-card text-muted-foreground border-border")}>Single Page</button>
-                   <button onClick={() => setPageMode("facing")} className={cn("flex-1 h-10 rounded-xl border text-[13px] font-bold transition-all", pageMode === "facing" ? "bg-primary text-white border-foreground" : "bg-card text-muted-foreground border-border")}>Facing Pages</button>
+                   <button onClick={() => setPageMode("single")} className={cn("flex-1 h-10 rounded-lg border text-[15px] font-semibold transition-all", pageMode === "single" ? "bg-primary text-white border-foreground" : "bg-card text-muted-foreground border-border")}>One side</button>
+                   <button onClick={() => setPageMode("facing")} className={cn("flex-1 h-10 rounded-lg border text-[15px] font-semibold transition-all", pageMode === "facing" ? "bg-primary text-white border-foreground" : "bg-card text-muted-foreground border-border")}>Like a book</button>
                  </div>
                  {pageMode === "facing" && (
-                   <CheckboxItem checked={firstPageIsCover} onChange={setFirstPageIsCover} label="First page is cover page" desc="Alters left/right page symmetry" />
+                   <CheckboxItem checked={firstPageIsCover} onChange={setFirstPageIsCover} label="The first page is a cover" desc="Swaps the left and right sides" />
                  )}
               </div>
 
-              {/* Format & Typography */}
+              {/* Format & Style */}
               <div className="space-y-4 border-t border-border pt-5">
                  <div className="space-y-2">
-                   <label className="text-[12px] font-bold text-foreground">Text Format</label>
-                   <input type="text" value={textFormat} onChange={e => setTextFormat(e.target.value)} className="w-full h-10 px-3 border border-border rounded-xl text-[13px] font-medium focus:outline-none focus:border-[#E8607A] transition-colors" />
-                   <p className="text-[11px] text-muted-foreground">Use <code className="bg-muted px-1.5 py-0.5 rounded text-[#E8607A] font-bold">{`{n}`}</code> for number, <code className="bg-muted px-1.5 py-0.5 rounded text-[#E8607A] font-bold">{`{total}`}</code> for total pages.</p>
+                   <label className="text-[15px] font-semibold text-foreground">What to print</label>
+                   <input aria-label="What to print" type="text" value={textFormat} onChange={e => setTextFormat(e.target.value)} className="w-full h-11 px-3 border border-input rounded-lg text-[15px] font-medium focus:outline-none focus:border-primary transition-colors" />
+                   <p className="text-[14px] text-muted-foreground">Use <code className="bg-muted px-1.5 py-0.5 rounded text-primary font-semibold">{`{n}`}</code> for number, <code className="bg-muted px-1.5 py-0.5 rounded text-primary font-semibold">{`{total}`}</code> for total pages.</p>
                  </div>
                  
                  <div className="space-y-2">
-                    <label className="text-[12px] font-bold text-foreground">Typography</label>
+                    <label className="text-[15px] font-semibold text-foreground">Style</label>
                     <div className="flex gap-2">
-                       <button onClick={() => setIsBold(!isBold)} className={cn("flex-1 h-10 rounded-xl border text-[14px] font-serif font-bold transition-all", isBold ? "bg-[#E8607A] text-white border-[#E8607A]" : "bg-card text-foreground border-border")}>B</button>
-                       <button onClick={() => setIsItalic(!isItalic)} className={cn("flex-1 h-10 rounded-xl border text-[14px] font-serif italic transition-all", isItalic ? "bg-[#E8607A] text-white border-[#E8607A]" : "bg-card text-foreground border-border")}>I</button>
-                       <div className="relative w-14 h-10 rounded-xl border border-border overflow-hidden flex-shrink-0">
-                          <input type="color" value={color} onChange={e => setColor(e.target.value)} className="absolute -inset-4 w-24 h-24 cursor-pointer" />
+                       <button onClick={() => setIsBold(!isBold)} className={cn("flex-1 h-10 rounded-lg border text-[16px] font-serif font-semibold transition-all", isBold ? "bg-primary text-white border-primary" : "bg-card text-foreground border-border")}>B</button>
+                       <button onClick={() => setIsItalic(!isItalic)} className={cn("flex-1 h-10 rounded-lg border text-[16px] font-serif italic transition-all", isItalic ? "bg-primary text-white border-primary" : "bg-card text-foreground border-border")}>I</button>
+                       <div className="relative w-14 h-10 rounded-lg border border-border overflow-hidden flex-shrink-0">
+                          <input aria-label="Colour" type="color" value={color} onChange={e => setColor(e.target.value)} className="absolute -inset-4 w-24 h-24 cursor-pointer" />
                        </div>
                     </div>
                  </div>
                  <div className="space-y-2 pt-1">
-                   <div className="flex justify-between items-center"><label className="text-[12px] font-bold text-foreground">Font Size</label><span className="text-[12px] text-muted-foreground">{fontSize}px</span></div>
-                   <input type="range" min="8" max="72" value={fontSize} onChange={e => setFontSize(parseInt(e.target.value))} className="w-full accent-[#E8607A]" />
+                   <div className="flex justify-between items-center"><label className="text-[15px] font-semibold text-foreground">Font Size</label><span className="text-[15px] text-muted-foreground">{fontSize}px</span></div>
+                   <input aria-label="Size" type="range" min="8" max="72" value={fontSize} onChange={e => setFontSize(parseInt(e.target.value))} className="w-full accent-primary" />
                  </div>
               </div>
 
               {/* Range & Margins */}
               <div className="space-y-4 border-t border-border pt-5">
                  <div className="space-y-2">
-                    <label className="text-[12px] font-bold text-foreground">Numbering Settings</label>
-                    <div className="flex items-center justify-between gap-3 bg-muted p-2.5 rounded-xl border border-border">
-                       <span className="text-[12px] font-bold text-muted-foreground px-1">First Number:</span>
-                       <input type="number" min="1" value={firstNumber} onChange={e => setFirstNumber(parseInt(e.target.value) || 1)} className="w-20 h-8 px-2 border border-border rounded-lg text-[13px] font-bold text-center focus:outline-none focus:border-[#E8607A]" />
+                    <label className="text-[15px] font-semibold text-foreground">Numbering Settings</label>
+                    <div className="flex items-center justify-between gap-3 bg-muted p-2.5 rounded-lg border border-border">
+                       <span className="text-[15px] font-semibold text-muted-foreground px-1">Start counting at</span>
+                       <input aria-label="Start counting at" type="number" min="1" value={firstNumber} onChange={e => setFirstNumber(parseInt(e.target.value) || 1)} className="w-20 h-11 px-2 border border-input rounded-lg text-[15px] font-semibold text-center focus:outline-none focus:border-primary" />
                     </div>
                  </div>
                  
                  <div className="space-y-2">
-                    <label className="text-[12px] font-bold text-foreground">Pages Range</label>
+                    <label className="text-[15px] font-semibold text-foreground">Which pages?</label>
                     <div className="flex gap-2">
                       <div className="flex-1">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">From</label>
-                        <input type="number" min="1" max={pdfInfo?.totalPages || 1} value={fromPage} onChange={e => setFromPage(parseInt(e.target.value) || 1)} className="w-full h-9 px-3 border border-border rounded-xl text-[13px] font-bold text-center focus:outline-none focus:border-[#E8607A]" />
+                        <label className="text-[13px] font-semibold text-muted-foreground">From</label>
+                        <input aria-label="From" type="number" min="1" max={pdfInfo?.totalPages || 1} value={fromPage} onChange={e => setFromPage(parseInt(e.target.value) || 1)} className="w-full h-11 px-3 border border-input rounded-lg text-[15px] font-semibold text-center focus:outline-none focus:border-primary" />
                       </div>
                       <div className="flex-1">
-                        <label className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider">To</label>
-                        <input type="number" min="1" max={pdfInfo?.totalPages || 1} value={toPage} onChange={e => setToPage(parseInt(e.target.value) || 1)} className="w-full h-9 px-3 border border-border rounded-xl text-[13px] font-bold text-center focus:outline-none focus:border-[#E8607A]" />
+                        <label className="text-[13px] font-semibold text-muted-foreground">To</label>
+                        <input aria-label="To" type="number" min="1" max={pdfInfo?.totalPages || 1} value={toPage} onChange={e => setToPage(parseInt(e.target.value) || 1)} className="w-full h-11 px-3 border border-input rounded-lg text-[15px] font-semibold text-center focus:outline-none focus:border-primary" />
                       </div>
                     </div>
                  </div>
 
                  <div className="space-y-2">
-                    <label className="text-[12px] font-bold text-foreground">Margin</label>
-                    <select value={margin} onChange={(e) => setMargin(e.target.value as Margin)} className="w-full h-10 px-3 border border-border rounded-xl text-[13px] font-medium focus:outline-none focus:border-[#E8607A] bg-card transition-colors">
+                    <label className="text-[15px] font-semibold text-foreground">Margin</label>
+                    <select aria-label="Margin" value={margin} onChange={(e) => setMargin(e.target.value as Margin)} className="w-full h-11 px-3 border border-input rounded-lg text-[15px] font-medium focus:outline-none focus:border-primary bg-card transition-colors">
                       <option value="recommended">Recommended (0.75")</option>
                       <option value="medium">Medium (0.5")</option>
                       <option value="small">Small (0.25")</option>
@@ -426,92 +413,88 @@ export function AddPageNumbersTool() {
 
       {/* Right Panel: Canvas & Action Bar */}
       <div 
-        className="flex-1 flex flex-col relative min-h-0 h-full bg-muted"
+        className="ws-main"
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
       >
         {isDragOver && (
-          <div className="absolute inset-0 z-50 bg-[#E8607A]/5 backdrop-blur-[2px] border-4 border-dashed border-[#E8607A] m-4 rounded-2xl flex items-center justify-center pointer-events-none">
-            <div className="bg-card px-6 py-4 rounded-xl shadow-lg flex flex-col items-center border border-primary/30">
-              <Upload className="w-8 h-8 text-[#E8607A] mb-2 animate-bounce" />
-              <p className="text-[15px] font-bold text-foreground">Drop PDF here</p>
+          <div className="absolute inset-0 z-50 bg-accent border-4 border-dashed border-primary m-4 rounded-2xl flex items-center justify-center pointer-events-none">
+            <div className="bg-card px-6 py-4 rounded-lg flex flex-col items-center border border-primary/30">
+              <Upload className="w-8 h-8 text-primary mb-2 " />
+              <p className="text-[17px] font-semibold text-foreground">Drop PDF here</p>
             </div>
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-4 md:p-8 relative custom-scrollbar flex flex-col">
+        <div className="ws-canvas custom-scrollbar p-4 md:p-8 flex flex-col">
           {!pdfInfo ? (
             <div className="flex-1 flex flex-col items-center justify-center">
-              <button 
-                onClick={() => fileInputRef.current?.click()}
-                className="flex flex-col items-center p-8 lg:p-12 border-2 border-dashed border-border rounded-3xl hover:border-[#E8607A] hover:bg-card/50 transition-all cursor-pointer group"
-              >
-                <UploadDoodle className="w-40 h-[120px] text-primary mb-1 transition-transform group-hover:-translate-y-1" />
-                <h3 className="text-[20px] font-bold text-foreground mb-2">Upload a PDF Document</h3>
-                <p className="text-[14px] text-muted-foreground">Preview page numbers visually in real-time</p>
-              </button>
+              <StartButton onClick={() => fileInputRef.current?.click()} title="Choose a PDF to number" />
             </div>
           ) : toolState === "done" && resultBlobUrl ? (
             <div className="flex-1 flex flex-col items-center justify-center max-w-lg mx-auto w-full animate-slide-up">
-              <div className="w-full bg-card rounded-3xl p-8 border border-border shadow-sm text-center">
-                <div className="w-20 h-20 bg-emerald-500/10 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-[#10B981]/20">
-                  <CheckCircle2 className="w-10 h-10 text-[#10B981]" />
+              <div className="w-full bg-card rounded-2xl p-8 border border-border text-center">
+                <div className="w-20 h-20 bg-success-soft rounded-full flex items-center justify-center mx-auto mb-6 border border-success/20">
+                  <CheckCircle2 className="w-10 h-10 text-success" />
                 </div>
-                <h2 className="text-[24px] font-bold text-foreground mb-2">Numbers Added!</h2>
-                <p className="text-[14px] text-muted-foreground mb-8">Successfully numbered {toPage - fromPage + 1} pages.</p>
+                <h2 className="text-[24px] font-semibold text-foreground mb-2">Page numbers added</h2>
+                <p className="text-[16px] text-muted-foreground mb-8">Successfully numbered {toPage - fromPage + 1} pages.</p>
                 <button
                    onClick={handleDownload}
-                   className="w-full h-12 bg-[#E8607A] hover:bg-[#D94D6A] text-white rounded-xl font-bold text-[15px] flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98]"
+                   className="w-full h-12 bg-primary hover:bg-primary-hover text-white rounded-lg font-semibold text-[17px] flex items-center justify-center gap-2 transition-all "
                 >
                    <Download className="w-5 h-5" /> Download PDF
                 </button>
               </div>
             </div>
           ) : (
-             <div className="flex-1 w-full bg-muted/40 rounded-3xl border border-border shadow-sm overflow-hidden flex flex-col">
+             <div className="flex-1 w-full bg-muted/40 rounded-2xl border border-border overflow-hidden flex flex-col">
                 <div className="px-6 py-4 border-b border-border bg-card flex items-center justify-between sticky top-0 z-20">
-                   <h3 className="text-[14px] font-bold text-foreground flex items-center gap-2">
-                      <FileText className="w-4 h-4 text-muted-foreground" /> Live Preview
+                   <h3 className="text-[16px] font-semibold text-foreground flex items-center gap-2">
+                      <FileText className="w-4 h-4 text-muted-foreground" /> Preview
                    </h3>
                    {thumbnails.length > 0 && (
                      <div className="flex items-center gap-4">
-                        <button onClick={() => setCurrentPreviewSlide(Math.max(0, currentPreviewSlide - 1))} disabled={currentPreviewSlide === 0} className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted hover:bg-[#E8607A] hover:text-white transition-colors disabled:opacity-30 disabled:hover:bg-muted disabled:hover:text-inherit">
+                        <button aria-label="Previous page" onClick={() => setCurrentPreviewSlide(Math.max(0, currentPreviewSlide - 1))} disabled={currentPreviewSlide === 0} className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted hover:bg-primary-hover hover:text-white transition-colors disabled:opacity-30 disabled:hover:bg-muted disabled:hover:text-inherit">
                            <ChevronLeft className="w-4 h-4" />
                         </button>
-                        <span className="text-[12px] font-bold text-muted-foreground min-w-[50px] text-center">
+                        <span className="text-[15px] font-semibold text-muted-foreground min-w-[50px] text-center">
                            {currentPreviewSlide + 1} / {pdfInfo.totalPages}
                         </span>
-                        <button onClick={() => setCurrentPreviewSlide(Math.min(thumbnails.length - 1, currentPreviewSlide + 1))} disabled={currentPreviewSlide === thumbnails.length - 1} className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted hover:bg-[#E8607A] hover:text-white transition-colors disabled:opacity-30 disabled:hover:bg-muted disabled:hover:text-inherit">
+                        <button aria-label="Next page" onClick={() => setCurrentPreviewSlide(Math.min(thumbnails.length - 1, currentPreviewSlide + 1))} disabled={currentPreviewSlide === thumbnails.length - 1} className="w-8 h-8 rounded-lg flex items-center justify-center bg-muted hover:bg-primary-hover hover:text-white transition-colors disabled:opacity-30 disabled:hover:bg-muted disabled:hover:text-inherit">
                            <ChevronRight className="w-4 h-4" />
                         </button>
                      </div>
                    )}
                 </div>
 
-                <div className="flex-1 overflow-hidden relative flex items-center justify-center p-8 bg-[url('/checkers.svg')]">
+                <div className="relative flex flex-1 items-center justify-center overflow-hidden bg-muted p-5">
                    {toolState === "loading" ? (
                       <div className="flex flex-col items-center">
-                         <Loader2 className="w-8 h-8 animate-spin text-[#E8607A] mb-4" />
-                         <p className="text-[14px] font-bold text-muted-foreground">Generating preview...</p>
+                         <Loader2 className="w-8 h-8 animate-spin text-primary mb-4" />
+                         <p className="text-[16px] font-semibold text-muted-foreground">Loading preview…</p>
                       </div>
                    ) : thumbnails.length > 0 ? (
-                      <div className="relative max-h-full inline-block shadow-2xl rounded-sm bg-card">
+                      <div className="relative bg-white shadow-page [--ph:440px] md:[--ph:max(300px,calc(100vh-530px))]" style={{ containerType: "inline-size", aspectRatio: `${pageSize.w} / ${pageSize.h}`, height: `min(var(--ph), ${(pageSize.h / pageSize.w) * 75}vw)` }}>
                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                         <img src={thumbnails[currentPreviewSlide].dataUrl} alt="Preview" className="max-h-[65vh] object-contain transition-all" />
-                         
-                         {/* Dynamic Page Number Overlay */}
+                         <img
+                           src={thumbnails[currentPreviewSlide].dataUrl}
+                           alt="Preview"
+                           onLoad={(e) => setPageSize({ w: e.currentTarget.naturalWidth / PREVIEW_SCALE, h: e.currentTarget.naturalHeight / PREVIEW_SCALE })}
+                           className="h-full w-full"
+                         />
                          {getPreviewText(currentPreviewSlide) && (
-                            <div 
-                              className={cn("absolute text-center transition-all duration-300", getPositionClasses(getEffectivePosition(position, isLeftPage(currentPreviewSlide))))}
+                            <div
+                              className="pointer-events-none absolute whitespace-nowrap"
                               style={{
-                                margin: getMarginCss(),
+                                ...numberStyle(getEffectivePosition(position, isLeftPage(currentPreviewSlide))),
                                 color,
-                                fontSize: `${Math.max(12, fontSize * 0.8)}px`,
-                                fontWeight: isBold ? 'bold' : 'normal',
-                                fontStyle: isItalic ? 'italic' : 'normal',
-                                whiteSpace: 'nowrap',
-                                pointerEvents: 'none',
+                                fontSize: pt(fontSize),
+                                lineHeight: 1,
+                                fontFamily: "Helvetica, Arial, sans-serif",
+                                fontWeight: isBold ? "bold" : "normal",
+                                fontStyle: isItalic ? "italic" : "normal",
                               }}
                             >
                               {getPreviewText(currentPreviewSlide)}
@@ -525,12 +508,12 @@ export function AddPageNumbersTool() {
         </div>
 
         {/* Action Bar */}
-        <div className="bg-card border-t border-border h-[80px] px-6 flex items-center justify-between flex-shrink-0 shadow-[0_-8px_24px_rgba(0,0,0,0.02)] z-30 relative">
+        <div className="ws-bar">
           {errorMessage && toolState === "error" && (
-            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-primary/10 rounded-xl border border-[#E8607A]/20 shadow-lg animate-slide-up">
-              <AlertCircle className="w-5 h-5 text-[#E8607A] flex-shrink-0" />
-              <p className="text-[12px] font-semibold text-foreground leading-tight max-w-sm">{errorMessage}</p>
-              <button onClick={() => { setErrorMessage(null); setToolState(pdfInfo ? "ready" : "idle"); }} className="p-1 hover:bg-primary/20 rounded-lg text-[#E8607A]"><X className="w-4 h-4" /></button>
+            <div className="absolute -top-16 right-6 flex items-center gap-3 p-3 bg-accent rounded-lg border border-primary/20 animate-slide-up">
+              <AlertCircle className="w-5 h-5 text-primary flex-shrink-0" />
+              <p className="text-[15px] font-semibold text-foreground leading-tight max-w-sm">{errorMessage}</p>
+              <button aria-label="Close message" onClick={() => { setErrorMessage(null); setToolState(pdfInfo ? "ready" : "idle"); }} className="p-1 hover:bg-primary/20 rounded-lg text-primary"><X className="w-4 h-4" /></button>
             </div>
           )}
 
@@ -538,7 +521,7 @@ export function AddPageNumbersTool() {
 
           <div className="flex items-center gap-3 w-full md:w-auto">
              {toolState === "done" ? (
-               <button onClick={handleReset} className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-xl font-bold text-[14px] transition-colors flex items-center justify-center gap-2 w-full md:w-auto">
+               <button onClick={handleReset} className="h-11 px-5 bg-card border border-border hover:bg-muted text-foreground rounded-lg font-semibold text-[16px] transition-colors flex items-center justify-center gap-2 w-full md:w-auto">
                   <RefreshCw className="w-4 h-4" /> Reset
                </button>
              ) : (
@@ -546,11 +529,11 @@ export function AddPageNumbersTool() {
                   onClick={handleProcess}
                   disabled={!canProcess || toolState === "processing"}
                   className={cn(
-                    "flex-1 md:flex-none h-11 px-8 rounded-xl font-bold text-[14px] flex items-center justify-center gap-2 transition-all shadow-md active:scale-[0.98] w-full md:w-auto",
-                    toolState === "processing" ? "bg-[#E8607A]/80 text-white cursor-wait" : !canProcess ? "bg-muted text-muted-foreground cursor-not-allowed border border-border" : "bg-primary hover:bg-bloom-600 text-white"
+                    "flex-1 md:flex-none h-11 px-8 rounded-lg font-semibold text-[16px] flex items-center justify-center gap-2 transition-all   w-full md:w-auto",
+                    toolState === "processing" ? "bg-primary/80 text-white cursor-wait" : !canProcess ? "bg-muted text-muted-foreground cursor-not-allowed border border-border" : "bg-primary hover:bg-primary-hover text-white"
                   )}
                 >
-                  {toolState === "processing" ? <><Loader2 className="w-4 h-4 animate-spin" /> Processing...</> : <><FileDigit className="w-4 h-4" /> Add Page Numbers</>}
+                  {toolState === "processing" ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving…</> : <><FileDigit className="w-4 h-4" /> Add Page Numbers</>}
                 </button>
              )}
           </div>
