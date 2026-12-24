@@ -1,51 +1,91 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/layout/PageHeader";
-import { blogPosts, getAllCategories } from "@/lib/blogPosts";
+import { blogPosts, getBlogPostBySlug, guideCategories } from "@/lib/blogPosts";
+import type { BlogPost } from "@/lib/guides/types";
+import { headingId, imageSize } from "@/lib/markdown";
+import { jsonLd, pageMetadata, SITE } from "@/lib/site";
 
-export const metadata: Metadata = {
-  title: "Blog — PDF Guides, Tutorials & Best Practices | BloomPDF",
-  description:
-    "Expert guides on PDF compression, merging, OCR, security, accessibility, and document management. Learn how to work smarter with PDFs using BloomPDF's free open-source tools.",
-  alternates: {
-    canonical: "https://bloompdf.app/blog",
-  },
-  openGraph: {
-    title: "BloomPDF Blog — PDF Guides, Tutorials & Best Practices",
-    description:
-      "Expert guides on PDF compression, merging, OCR, security, accessibility, and document management.",
-    url: "https://bloompdf.app/blog",
-    siteName: "BloomPDF",
-    type: "website",
-  },
-};
+export const metadata = pageMetadata({
+  path: "/blog",
+  title: "PDF Guides: How to Edit, Convert and Sign PDFs",
+  description: "Step-by-step guides with pictures for every PDF job: edit text, sign, redact, merge, compress and convert. Plus the best PDF editors of 2027, compared.",
+  image: "guides",
+});
 
-const formatDate = (d: string) => new Date(d).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+const picture = (post: BlogPost) => post.steps?.[1]?.image ?? post.steps?.find((s) => s.image)?.image;
+
+function Card({ post, image, large }: { post: BlogPost; image: string; large?: boolean }) {
+  const [width, height] = imageSize(image);
+  return (
+    <Link href={`/blog/${post.slug}`} className="group block">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={`/guides/${image}.webp`} alt="" width={width} height={height} loading={large ? "eager" : "lazy"} decoding="async" className="aspect-[8/5] h-auto w-full rounded-lg border border-border bg-muted object-cover object-top" />
+      <h3 className={large ? "mt-4 text-[1.5rem] font-bold leading-snug decoration-1 underline-offset-4 group-hover:underline" : "mt-3 text-[18px] font-bold leading-snug decoration-1 underline-offset-4 group-hover:underline"}>{post.title}</h3>
+      {large && <p className="mt-1.5 text-[17px] text-muted-foreground">{post.description}</p>}
+    </Link>
+  );
+}
 
 export default function BlogPage() {
+  const best = getBlogPostBySlug("best-pdf-editors-2027")!;
+  const pillar = getBlogPostBySlug("how-to-edit-a-pdf")!;
+  const groups = guideCategories.map((name) => ({ name, id: headingId(name), posts: blogPosts.filter((p) => p.category === name && p !== best && p !== pillar) })).filter((g) => g.posts.length);
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "PDF guides",
+    url: `${SITE}/blog`,
+    mainEntity: { "@type": "ItemList", itemListElement: blogPosts.map((p, i) => ({ "@type": "ListItem", position: i + 1, name: p.title, url: `${SITE}/blog/${p.slug}` })) },
+  };
+
   return (
     <>
-      <PageHeader title="Guides">Plain explanations of how PDFs work, and how to get things done with them.</PageHeader>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(schema)} />
+      <PageHeader title="PDF guides">Short, step-by-step help with pictures. Pick what you want to do.</PageHeader>
 
       <div className="wrap pb-20">
-        {getAllCategories().map((category) => (
-          <section key={category} className="grid gap-x-16 gap-y-4 border-t border-border py-10 lg:grid-cols-[260px_1fr]">
-            <h2 className="h3">{category}</h2>
-            <ul className="divide-y divide-border">
-              {blogPosts
-                .filter((p) => p.category === category)
-                .map((post) => (
+        <nav aria-label="Guide topics" className="border-t border-border py-6">
+          <ul className="grid gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+            {groups.map((g) => (
+              <li key={g.id}>
+                <a href={`#${g.id}`} className="block py-1.5 text-[17px] font-semibold text-primary underline-offset-4 hover:underline">
+                  {g.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="grid gap-10 border-t border-border py-12 md:grid-cols-2 lg:gap-14">
+          <Card post={pillar} image="edit-pdf-toolbar" large />
+          <Card post={best} image="edit-text-type" large />
+        </div>
+
+        {groups.map((g) => (
+          <section key={g.id} id={g.id} aria-labelledby={`${g.id}-title`} className="scroll-mt-20 border-t border-border py-12">
+            <h2 id={`${g.id}-title`} className="h2">
+              {g.name}
+            </h2>
+            {g.name === "Edit a PDF" ? (
+              <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+                {g.posts.map((post) => (
                   <li key={post.slug}>
-                    <Link href={`/blog/${post.slug}`} className="group block py-6 [li:first-child>&]:pt-0">
-                      <h3 className="text-[1.375rem] font-bold leading-snug group-hover:underline decoration-1 underline-offset-4">{post.title}</h3>
-                      <p className="mt-1.5 max-w-[65ch] text-[17px] text-muted-foreground">{post.description}</p>
-                      <p className="mt-2 text-[15px] text-muted-foreground">
-                        {formatDate(post.date)}, {post.readTime}
-                      </p>
+                    <Card post={post} image={picture(post)!} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <ul className="mt-4 grid gap-x-14 md:grid-cols-2">
+                {g.posts.map((post) => (
+                  <li key={post.slug} className="border-b border-border">
+                    <Link href={`/blog/${post.slug}`} className="group block py-5">
+                      <h3 className="text-[1.1875rem] font-bold leading-snug decoration-1 underline-offset-4 group-hover:underline">{post.title}</h3>
+                      <p className="mt-1 text-[16px] text-muted-foreground">{post.description.split(/(?<=[.?])\s/)[0]}</p>
                     </Link>
                   </li>
                 ))}
-            </ul>
+              </ul>
+            )}
           </section>
         ))}
       </div>

@@ -1,89 +1,22 @@
-import { MetadataRoute } from "next";
+import type { MetadataRoute } from "next";
+import { blogPosts, getGuideForTool } from "@/lib/blogPosts";
+import { SITE } from "@/lib/site";
 import { tools } from "@/lib/tools";
-import { blogPosts } from "@/lib/blogPosts";
 
 export const dynamic = "force-static";
 
+/** `lastModified` is given only where we know it, so search engines can trust it. */
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://bloompdf.app";
-  const now = new Date();
-
-  // Core static pages
-  const staticPages: MetadataRoute.Sitemap = [
-    {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: "daily",
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/about`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/editor`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/blog`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/privacy-policy`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${baseUrl}/contact`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/terms-and-conditions`,
-      lastModified: now,
-      changeFrequency: "monthly",
-      priority: 0.3,
-    },
+  const newest = blogPosts.map((p) => p.date).sort().at(-1);
+  return [
+    { url: SITE },
+    { url: `${SITE}/blog`, lastModified: newest },
+    ...tools.filter((t) => t.slug !== "edit-pdf").map((t) => ({ url: `${SITE}/tools/${t.slug}`, lastModified: getGuideForTool(t.slug)?.date })),
+    ...blogPosts.map((p) => ({
+      url: `${SITE}/blog/${p.slug}`,
+      lastModified: p.date,
+      images: p.steps?.flatMap((s) => (s.image ? [`${SITE}/guides/${s.image}.webp`] : [])),
+    })),
+    ...["about", "contact", "privacy-policy", "terms-and-conditions"].map((p) => ({ url: `${SITE}/${p}` })),
   ];
-
-  // High-priority tools vs regular tools
-  const highPrioritySlugs = [
-    "merge-pdf",
-    "split-pdf",
-    "compress-pdf",
-    "edit-pdf",
-    "pdf-to-word",
-    "word-to-pdf",
-    "ocr-pdf",
-    "protect-pdf",
-  ];
-
-  const toolPages: MetadataRoute.Sitemap = tools.map((tool) => {
-    const isHighPriority = highPrioritySlugs.includes(tool.slug);
-    return {
-      url: `${baseUrl}/tools/${tool.slug}`,
-      lastModified: now,
-      changeFrequency: "weekly",
-      priority: isHighPriority ? 0.9 : 0.8,
-    };
-  });
-
-  // Blog posts
-  const blogPages: MetadataRoute.Sitemap = blogPosts.map((post) => ({
-    url: `${baseUrl}/blog/${post.slug}`,
-    lastModified: new Date(post.date),
-    changeFrequency: "monthly",
-    priority: 0.7,
-  }));
-
-  return [...staticPages, ...toolPages, ...blogPages];
 }
-

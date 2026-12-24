@@ -1,16 +1,13 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { PageHeader } from "@/components/layout/PageHeader";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | BloomPDF — Your Data, Your Control",
-  description:
-    "Read BloomPDF's privacy policy. Learn how we protect your data with 100% client-side processing, what cookies we use, and how we handle analytics and advertising.",
-  alternates: {
-    canonical: "https://bloompdf.app/privacy-policy",
-  },
-};
+export const metadata = pageMetadata({
+  path: "/privacy-policy",
+  title: "Privacy Policy | BloomPDF",
+  description: "Your PDFs never leave your device. This policy explains that, and what we do collect when you visit: analytics, cookies and advertising.",
+});
 
 export default function PrivacyPolicyPage() {
   const lastUpdated = "August 27, 2026";

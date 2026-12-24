@@ -1,0 +1,430 @@
+{
+  "add-image-button": [
+    1600,
+    1032
+  ],
+  "add-image-place": [
+    1600,
+    1032
+  ],
+  "add-page-numbers-done": [
+    1600,
+    1005
+  ],
+  "add-page-numbers-place": [
+    1600,
+    1005
+  ],
+  "add-text-box": [
+    1600,
+    1032
+  ],
+  "add-text-done": [
+    1600,
+    1032
+  ],
+  "add-text-style": [
+    1600,
+    1032
+  ],
+  "add-watermark-done": [
+    1600,
+    1005
+  ],
+  "add-watermark-words": [
+    1600,
+    1005
+  ],
+  "change-font-color": [
+    1600,
+    1032
+  ],
+  "change-font-done": [
+    1600,
+    1032
+  ],
+  "change-font-options": [
+    1600,
+    1032
+  ],
+  "compress-pdf-done": [
+    1600,
+    1005
+  ],
+  "compress-pdf-level": [
+    1600,
+    1005
+  ],
+  "crop-pdf-done": [
+    1600,
+    1005
+  ],
+  "crop-pdf-frame": [
+    1600,
+    1005
+  ],
+  "draw-done": [
+    1600,
+    1032
+  ],
+  "draw-erase": [
+    1600,
+    1032
+  ],
+  "draw-shapes": [
+    1600,
+    1032
+  ],
+  "edit-on-phone-open": [
+    780,
+    1588
+  ],
+  "edit-on-phone-options": [
+    780,
+    1588
+  ],
+  "edit-on-phone-type": [
+    780,
+    1588
+  ],
+  "edit-pdf-download": [
+    1600,
+    1032
+  ],
+  "edit-pdf-start": [
+    1600,
+    1032
+  ],
+  "edit-pdf-toolbar": [
+    1600,
+    1032
+  ],
+  "edit-scanned-done": [
+    1600,
+    1032
+  ],
+  "edit-scanned-edit": [
+    1600,
+    1032
+  ],
+  "edit-scanned-ocr": [
+    1600,
+    1032
+  ],
+  "edit-scanned-read": [
+    1600,
+    1032
+  ],
+  "edit-text-click": [
+    1600,
+    1032
+  ],
+  "edit-text-done": [
+    1600,
+    1032
+  ],
+  "edit-text-type": [
+    1600,
+    1032
+  ],
+  "excel-to-pdf-done": [
+    1600,
+    1005
+  ],
+  "excel-to-pdf-sheets": [
+    1600,
+    1005
+  ],
+  "extract-pages-choose": [
+    1600,
+    1005
+  ],
+  "extract-pages-done": [
+    1600,
+    1005
+  ],
+  "fill-form-editor": [
+    1600,
+    1032
+  ],
+  "find-replace-done": [
+    1600,
+    1032
+  ],
+  "find-replace-find": [
+    1600,
+    1032
+  ],
+  "find-replace-replace": [
+    1600,
+    1032
+  ],
+  "highlight-done": [
+    1600,
+    1032
+  ],
+  "highlight-tool": [
+    1600,
+    1032
+  ],
+  "html-to-pdf-done": [
+    1600,
+    1005
+  ],
+  "html-to-pdf-preview": [
+    1600,
+    1005
+  ],
+  "insert-pages-add": [
+    1600,
+    1032
+  ],
+  "insert-pages-grid": [
+    1600,
+    1032
+  ],
+  "insert-pages-options": [
+    1600,
+    1032
+  ],
+  "jpg-to-pdf-done": [
+    1600,
+    1005
+  ],
+  "jpg-to-pdf-order": [
+    1600,
+    1005
+  ],
+  "link-address": [
+    1600,
+    1032
+  ],
+  "link-select": [
+    1600,
+    1032
+  ],
+  "markdown-to-pdf-save": [
+    1600,
+    1005
+  ],
+  "markdown-to-pdf-write": [
+    1600,
+    1005
+  ],
+  "merge-pdf-done": [
+    1600,
+    1005
+  ],
+  "merge-pdf-order": [
+    1600,
+    1005
+  ],
+  "metadata-clean": [
+    1600,
+    1032
+  ],
+  "metadata-done": [
+    1600,
+    1032
+  ],
+  "ocr-pdf-done": [
+    1600,
+    1005
+  ],
+  "ocr-pdf-language": [
+    1600,
+    1005
+  ],
+  "organize-pdf-done": [
+    1600,
+    1005
+  ],
+  "organize-pdf-move": [
+    1600,
+    1005
+  ],
+  "pdf-forms-done": [
+    1600,
+    1005
+  ],
+  "pdf-forms-fill": [
+    1600,
+    1005
+  ],
+  "pdf-forms-sign": [
+    1600,
+    1005
+  ],
+  "pdf-to-excel-done": [
+    1600,
+    1005
+  ],
+  "pdf-to-excel-options": [
+    1600,
+    1005
+  ],
+  "pdf-to-jpg-done": [
+    1600,
+    1005
+  ],
+  "pdf-to-jpg-format": [
+    1600,
+    1005
+  ],
+  "pdf-to-pdfa-done": [
+    1600,
+    1005
+  ],
+  "pdf-to-pdfa-level": [
+    1600,
+    1005
+  ],
+  "pdf-to-powerpoint-done": [
+    1600,
+    1005
+  ],
+  "pdf-to-powerpoint-quality": [
+    1600,
+    1005
+  ],
+  "pdf-to-word-done": [
+    1600,
+    1005
+  ],
+  "pdf-to-word-start": [
+    1600,
+    1005
+  ],
+  "powerpoint-to-pdf-done": [
+    1600,
+    1005
+  ],
+  "powerpoint-to-pdf-settings": [
+    1600,
+    1005
+  ],
+  "protect-pdf-done": [
+    1600,
+    1005
+  ],
+  "protect-pdf-password": [
+    1600,
+    1005
+  ],
+  "redact-confirm": [
+    1600,
+    1032
+  ],
+  "redact-dialog": [
+    1600,
+    1032
+  ],
+  "redact-done": [
+    1600,
+    1032
+  ],
+  "redact-mark": [
+    1600,
+    1032
+  ],
+  "remove-pages-choose": [
+    1600,
+    1005
+  ],
+  "remove-pages-done": [
+    1600,
+    1005
+  ],
+  "repair-pdf-check": [
+    1600,
+    1005
+  ],
+  "repair-pdf-done": [
+    1600,
+    1005
+  ],
+  "replace-image-bin": [
+    1600,
+    1032
+  ],
+  "replace-image-done": [
+    1600,
+    1032
+  ],
+  "replace-image-select": [
+    1600,
+    1032
+  ],
+  "rotate-pdf-done": [
+    1600,
+    1005
+  ],
+  "rotate-pdf-turn": [
+    1600,
+    1005
+  ],
+  "save-as-formats": [
+    1600,
+    1032
+  ],
+  "save-as-menu": [
+    1600,
+    1032
+  ],
+  "save-as-smaller": [
+    1600,
+    1032
+  ],
+  "scan-to-pdf-clean": [
+    1600,
+    1005
+  ],
+  "scan-to-pdf-corners": [
+    1600,
+    1005
+  ],
+  "sign-create": [
+    1600,
+    1032
+  ],
+  "sign-library": [
+    1600,
+    1032
+  ],
+  "sign-placed": [
+    1600,
+    1032
+  ],
+  "split-pdf-done": [
+    1600,
+    1005
+  ],
+  "split-pdf-ranges": [
+    1600,
+    1005
+  ],
+  "text-to-pdf-done": [
+    1600,
+    1005
+  ],
+  "text-to-pdf-style": [
+    1600,
+    1005
+  ],
+  "unlock-pdf-done": [
+    1600,
+    1005
+  ],
+  "unlock-pdf-password": [
+    1600,
+    1005
+  ],
+  "word-to-pdf-done": [
+    1600,
+    1005
+  ],
+  "word-to-pdf-settings": [
+    1600,
+    1005
+  ]
+}

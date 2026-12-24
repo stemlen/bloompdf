@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Plus } from "lucide-react";
+import { getGuideForTool } from "@/lib/blogPosts";
 import type { ToolSeoData } from "@/lib/seoData";
 import { getToolsByCategory, tools, type Tool } from "@/lib/tools";
 import { ToolRow } from "@/components/landing/ToolDirectory";
@@ -14,11 +16,23 @@ const COMPARE: [string, string, string, string][] = [
 export function ToolSeoContent({ tool, seoData }: { tool: Tool; seoData: ToolSeoData }) {
   const related = [...getToolsByCategory(tool.categoryId), ...tools].filter((t, i, all) => t.slug !== tool.slug && all.findIndex((x) => x.slug === t.slug) === i).slice(0, 4);
 
+  const guide = getGuideForTool(tool.slug);
+
   return (
     <div className="mt-20">
       <section className="border-t border-border py-14 sm:py-16">
         <div className="wrap grid gap-8 lg:grid-cols-[4fr_8fr] lg:gap-16">
-          <h2 className="h2">How it works</h2>
+          <div>
+            <h2 className="h2">How it works</h2>
+            {guide && (
+              <p className="mt-4 text-[17px]">
+                <Link href={`/blog/${guide.slug}`} className="link">
+                  {guide.title}
+                </Link>
+                <span className="block text-muted-foreground">Step-by-step guide with pictures</span>
+              </p>
+            )}
+          </div>
           <ol className="grid gap-8 md:grid-cols-3">
             {seoData.howToSteps.map((step, i) => (
               <li key={step.name}>

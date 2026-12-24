@@ -14,6 +14,8 @@ const LINK_COLUMNS = [
       { label: "All tools", href: "/#tools" },
       { label: "PDF editor", href: "https://editor.bloompdf.app/" },
       { label: "Guides", href: "/blog" },
+      { label: "How to edit a PDF", href: "/blog/how-to-edit-a-pdf" },
+      { label: "Best PDF editors 2027", href: "/blog/best-pdf-editors-2027" },
       { label: "Common questions", href: "/#faq" },
       { label: "Source code", href: "https://github.com/stemlen/bloompdf" },
     ],

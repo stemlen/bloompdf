@@ -1,15 +1,12 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { ArrowRight } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 
-export const metadata: Metadata = {
-  title: "Contact Us | BloomPDF — Get in Touch",
-  description:
-    "Contact the BloomPDF team at Stemlen Private Limited for support, bug reports, feature requests, enterprise inquiries, and partnership opportunities.",
-  alternates: {
-    canonical: "https://bloompdf.app/contact",
-  },
-};
+export const metadata = pageMetadata({
+  path: "/contact",
+  title: "Contact BloomPDF: Help, Bugs and Ideas",
+  description: "Get help with a PDF tool, report a problem, suggest an idea or ask about working together. Contact the BloomPDF team at Stemlen Private Limited.",
+});
 
 const TOPICS = [
   { title: "Something isn't working", text: "Tell us which tool you used and what happened. Please don't attach private files.", action: "Report a problem", href: "https://github.com/stemlen/bloompdf/issues/new?template=bug_report.md", place: "Opens GitHub" },

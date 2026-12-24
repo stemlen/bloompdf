@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Plus } from "lucide-react";
 import { getToolBySlug } from "@/lib/tools";
@@ -5,6 +6,24 @@ import { ToolIcon } from "@/components/icons/ToolIcons";
 import { FileStart } from "@/components/landing/FileStart";
 import { ToolDirectory } from "@/components/landing/ToolDirectory";
 import { Showcase } from "@/components/landing/Showcase";
+import { getBlogPostBySlug } from "@/lib/blogPosts";
+import { pageMetadata } from "@/lib/site";
+
+export const metadata: Metadata = pageMetadata({
+  path: "/",
+  title: "BloomPDF: Free PDF Editor and Tools, No Upload",
+  description: "Edit, merge, compress, convert and sign PDFs with free, open-source tools in your browser. No account, no watermark, and your files stay on your device.",
+});
+
+const EDIT_GUIDES: [slug: string, label: string][] = [
+  ["how-to-edit-text-in-a-pdf", "Change text"],
+  ["how-to-add-an-image-to-a-pdf", "Add a picture"],
+  ["how-to-sign-a-pdf", "Sign it"],
+  ["how-to-redact-a-pdf", "Black out private details"],
+  ["how-to-edit-a-scanned-pdf", "Edit a scan"],
+  ["how-to-edit-a-pdf-on-your-phone", "Edit on a phone"],
+  ["best-pdf-editors-2027", "Compare PDF editors"],
+];
 
 const QUICK: [slug: string, label: string][] = [
   ["merge-pdf", "Join PDFs"],
@@ -30,7 +49,7 @@ const FAQ = [
   },
   {
     q: "Will my Word, Excel or PowerPoint file look exactly the same?",
-    a: "Usually very close. Text, tables, pictures, headings and colours carry over. Charts, SmartArt and unusual fonts are simplified or left out, and the tool tells you when that happens. Older .doc, .xls and .ppt files need to be saved as .docx, .xlsx or .pptx first.",
+    a: "Slides and spreadsheets come out close. Word documents keep their text, headings, tables and pictures, but use one plain font. Charts and SmartArt are simplified or left out. Older .doc, .xls and .ppt files need to be saved as .docx, .xlsx or .pptx first.",
   },
   {
     q: "Does it work on a phone or tablet?",
@@ -136,6 +155,15 @@ function Editor() {
             Need to change the words themselves?
           </h2>
           <p className="lede mt-2 max-w-[56ch]">The BloomPDF editor lets you rewrite text, add pictures and draw on the page.</p>
+          <ul className="mt-5 flex max-w-[640px] flex-wrap gap-x-6 gap-y-1" aria-label="Editing guides">
+            {EDIT_GUIDES.map(([slug, label]) => (
+              <li key={slug}>
+                <Link href={`/blog/${slug}`} title={getBlogPostBySlug(slug)?.title} className="link inline-block py-1.5">
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
         <a href="https://editor.bloompdf.app/" className="btn-secondary h-14 flex-shrink-0 px-7 text-[18px]">
           Open the PDF editor
