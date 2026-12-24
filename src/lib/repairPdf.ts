@@ -452,7 +452,8 @@ export async function analyseAndRepairPDF(
   let totalPagesAttempted = 0;
 
   // ── Strategy A: pdf-lib can open it → clean rebuild ──────────────────────
-  if (analysis.parsedWithPdfLib) {
+  // Thorough repair goes straight to strategy B, for files that open but look wrong.
+  if (analysis.parsedWithPdfLib && !(options.mode === "deep" && analysis.parsedWithPdfJs)) {
     onProgress?.({ phase: "repairing", step: "Loading with strict parser…", pct: 10 });
 
     const srcDoc = await PDFDocument.load(arrayBuffer, { ignoreEncryption: true });
@@ -526,7 +527,7 @@ export async function analyseAndRepairPDF(
   // pdfjs can render pages even for badly broken PDFs; we render each page
   // to a canvas and embed the image into a new pdf-lib document.
   onProgress?.({ phase: "repairing", step: "Using tolerant parser for recovery…", pct: 10 });
-  repairActions.push("File required tolerant parser (standard parser rejected it)");
+  if (!analysis.parsedWithPdfLib) repairActions.push("File required tolerant parser (standard parser rejected it)");
   repairActions.push("Pages recovered via render-and-rebuild strategy");
 
   const loadingTask = pdfjsLib.getDocument({

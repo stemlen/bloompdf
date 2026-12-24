@@ -183,7 +183,21 @@ export function processDocumentScan(
     cv.cvtColor(warped, gray, cv.COLOR_RGBA2GRAY, 0);
     cv.adaptiveThreshold(gray, finalMat, 255, cv.ADAPTIVE_THRESH_MEAN_C, cv.THRESH_BINARY, 11, 10);
     gray.delete();
-  } else if (filter === "color" || filter === "enhanced") {
+  } else if (filter === "enhanced") {
+    // Work out the paper's own colour and shadows by blurring the text away,
+    // then divide by it: the paper turns white and the ink stays dark.
+    const rgb = new cv.Mat();
+    const paper = new cv.Mat();
+    cv.cvtColor(warped, rgb, cv.COLOR_RGBA2RGB, 0);
+    const odd = (v: number) => Math.max(3, Math.round(v) | 1);
+    const k = odd(Math.max(rgb.cols, rgb.rows) / 90);
+    const kernel = cv.Mat.ones(k, k, cv.CV_8U);
+    cv.dilate(rgb, paper, kernel);
+    cv.medianBlur(paper, paper, odd(k * 1.6));
+    cv.divide(rgb, paper, finalMat, 255);
+    finalMat.convertTo(finalMat, -1, 1.35, -89); // 255 stays 255, the rest gets darker
+    rgb.delete(); paper.delete(); kernel.delete();
+  } else if (filter === "color") {
     // Basic color enhancement: contrast and brightness
     warped.convertTo(finalMat, -1, 1.2, 10); 
   } else {

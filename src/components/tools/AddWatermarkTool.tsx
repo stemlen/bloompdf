@@ -10,7 +10,7 @@ import {
 import { cn, formatFileSize } from "@/lib/utils";
 import { validatePDFFile } from "@/lib/splitPdf";
 import { loadPdfForRendering, renderPageToDataURL } from "@/lib/pdfRender";
-import { PDFDocument, rgb, StandardFonts, degrees, PDFName, PDFArray, PDFRef } from "pdf-lib";
+import { PDFDocument, rgb, StandardFonts, degrees, PDFName, PDFArray } from "pdf-lib";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -284,18 +284,12 @@ export function AddWatermarkTool() {
         }
 
         if (layer === "below") {
-          const contentsRef = page.node.get(PDFName.of('Contents'));
-          if (contentsRef) {
-            let contentsArray;
-            if (contentsRef instanceof PDFRef) contentsArray = pdfDoc.context.lookup(contentsRef);
-            if (contentsArray instanceof PDFArray) {
-              const size = contentsArray.size();
-              if (size > 1) {
-                const watermarkStream = contentsArray.get(size - 1);
-                contentsArray.remove(size - 1);
-                contentsArray.insert(0, watermarkStream);
-              }
-            }
+          // What was just drawn is the last part of the page. Paint it first.
+          const contents = page.node.lookup(PDFName.of("Contents"));
+          if (contents instanceof PDFArray && contents.size() > 1) {
+            const mark = contents.get(contents.size() - 1);
+            contents.remove(contents.size() - 1);
+            contents.insert(0, mark);
           }
         }
       }

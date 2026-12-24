@@ -5,6 +5,7 @@
  */
 
 import { PDFDocument, degrees, PageSizes } from "@cantoo/pdf-lib";
+import { eraseUnlistedPages } from "./keepPages";
 
 export type RotationAngle = 0 | 90 | 180 | 270;
 
@@ -68,5 +69,7 @@ export async function organizePDF(
     }
   }
 
+  // Copying a page that links to another page brings that page along, hidden.
+  eraseUnlistedPages(newPdf);
   return await newPdf.save();
 }

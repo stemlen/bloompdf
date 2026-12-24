@@ -9,7 +9,8 @@
  *  4. In "extract text" mode: concatenate recognized text and return as .txt
  */
 
-import { PDFDocument, rgb, StandardFonts } from "pdf-lib";
+import { PDFDocument } from "pdf-lib";
+import { hiddenTextWriter } from "./invisibleText";
 import { loadPdfForRendering, renderPageToDataURL } from "./pdfRender";
 import { pdfjsLib } from "./pdfjs";
 
@@ -53,7 +54,7 @@ export interface OCRResult {
 
 export interface OCREnhancementOptions {
   autoEnhance: boolean;
-  deskew: boolean;       // Note: full deskew requires CV libs; we apply canvas brightness/contrast
+  deskew: boolean;       // Turns pages that were scanned slightly crooked
   removeNoise: boolean;  // Slight blur + threshold
   increaseContrast: boolean;
 }
@@ -109,6 +110,66 @@ function enhanceImageData(
 }
 
 /**
+ * How far a page leans, in degrees, up to 7 either way. Tries many angles and
+ * keeps the one where the lines of text and the gaps between them are clearest.
+ */
+export function leanAngle(canvas: HTMLCanvasElement): number {
+  const small = document.createElement("canvas");
+  small.width = Math.min(700, canvas.width);
+  small.height = Math.round((canvas.height * small.width) / canvas.width);
+  const ctx = small.getContext("2d", { willReadFrequently: true })!;
+  ctx.drawImage(canvas, 0, 0, small.width, small.height);
+  const { data } = ctx.getImageData(0, 0, small.width, small.height);
+  const dark: number[] = [];
+  for (let y = 0; y < small.height; y++) {
+    for (let x = 0; x < small.width; x++) {
+      const i = (y * small.width + x) * 4;
+      if (data[i] + data[i + 1] + data[i + 2] < 384) dark.push(x, y);
+    }
+  }
+  // Too little to judge by, or mostly a dark picture.
+  if (dark.length < 400 || dark.length > small.width * small.height) return 0;
+
+  const clarity = (degrees: number) => {
+    const tan = Math.tan((degrees * Math.PI) / 180);
+    const rows = new Float64Array(small.height + small.width);
+    const shift = small.width / 2;
+    for (let i = 0; i < dark.length; i += 2) rows[Math.round(dark[i + 1] - dark[i] * tan + shift)]++;
+    let sum = 0;
+    for (let i = 1; i < rows.length; i++) sum += (rows[i] - rows[i - 1]) ** 2;
+    return sum;
+  };
+  let best = 0;
+  let top = clarity(0) * 1.05; // a straight page stays as it is
+  for (const [from, to, step] of [[-7, 7, 0.5], [-0.5, 0.5, 0.1]]) {
+    const centre = best;
+    for (let a = centre + from; a <= centre + to + 1e-9; a += step) {
+      const c = clarity(a);
+      if (c > top) [top, best] = [c, a];
+    }
+  }
+  return Math.abs(best) < 0.15 ? 0 : best;
+}
+
+function straighten(canvas: HTMLCanvasElement) {
+  const angle = leanAngle(canvas);
+  if (!angle) return;
+  const copy = document.createElement("canvas");
+  copy.width = canvas.width;
+  copy.height = canvas.height;
+  copy.getContext("2d")!.drawImage(canvas, 0, 0);
+  const ctx = canvas.getContext("2d")!;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.translate(canvas.width / 2, canvas.height / 2);
+  ctx.rotate((-angle * Math.PI) / 180);
+  ctx.drawImage(copy, -canvas.width / 2, -canvas.height / 2);
+  ctx.restore();
+}
+
+/**
  * Render a PDF page to a high-res canvas suitable for OCR.
  * Returns the canvas element, image data, and PDF page dimensions.
  */
@@ -138,14 +199,14 @@ async function renderPageToCanvas(
 
   await page.render({ canvasContext: ctx as unknown as CanvasRenderingContext2D, viewport } as any).promise;
 
-  // Apply enhancements
+  if (opts.deskew) straighten(canvas);
+
+  // The saved page keeps its own look. Only the reader sees the enhanced copy.
+  const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
   if (opts.autoEnhance || opts.increaseContrast || opts.removeNoise) {
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    const enhanced = enhanceImageData(imageData, opts);
-    ctx.putImageData(enhanced, 0, 0);
+    ctx.putImageData(enhanceImageData(imageData, opts), 0, 0);
   }
-
-  const dataUrl = canvas.toDataURL("image/jpeg", 0.92);
   return {
     canvas,
     dataUrl,
@@ -248,7 +309,7 @@ export async function runOCR(
     // --- OCR phase ---
     onProgress({ phase: "ocr", page: pageNum, totalPages: n, pct: Math.round(overallBase + (0.4 / n) * 90) });
 
-    const { data } = await worker.recognize(canvas);
+    const { data } = await worker.recognize(canvas, {}, { text: true, blocks: true });
     const pageData = data as any;
 
     const rawWords: any[] =
@@ -311,8 +372,8 @@ export async function runOCR(
   }
 
   // Build searchable PDF: embed page images + invisible text overlay
-  const outPdf = await (await import("pdf-lib")).PDFDocument.create();
-  const helvetica = await outPdf.embedFont(StandardFonts.Helvetica);
+  const outPdf = await PDFDocument.create();
+  const writeHidden = hiddenTextWriter(outPdf);
 
   for (let i = 0; i < pageResults.length; i++) {
     const result = pageResults[i];
@@ -330,37 +391,14 @@ export async function runOCR(
     // Draw the image filling the page
     page.drawImage(embeddedImg, { x: 0, y: 0, width: pdfWidth, height: pdfHeight });
 
-    // Draw invisible text overlay precisely aligned over each word
-    for (const word of words) {
-      const textStr = word.text.trim();
-      if (!textStr) continue;
-
-      const boxW = (word.bbox.x1 - word.bbox.x0) * scaleX;
-      const boxH = (word.bbox.y1 - word.bbox.y0) * scaleY;
-      if (boxW <= 0 || boxH <= 0) continue;
-
-      const pdfX = word.bbox.x0 * scaleX;
-      // In PDF coordinate space (origin at bottom-left):
-      // Align baseline: font ascender fits inside box, descender (~18%) sits at bottom of box
-      const pdfY = pdfHeight - (word.bbox.y1 * scaleY) + (boxH * 0.18);
-      // Calculate font size respecting height and max character width constraint so glyphs don't spill
-      const heightFontSize = boxH * 0.88;
-      const widthFontSize = boxW / Math.max(1, textStr.length * 0.52);
-      const fontSize = Math.max(2, Math.min(heightFontSize, widthFontSize));
-
-      try {
-        page.drawText(textStr, {
-          x: pdfX,
-          y: pdfY,
-          size: fontSize,
-          font: helvetica,
-          color: rgb(0, 0, 0),
-          opacity: 0.0001, // Invisible searchable/selectable text
-        });
-      } catch {
-        // Skip characters/words that standard Helvetica cannot encode (e.g. CJK/Arabic)
-      }
-    }
+    // Text sits on a line about a fifth of the way up each word's box.
+    writeHidden(
+      page,
+      words.map((w) => {
+        const height = (w.bbox.y1 - w.bbox.y0) * scaleY;
+        return { text: w.text, x: w.bbox.x0 * scaleX, y: pdfHeight - w.bbox.y1 * scaleY + height * 0.18, width: (w.bbox.x1 - w.bbox.x0) * scaleX, size: height * 0.88 };
+      })
+    );
 
     onProgress({ phase: "building", page: result.pageNumber, totalPages: n, pct: 92 + Math.round((i / n) * 8) });
   }
@@ -379,36 +417,6 @@ function dataURLtoBytes(dataUrl: string): Uint8Array {
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
   return bytes;
-}
-
-interface WordBox { text: string; x: number; y: number; w: number; h: number; }
-
-/**
- * Generate simple uniform word boxes by splitting text into lines/words
- * and distributing them evenly across the page.
- * This is a best-effort approach since Tesseract.js v6 bboxes are image-space.
- */
-function rerenderWordsWithBoxes(text: string, pageWidth: number, pageHeight: number): WordBox[] {
-  const lines = text.split("\n").filter((l) => l.trim());
-  const lineHeight = Math.max(12, pageHeight / Math.max(lines.length, 1));
-  const words: WordBox[] = [];
-
-  lines.forEach((line, lineIdx) => {
-    const lineWords = line.split(/\s+/).filter(Boolean);
-    const y = lineIdx * lineHeight;
-    const xStep = lineWords.length > 0 ? pageWidth / lineWords.length : pageWidth;
-    lineWords.forEach((word, wordIdx) => {
-      words.push({
-        text: word,
-        x: wordIdx * xStep,
-        y,
-        w: xStep,
-        h: lineHeight * 0.85,
-      });
-    });
-  });
-
-  return words;
 }
 
 /** Trigger a browser download for text content */

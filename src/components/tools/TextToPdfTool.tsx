@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { FileText, Upload } from "lucide-react";
-import { textToPdf, type TextAlign, type TextFont } from "@/lib/textToPdf";
+import { decodeText, textToPdf, type TextAlign, type TextFont } from "@/lib/textToPdf";
 import type { PageSizeName } from "@/lib/htmlRender";
 import { baseName, bytesToBlob, MIME, MAX_FILE_BYTES } from "@/lib/fileUtils";
 import { cn } from "@/lib/utils";
@@ -29,7 +29,7 @@ export function TextToPdfTool() {
   const load = async (f: File | undefined) => {
     if (!f) return;
     if (f.size > MAX_FILE_BYTES) return job.setError("That file is too large.");
-    setText(await f.text());
+    setText(decodeText(new Uint8Array(await f.arrayBuffer())));
     setName(baseName(f.name));
     job.reset();
   };

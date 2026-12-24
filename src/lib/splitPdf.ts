@@ -6,6 +6,7 @@
  */
 
 import { PDFDocument } from "@cantoo/pdf-lib";
+import { keepPages } from "./keepPages";
 
 export const MAX_FILE_SIZE_BYTES = 100 * 1024 * 1024; // 100 MB
 
@@ -131,21 +132,7 @@ export async function splitPDF(
   for (let i = 0; i < ranges.length; i++) {
     const { start, end } = ranges[i];
     const doc = await loadDoc(arrayBuffer, "");
-    const totalPages = doc.getPageCount();
-
-    const pagesToRemove: number[] = [];
-    for (let p = 0; p < totalPages; p++) {
-      const pageNum = p + 1;
-      if (pageNum < start || pageNum > end) {
-        pagesToRemove.push(p);
-      }
-    }
-
-    pagesToRemove.sort((a, b) => b - a);
-    for (const pageIdx of pagesToRemove) {
-      doc.removePage(pageIdx);
-    }
-
+    keepPages(doc, (p) => p + 1 >= start && p + 1 <= end);
     const bytes = await doc.save({ useObjectStreams: false });
 
     let fileName = `${baseName}_${start}`;

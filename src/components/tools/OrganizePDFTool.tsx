@@ -592,6 +592,15 @@ export function OrganizePDFTool() {
                         )}
                         onClick={() => isInteractive && toggleSelect(page.id)}
                       >
+                        {/* Covers the page, so it can be reached and chosen from the keyboard. */}
+                        <button
+                          type="button"
+                          disabled={!isInteractive}
+                          aria-pressed={isSelected}
+                          aria-label={`Page ${index + 1}`}
+                          onClick={(e) => { e.stopPropagation(); toggleSelect(page.id); }}
+                          className="absolute inset-0 h-full w-full cursor-[inherit] rounded-lg focus-visible:outline focus-visible:outline-[3px] focus-visible:-outline-offset-4 focus-visible:outline-primary"
+                        />
                         {isBlank ? (
                           <div className="w-full h-full flex flex-col items-center justify-center bg-muted/40">
                             <FilePlus className="w-6 h-6 text-muted-foreground mb-2 opacity-50" />
@@ -610,7 +619,7 @@ export function OrganizePDFTool() {
 
                         {/* Top-left Quick Actions (Visible on hover when interactive) */}
                         {isInteractive && (
-                          <div className="absolute top-2 right-2 flex flex-col gap-1.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-visible:opacity-100 transition-opacity">
+                          <div className="absolute top-2 right-2 flex flex-col gap-1.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                              <button
                               onClick={(e) => { e.stopPropagation(); rotatePage(page.id, 90); }}
                               className="w-9 h-9 bg-card/90 border border-border rounded-md flex items-center justify-center hover:text-primary hover:border-primary/50"

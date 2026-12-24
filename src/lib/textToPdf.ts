@@ -152,3 +152,14 @@ export async function textToPdf(text: string, o: TextPdfOptions): Promise<Uint8A
   o.onProgress?.(98, "Saving PDF");
   return pdf.save();
 }
+
+/** Reads a text file as UTF-8 or UTF-16, or as Windows-1252 when it is neither. */
+export function decodeText(bytes: Uint8Array): string {
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes);
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) return new TextDecoder("utf-16be").decode(bytes);
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder("windows-1252").decode(bytes);
+  }
+}

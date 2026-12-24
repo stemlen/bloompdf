@@ -24,6 +24,7 @@ import {
   PDFRef,
   PDFBool,
 } from "pdf-lib";
+import { collectGarbage } from "./pdfGarbage";
 import { openPdf } from "./pdfjs";
 import { nextFrame } from "./fileUtils";
 
@@ -62,41 +63,6 @@ function removeJunk(doc: PDFDocument, stripMetadata: boolean) {
   if (stripMetadata) {
     doc.catalog.delete(PDFName.of("Metadata"));
   }
-}
-
-/** Deletes every indirect object that can't be reached from the trailer. */
-function collectGarbage(doc: PDFDocument) {
-  const ctx = doc.context;
-  const seen = new Set<string>();
-  const stack: PDFObject[] = [];
-  const t = ctx.trailerInfo;
-  for (const o of [t.Root, t.Info, t.Encrypt, t.ID]) if (o) stack.push(o as PDFObject);
-
-  while (stack.length) {
-    const obj = stack.pop()!;
-    if (obj instanceof PDFRef) {
-      const k = obj.toString();
-      if (seen.has(k)) continue;
-      seen.add(k);
-      const target = ctx.lookup(obj);
-      if (target) stack.push(target);
-    } else if (obj instanceof PDFDict) {
-      for (const [, v] of obj.entries()) stack.push(v);
-    } else if (obj instanceof PDFArray) {
-      for (let i = 0; i < obj.size(); i++) stack.push(obj.get(i));
-    } else if (obj && "dict" in (obj as object) && (obj as unknown as { dict: PDFDict }).dict instanceof PDFDict) {
-      stack.push((obj as unknown as { dict: PDFDict }).dict);
-    }
-  }
-
-  let removed = 0;
-  for (const [ref] of ctx.enumerateIndirectObjects()) {
-    if (!seen.has(ref.toString())) {
-      ctx.delete(ref);
-      removed++;
-    }
-  }
-  return removed;
 }
 
 // ─── Image re-encoding ───────────────────────────────────────────────────────

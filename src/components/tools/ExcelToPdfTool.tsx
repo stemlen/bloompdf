@@ -64,6 +64,7 @@ export function ExcelToPdfTool() {
         pageSize,
         orientation,
         fitWidth: fit,
+        splitWide: !fit,
         marginPt: 28,
         pageNumbers: true,
         title: baseName(file.name),
