@@ -49,13 +49,6 @@ npm run dev          # http://localhost:3000
 npm run build        # static export to ./out (also copies the pdf.js worker into /public)
 ```
 
-### The PDF engine
-`public/engine` is a built copy of the PDF editor's Word, table and compression code. Don't edit it by hand: change the [editor](https://github.com/stemlen/bloom-pdf-editor) instead.
-
-`.github/workflows/engine-update.yml` checks the editor's `main` once a day. When code the engine uses has changed, it rebuilds the engine, builds the site, runs the converter tests and opens a pull request, or updates the open one. It never merges. If the build or a test fails, the run fails and there is no pull request. To check right away, start **Update the PDF engine** from the Actions tab, or run `npm run engine:update` locally.
-
-The repository setting **Settings → Actions → General → Allow GitHub Actions to create and approve pull requests** must be on.
-
 ### Deploy to Cloudflare Pages
 - Build command: `npm run build`
 - Output directory: `out`
