@@ -1,7 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
-import { fx, openTool, processAndDownload, upload, zipEntries, zipText } from "./helpers";
+import { join } from "node:path";
+import { openTool, processAndDownload, upload, zipEntries, zipText } from "./helpers";
 
-/** Converts a file and checks that the converter found everything it asked for. */
+/** Converts a file from tests/pdfs, which come from the editor's own tests, and checks that the converter found everything it asked for. */
 async function toWord(page: Page, file: string) {
   const missing: string[] = [];
   page.on("response", (r) => {
@@ -14,7 +15,7 @@ async function toWord(page: Page, file: string) {
   const loaded: string[] = [];
   page.on("request", (r) => loaded.push(new URL(r.url()).pathname));
   await openTool(page, "pdf-to-word");
-  await upload(page, fx(file));
+  await upload(page, join(__dirname, "pdfs", file));
   const { bytes } = await processAndDownload(page);
   expect(missing).toEqual([]);
   expect(warnings).toEqual([]);
