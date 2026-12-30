@@ -1,0 +1,172 @@
+# Keeps public/engine up to date with the PDF editor. Once a day it looks for
+# changes in the editor, rebuilds the engine, tests it, and opens a pull request
+# (or updates the open one). It never merges: that is for a person to do.
+name: Update the PDF engine
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: engine-update
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  EDITOR_URL: https://github.com/stemlen/bloom-pdf-editor
+  UPDATE_BRANCH: bot/engine-update
+
+jobs:
+  # Runs the editor's code and npm packages, so its token can only read.
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      changed: ${{ steps.check.outputs.changed }}
+      base: ${{ steps.check.outputs.base }}
+      from: ${{ steps.check.outputs.from }}
+      to: ${{ steps.check.outputs.to }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Get the editor
+        run: git clone --quiet --no-checkout --branch main "$EDITOR_URL" "$RUNNER_TEMP/editor"
+
+      - name: Has anything changed?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          editor="$RUNNER_TEMP/editor"
+          # Everything in the editor that the engine is built from.
+          paths=(src/engine src/workers src/lib/bloom-engine src/lib/pdf-to-docx.ts server/src
+                 public/fonts public/harfbuzz package-lock.json)
+          source_commit() { grep -oE '[0-9a-f]{40}' | head -n 1; }
+          # A commit the editor no longer has counts as out of date.
+          up_to_date() {
+            git -C "$editor" cat-file -e "$1^{commit}" 2>/dev/null &&
+              git -C "$editor" diff --quiet "$1" origin/main -- "${paths[@]}"
+          }
+          finish() {
+            echo "changed=$1" >> "$GITHUB_OUTPUT"
+            echo "$2" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          }
+
+          from=$(source_commit < public/engine/SOURCE.txt) || { echo "::error::No commit in public/engine/SOURCE.txt"; exit 1; }
+          to=$(git -C "$editor" rev-parse origin/main)
+          { echo "from=$from"; echo "to=$to"; echo "base=$(git rev-parse HEAD)"; } >> "$GITHUB_OUTPUT"
+
+          if up_to_date "$from"; then
+            finish false "Nothing to do: the engine is up to date with the editor (${to:0:7})."
+          fi
+
+          # Don't build the same update again while its pull request waits.
+          open=$(gh pr list --head "$UPDATE_BRANCH" --base main --state open --json number,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
+          if [ -n "$open" ]; then
+            git fetch --quiet --depth 1 origin "$UPDATE_BRANCH"
+            proposed=$(git show FETCH_HEAD:public/engine/SOURCE.txt | source_commit) || proposed=""
+            if up_to_date "$proposed" && git diff --quiet HEAD FETCH_HEAD -- scripts/engine; then
+              finish false "Nothing to do: pull request $open already has this update."
+            fi
+          fi
+
+          finish true "The editor changed from ${from:0:7} to ${to:0:7}. Building the engine again."
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.check.outputs.changed == 'true'
+        with:
+          node-version: 24
+
+      - name: Build the engine
+        if: steps.check.outputs.changed == 'true'
+        env:
+          EDITOR_REPO: ${{ runner.temp }}/editor
+          EDITOR_REF: ${{ steps.check.outputs.to }}
+        run: |
+          npm ci --no-audit --no-fund
+          npm run engine:update
+
+      - name: Build the site
+        if: steps.check.outputs.changed == 'true'
+        run: npm run build
+
+      - name: Test the converters
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          npm run fixtures
+          npx playwright install --with-deps chromium
+          npx playwright test tests/word.spec.ts tests/converters.spec.ts tests/output.spec.ts
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.check.outputs.changed == 'true'
+        with:
+          name: engine
+          path: public/engine
+          if-no-files-found: error
+          retention-days: 5
+
+  # The only job that can write. It runs nothing from the editor or npm.
+  pull-request:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.build.outputs.base }}
+
+      - name: Remove the old engine
+        run: rm -rf public/engine
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: engine
+          path: public/engine
+
+      - name: Open or update the pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          FROM: ${{ needs.build.outputs.from }}
+          TO: ${{ needs.build.outputs.to }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          title="Update the PDF engine to editor ${TO:0:7}"
+          body="Brings \`public/engine\` up to date with the PDF editor.
+
+          - Editor changes: $EDITOR_URL/compare/$FROM...$TO
+          - The site build and the Word, converter and output tests [passed]($RUN_URL) with this engine.
+
+          Made by \`.github/workflows/engine-update.yml\`. It replaces this branch when the editor changes again, so don't add commits here."
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --quiet --create "$UPDATE_BRANCH"
+          git add --all public/engine
+          git commit --quiet --message "$title"
+          git push --quiet --force origin "$UPDATE_BRANCH"
+
+          open=$(gh pr list --head "$UPDATE_BRANCH" --base main --state open --json number,isCrossRepository --jq 'map(select(.isCrossRepository | not)) | .[0].number // empty')
+          if [ -n "$open" ]; then
+            gh api --method PATCH "repos/$GH_REPO/pulls/$open" --raw-field title="$title" --raw-field body="$body" --jq .html_url
+          else
+            gh pr create --head "$UPDATE_BRANCH" --base main --title "$title" --body "$body" ||
+              { echo "::error::Couldn't open the pull request. Check that Settings > Actions > General > 'Allow GitHub Actions to create and approve pull requests' is on."; exit 1; }
+          fi
