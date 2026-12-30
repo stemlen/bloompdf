@@ -6,8 +6,8 @@ import { pdfToWord } from "@/lib/editorEngine";
 import { pdfToPptx, pdfToXlsx } from "@/lib/pdfConvert";
 import { baseName } from "@/lib/fileUtils";
 import {
-  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, useJob,
+  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, RemovedPages, ResultCard, Section,
+  Segmented, Stage, Toggle, UploadZone, Workspace, useJob, usePageRemoval,
 } from "./kit";
 
 type Target = "word" | "excel" | "powerpoint";
@@ -39,7 +39,7 @@ const META: Record<Target, { title: string; subtitle: string; ext: string; label
 export function PdfToOfficeTool({ target }: { target: Target }) {
   const meta = META[target];
   const [file, setFile] = useState<File | null>(null);
-  const [pages, setPages] = useState(0);
+  const pages = usePageRemoval(file);
   const [onlyTables, setOnlyTables] = useState(true);
   const [warning, setWarning] = useState<string | null>(null);
   const [single, setSingle] = useState(false);
@@ -50,7 +50,7 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
 
   const reset = () => {
     setFile(null);
-    setPages(0);
+    pages.reset();
     job.reset();
   };
 
@@ -59,8 +59,9 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
     const out = `${baseName(file.name)}.${meta.ext}`;
     setWarning(null);
     job.run(async (report) => {
+      const source = await pages.keptFile();
       if (target === "word") {
-        const r = await pdfToWord(file, baseName(file.name), report);
+        const r = await pdfToWord(source, baseName(file.name), report);
         if (r.pagesWithoutText) {
           const all = r.pagesWithoutText === r.pages;
           setWarning(`${all ? "This PDF is" : r.pagesWithoutText === 1 ? "One page is" : `${r.pagesWithoutText} pages are`} only a picture, so there are no words to edit${all ? "" : " there"}. Run OCR PDF on it first, then convert that file.`);
@@ -68,11 +69,11 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
         return [{ name: out, blob: r.blob }];
       }
       if (target === "excel") {
-        const r = await pdfToXlsx(file, { singleSheet: single, detectNumbers: numbers, onlyTables }, report);
+        const r = await pdfToXlsx(source, { singleSheet: single, detectNumbers: numbers, onlyTables }, report);
         if (onlyTables && !r.tables) setWarning("We didn't find a clear table, so all the text is in rows. Check the columns before you use them.");
         return [{ name: out, blob: r.blob }];
       }
-      return [{ name: out, blob: await pdfToPptx(file, { dpi, notes, title: baseName(file.name) }, report) }];
+      return [{ name: out, blob: await pdfToPptx(source, { dpi, notes, title: baseName(file.name) }, report) }];
     }, `We couldn't convert this PDF to ${meta.label}.`);
   };
 
@@ -87,7 +88,7 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
               {job.error && <div className="mt-4"><Notice tone="error" onDismiss={() => job.setError(null)}>{job.error}</Notice></div>}
             </div>
           ) : (
-            <PdfThumbs source={file} onCount={setPages} max={30} />
+            <PdfThumbs source={file} onCount={pages.setTotal} removed={pages.removed} onRemove={job.status === "idle" || job.status === "error" ? pages.remove : undefined} max={30} />
           )}
         </Stage>
       }
@@ -105,7 +106,8 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
         >
           {file && (
             <>
-              <FileRow name={file.name} size={file.size} meta={pages ? `${pages} pages` : undefined} onRemove={job.status === "working" ? undefined : reset} />
+              <FileRow name={file.name} size={file.size} meta={pages.count ? `${pages.count} page${pages.count > 1 ? "s" : ""}` : undefined} onRemove={job.status === "working" ? undefined : reset} />
+              <RemovedPages pages={pages} disabled={job.status === "working" || job.status === "done"} />
               {job.status === "done" ? (
                 <ResultCard outputs={job.outputs} onReset={reset} resetLabel="Convert another PDF" description={`Your ${meta.label} file is ready to open and edit.`}>
                   {warning && <Notice tone="warn">{warning}</Notice>}

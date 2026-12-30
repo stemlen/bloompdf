@@ -145,6 +145,65 @@ export async function agreementPdf() {
 }
 
 /** Prices in a plain table, for PDF to Excel. */
+/** A form that is only printed: lines and boxes, but nothing to click. */
+export async function printedFormPdf() {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const p = doc.addPage([595, 700]);
+  p.drawText("Volunteer sign-up", { x: 56, y: 632, size: 24, font: bold, color: INK });
+  p.drawText("Alder Bridge Community Centre", { x: 56, y: 610, size: 11, font, color: GREY });
+  ["Full name", "Phone", "Email", "Free from (date)"].forEach((label, i) => {
+    const y = 556 - i * 42;
+    p.drawText(`${label}:`, { x: 56, y, size: 12, font, color: INK });
+    p.drawLine({ start: { x: 170, y: y - 3 }, end: { x: 520, y: y - 3 }, thickness: 1, color: GREY });
+  });
+  p.drawText("I can help with:", { x: 56, y: 374, size: 12, font, color: INK });
+  ["Painting", "Gardening", "Cooking"].forEach((l, i) => {
+    p.drawRectangle({ x: 170 + i * 120, y: 371, width: 14, height: 14, borderWidth: 1, borderColor: INK });
+    p.drawText(l, { x: 192 + i * 120, y: 374, size: 12, font, color: INK });
+  });
+  return doc.save();
+}
+
+/** A notice with spelling mistakes in it. */
+export async function noticePdf() {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const p = doc.addPage([595, 842]);
+  p.drawText("Village feild day", { x: 56, y: 762, size: 28, font: bold, color: INK });
+  let y = 716;
+  for (const t of [
+    "Our yearly field day is on Saturday 12 June 2027, from 10 am untill 4 pm. Everyone in the village is wellcome, and entry is free.",
+    "Bring a picnic and something to sit on. If it rains, we will move in to the main hall, wich has room for about 200 poeple.",
+    "We still need volunteers to put up tents and run the childrens races. Please tell Luca at the comunity centre before the end of may.",
+  ]) y = paragraph(p, font, t, 56, y, 483, 13) - 16;
+  return doc.save();
+}
+
+export async function resumePdf() {
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const p = doc.addPage([595, 842]);
+  p.drawText("Amara Osei", { x: 56, y: 768, size: 28, font: bold, color: INK });
+  p.drawText("555 0142   |   amara@example.com   |   Alder Bridge", { x: 56, y: 744, size: 11, font, color: GREY });
+  let y = 706;
+  for (const [h, lines] of [
+    ["Profile", ["I am a person who has worked for about six years in community centres and I have done a lot of different things there, such as looking after bookings and also helping with events of different kinds and sizes."]],
+    ["Experience", ["Bookings coordinator, Alder Bridge Community Centre, 2023 to now. Looks after 40 room bookings a week and trains new volunteers.", "Events assistant, Lower Gate Hall, 2020 to 2023. Helped run 25 events a year for up to 200 guests."]],
+    ["Education", ["Diploma in Event Management, Northside College, 2020"]],
+    ["Skills", ["Scheduling, budgeting, first aid, spreadsheets, speaking to groups"]],
+  ]) {
+    p.drawText(h, { x: 56, y, size: 15, font: bold, color: INK });
+    y -= 22;
+    for (const t of lines) y = paragraph(p, font, t, 56, y, 483, 11.5) - 8;
+    y -= 14;
+  }
+  return doc.save();
+}
+
 export async function pricesPdf() {
   const doc = await PDFDocument.create();
   const font = await doc.embedFont(StandardFonts.Helvetica);

@@ -12,9 +12,10 @@ const LINK_COLUMNS = [
     title: "BloomPDF",
     links: [
       { label: "All tools", href: "/#tools" },
-      { label: "PDF editor", href: "https://editor.bloompdf.app/" },
+      { label: "AI PDF editor", href: "/ai-pdf-editor" },
       { label: "Guides", href: "/blog" },
       { label: "How to edit a PDF", href: "/blog/how-to-edit-a-pdf" },
+      { label: "Edit a PDF with AI", href: "/blog/how-to-edit-a-pdf-with-ai" },
       { label: "Best PDF editors 2027", href: "/blog/best-pdf-editors-2027" },
       { label: "Common questions", href: "/#faq" },
       { label: "Source code", href: "https://github.com/stemlen/bloompdf" },

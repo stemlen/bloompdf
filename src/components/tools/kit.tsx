@@ -7,10 +7,11 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowRight, CheckCircle2, Download, Info, Loader2, RotateCcw, TriangleAlert, X } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Download, Info, Loader2, RotateCcw, Trash2, TriangleAlert, Undo2, X } from "lucide-react";
 import { cn, formatFileSize } from "@/lib/utils";
 import { MAX_FILE_BYTES, downloadBlob, friendlyError, matchesAccept } from "@/lib/fileUtils";
 import { openPdf } from "@/lib/pdfjs";
+import { removePagesFromPDF } from "@/lib/removePages";
 import { setHandoff } from "@/lib/handoff";
 import { getToolBySlug } from "@/lib/tools";
 import { ToolIcon } from "@/components/icons/ToolIcons";
@@ -614,6 +615,60 @@ export function useJob() {
 
 // ─── PDF preview ─────────────────────────────────────────────────────────────
 
+/** Lets people leave pages of the chosen PDF out before a tool works on it. */
+export function usePageRemoval(file: File | null) {
+  const [total, setTotal] = useState(0);
+  /** Page numbers in the chosen file, in the order they were removed. */
+  const [removed, setRemoved] = useState<number[]>([]);
+  const cache = useRef<{ file: File; removed: number[]; made: Promise<File> } | null>(null);
+
+  /** The chosen file without the removed pages. */
+  const keptFile = useCallback((): Promise<File> => {
+    if (!file) return Promise.reject(new Error("Choose a PDF first."));
+    if (!removed.length) return Promise.resolve(file);
+    if (cache.current?.file !== file || cache.current.removed !== removed) {
+      const made = removePagesFromPDF(file, removed.map((n) => n - 1)).then((bytes) => new File([bytes as BlobPart], file.name, { type: "application/pdf" }));
+      cache.current = { file, removed, made };
+    }
+    return cache.current.made;
+  }, [file, removed]);
+
+  return {
+    /** Pages that are left. */
+    count: total ? total - removed.length : 0,
+    removed,
+    setTotal,
+    remove: (n: number) => setRemoved((r) => (r.includes(n) || r.length + 1 >= total ? r : [...r, n])),
+    undo: () => setRemoved((r) => r.slice(0, -1)),
+    reset: () => {
+      setTotal(0);
+      setRemoved([]);
+    },
+    keptFile,
+  };
+}
+
+/** Says how many pages were removed, with a way back. */
+export function RemovedPages({ pages, disabled, onUndo }: { pages: ReturnType<typeof usePageRemoval>; disabled?: boolean; onUndo?: () => void }) {
+  const n = pages.removed.length;
+  return (
+    <div aria-live="polite" className={n ? undefined : "sr-only"}>
+      {n > 0 && (
+        <div className="flex items-center justify-between gap-3 text-[15px]">
+          <span>
+            {n} page{n > 1 ? "s" : ""} removed. Your own file isn&apos;t changed.
+          </span>
+          {!disabled && (
+            <button type="button" onClick={onUndo ?? pages.undo} className="flex h-10 flex-shrink-0 items-center gap-1.5 rounded-lg px-3 font-semibold text-primary hover:bg-muted">
+              <Undo2 className="h-4 w-4" aria-hidden /> Undo
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Renders page thumbnails of a PDF progressively. */
 export function PdfThumbs({
   source,
@@ -622,19 +677,27 @@ export function PdfThumbs({
   onCount,
   selected,
   onToggle,
+  removed,
+  onRemove,
   className,
 }: {
   source: Blob | null;
   max?: number;
   scale?: number;
   onCount?: (n: number) => void;
+  /** Chosen pages, counted without the removed ones. */
   selected?: Set<number>;
   onToggle?: (page: number) => void;
+  /** Pages of the file to leave out of the preview. */
+  removed?: number[];
+  /** Adds a delete button to each page. Gets its number in the file, and its place among the pages left. */
+  onRemove?: (page: number, place: number) => void;
   className?: string;
 }) {
   const [thumbs, setThumbs] = useState<string[]>([]);
   const [total, setTotal] = useState(0);
   const [failed, setFailed] = useState(false);
+  const grid = useRef<HTMLDivElement>(null);
   const countRef = useRef(onCount);
   countRef.current = onCount;
 
@@ -680,38 +743,60 @@ export function PdfThumbs({
   if (!source) return null;
   if (failed) return <p className="text-[15px] text-muted-foreground text-center py-10">Preview isn&apos;t available for this file.</p>;
 
+  const shown = Array.from({ length: Math.min(total || 1, max) }, (_, i) => i + 1).filter((n) => !removed?.includes(n));
+  const canRemove = !!onRemove && total - (removed?.length ?? 0) > 1;
+
   return (
-    <div className={cn("grid gap-4 grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]", className)}>
-      {Array.from({ length: Math.min(total || 1, max) }).map((_, i) => {
-        const src = thumbs[i];
-        const isSel = selected?.has(i + 1);
+    <div ref={grid} className={cn("grid gap-4 grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(160px,1fr))]", className)}>
+      {shown.map((n, i) => {
+        const src = thumbs[n - 1];
+        const place = i + 1;
+        const isSel = selected?.has(place);
         return (
-          <button
-            type="button"
-            key={i}
-            disabled={!onToggle}
-            onClick={() => onToggle?.(i + 1)}
-            className={cn(
-              "group relative flex flex-col items-center gap-1.5 disabled:cursor-default",
-              onToggle && "cursor-pointer"
-            )}
-          >
-            <div
-              className={cn(
-                "w-full aspect-[3/4] rounded-lg bg-white border  overflow-hidden flex items-center justify-center transition",
-                isSel ? "border-primary ring-2 ring-primary/40" : "border-border",
-                onToggle && " "
-              )}
+          <div key={n} className="group relative">
+            <button
+              type="button"
+              disabled={!onToggle}
+              onClick={() => onToggle?.(place)}
+              className={cn("flex w-full flex-col items-center gap-1.5 disabled:cursor-default", onToggle && "cursor-pointer")}
             >
-              {src ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={src} alt={`Page ${i + 1}`} className="w-full h-full object-contain" />
-              ) : (
-                <Loader2 className="w-5 h-5 text-muted-foreground animate-spin" />
-              )}
-            </div>
-            <span className={cn("text-[14px] font-semibold", isSel ? "text-primary" : "text-muted-foreground")}>{i + 1}</span>
-          </button>
+              <div
+                className={cn(
+                  "w-full aspect-[3/4] rounded-lg bg-white border overflow-hidden flex items-center justify-center transition",
+                  isSel ? "border-primary ring-2 ring-primary/40" : "border-border"
+                )}
+              >
+                {src ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={src} alt={`Page ${place}`} className="w-full h-full object-contain" />
+                ) : (
+                  <Loader2 className="w-5 h-5 text-muted-foreground animate-spin" />
+                )}
+              </div>
+              <span className={cn("text-[14px] font-semibold", isSel ? "text-primary" : "text-muted-foreground")}>{place}</span>
+            </button>
+            {canRemove && (
+              <button
+                type="button"
+                data-remove-page
+                aria-label={`Delete page ${place}`}
+                title="Delete page"
+                onClick={(e) => {
+                  onRemove(n, place);
+                  // From the keyboard, go on to the page that takes this one's place.
+                  if (e.detail === 0) {
+                    requestAnimationFrame(() => {
+                      const left = grid.current?.querySelectorAll<HTMLElement>("[data-remove-page]");
+                      left?.[Math.min(i, left.length - 1)]?.focus();
+                    });
+                  }
+                }}
+                className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-md border border-border bg-card text-foreground transition-opacity hover:border-primary hover:bg-accent hover:text-primary focus-visible:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-focus-within:opacity-100 [@media(hover:hover)]:group-hover:opacity-100"
+              >
+                <Trash2 className="h-[18px] w-[18px]" aria-hidden />
+              </button>
+            )}
+          </div>
         );
       })}
       {total > max && (

@@ -4,9 +4,9 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "BloomPDF — 100% Free & Open Source PDF Editor",
+    name: "BloomPDF: Free AI PDF Editor and PDF Tools",
     short_name: "BloomPDF",
-    description: "100% Free, Private & Open Source Online PDF Editor and Document Tools.",
+    description: "A free, open-source AI PDF editor and tools to merge, shrink, convert and sign PDFs in your browser.",
     start_url: "/",
     display: "standalone",
     background_color: "#0f172a",

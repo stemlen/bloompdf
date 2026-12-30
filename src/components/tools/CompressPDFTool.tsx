@@ -6,8 +6,8 @@ import { openCompressor, type CompressEstimate, type CompressGoal, type Compress
 import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
 import { formatFileSize } from "@/lib/utils";
 import {
-  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ResultCard, Section,
-  Segmented, Stage, UploadZone, Workspace, inputClass, useJob,
+  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, RemovedPages, ResultCard, Section,
+  Segmented, Stage, UploadZone, Workspace, inputClass, useJob, usePageRemoval,
 } from "./kit";
 
 type Level = "high" | "balanced" | "small" | "target";
@@ -33,7 +33,8 @@ function qualityText(r: CompressResult, asPictures: boolean): string {
 
 export function CompressPDFTool() {
   const [file, setFile] = useState<File | null>(null);
-  const [pages, setPages] = useState(0);
+  const pages = usePageRemoval(file);
+  const { keptFile } = pages;
   const [level, setLevel] = useState<Level>("balanced");
   const [target, setTarget] = useState("500");
   const [unit, setUnit] = useState<keyof typeof UNITS>("KB");
@@ -46,7 +47,7 @@ export function CompressPDFTool() {
   useEffect(() => {
     if (!file) return;
     let current = true;
-    const opening = openCompressor(file);
+    const opening = keptFile().then(openCompressor);
     opened.current = opening;
     opening
       .then(({ compressor }) => compressor.estimate())
@@ -58,11 +59,12 @@ export function CompressPDFTool() {
       setEstimate(null);
       opening.then(({ compressor }) => compressor.close()).catch(() => {});
     };
-  }, [file]);
+  }, [file, keptFile]);
 
   const reset = () => {
     setFile(null);
     setSummary(null);
+    pages.reset();
     job.reset();
   };
 
@@ -72,13 +74,14 @@ export function CompressPDFTool() {
     if (limit !== null && !(limit > 0)) return job.setError("Enter a target size greater than zero.");
     job.run(async (report) => {
       report(3, "Opening the PDF");
-      const { compressor, levels } = await (opened.current ?? openCompressor(file));
+      const source = await keptFile();
+      const { compressor, levels } = await (opened.current ?? openCompressor(source));
       const goal: CompressGoal = limit !== null ? { maxBytes: limit } : { level: levels[level as keyof typeof levels] };
       const r = await compressor.compress(goal, asPictures, (f) => report(5 + f * 93, limit === null ? "Making the pictures smaller" : "Finding the best quality for this size"));
 
       // Never hand back a bigger file than the one that came in.
-      const keep = r.bytes.length >= file.size;
-      const after = keep ? file.size : r.bytes.length;
+      const keep = r.bytes.length >= source.size;
+      const after = keep ? source.size : r.bytes.length;
       const fits = limit === null || after <= limit;
       const size = `${target} ${unit}`;
       setSummary({
@@ -87,7 +90,7 @@ export function CompressPDFTool() {
         warn: fits ? undefined : asPictures ? `Even with every page as a picture, ${size} can't be reached. This is the smallest version.` : `${size} can't be reached while the text stays real text. This is the smallest version.`,
         offerPictures: !fits && !asPictures,
       });
-      return [{ name: `${baseName(file.name)}_compressed.pdf`, blob: keep ? file : bytesToBlob(r.bytes, MIME.pdf) }];
+      return [{ name: `${baseName(file.name)}_compressed.pdf`, blob: keep ? source : bytesToBlob(r.bytes, MIME.pdf) }];
     });
   };
 
@@ -107,7 +110,7 @@ export function CompressPDFTool() {
               {job.error && <div className="mt-4"><Notice tone="error" onDismiss={() => job.setError(null)}>{job.error}</Notice></div>}
             </div>
           ) : (
-            <PdfThumbs source={file} onCount={setPages} max={24} />
+            <PdfThumbs source={file} onCount={pages.setTotal} removed={pages.removed} onRemove={job.status === "idle" || job.status === "error" ? pages.remove : undefined} max={24} />
           )}
         </Stage>
       }
@@ -124,7 +127,8 @@ export function CompressPDFTool() {
         >
           {file && (
             <>
-              <FileRow name={file.name} size={file.size} meta={pages ? `${pages} pages` : undefined} onRemove={job.status === "working" ? undefined : reset} />
+              <FileRow name={file.name} size={file.size} meta={pages.count ? `${pages.count} page${pages.count > 1 ? "s" : ""}` : undefined} onRemove={job.status === "working" ? undefined : reset} />
+              <RemovedPages pages={pages} disabled={job.status === "working" || job.status === "done"} />
               {job.status === "done" && summary ? (
                 <ResultCard
                   title={saved > 0 ? `${saved}% smaller` : "Already as small as it gets"}

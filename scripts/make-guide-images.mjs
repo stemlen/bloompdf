@@ -1,10 +1,14 @@
 // Takes the step-by-step pictures used in the guides (public/guides), by doing
-// each task for real: the tools on the built site, and the PDF editor on
+// each task for real: the tools on the built site, and the AI PDF editor on
 // editor.bloompdf.app. A ring marks the control each step talks about.
 //
 // Run: npm run build && npm run guides:images            (everything)
 //      npm run guides:images -- merge-pdf edit-text       (only these)
 // Set EDITOR_URL to use another copy of the editor.
+//
+// The AI's answers are real ones, kept in scripts/ai-replies, so taking the
+// pictures again costs nothing. To ask the AI anew, delete the answer's file: that
+// sends the made-up document to the AI service and uses the site's daily allowance.
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,6 +37,9 @@ const F = {
   form: file("Room booking.pdf", await S.formPdf()),
   agreement: file("Studio agreement.pdf", await S.agreementPdf()),
   prices: file("Plant sale 2027.pdf", await S.pricesPdf()),
+  printed: file("Volunteer sign-up.pdf", await S.printedFormPdf()),
+  notice: file("Village field day.pdf", await S.noticePdf()),
+  resume: file("Amara Osei resume.pdf", await S.resumePdf()),
   scan: file("Garden club notes.pdf", await S.scannedPdf()),
   photo: file("Notes on the table.jpg", await S.paperPhoto()),
   sideways: file("Sideways pages.pdf", await S.sidewaysPdf()),
@@ -94,7 +101,7 @@ async function open(page, slug, files) {
 }
 async function finish(page, name, run, done) {
   await run.click();
-  await done.waitFor({ timeout: 90_000 });
+  await done.waitFor({ timeout: 180_000 });
   await page.waitForTimeout(900);
   const dl = page.getByTestId("download-btn").or(page.getByRole("button", { name: /^Download/ })).first();
   await shot(page, name, dl);
@@ -171,7 +178,7 @@ const TOOLS = {
   },
   async "scan-to-pdf"(p) {
     await p.goto(`http://localhost:${PORT}/tools/scan-to-pdf`);
-    await p.getByText("find the edges and straighten").waitFor({ timeout: 90_000 });
+    await p.getByText("find the edges and straighten").waitFor({ timeout: 180_000 });
     await p.locator('input[type="file"]').first().setInputFiles(F.photo);
     await p.waitForTimeout(6000);
     await shot(p, "scan-to-pdf-corners", null);
@@ -561,6 +568,154 @@ const EDITOR_SHOTS = {
   },
 };
 
+// ── Ask AI ──────────────────────────────────────────────────────────────────
+const replies = join(root, "scripts", "ai-replies");
+mkdirSync(replies, { recursive: true });
+/** Opens a document with the AI turned on, and answers from the kept replies where there are any. */
+async function ai(p, id, doc, { agree = true } = {}) {
+  const path = join(replies, `${id}.json`);
+  const kept = existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : null;
+  const fresh = [];
+  let n = 0;
+  await p.route("**/api/ai/status", (r) => r.fulfill({ json: { offered: true, left: 0.9, images: false, context: 128000 } }));
+  await p.route("**/api/ai/chat/completions", async (r) => {
+    if (kept) return r.fulfill({ contentType: "text/event-stream", body: kept[n++] ?? "" });
+    // Long answers are sometimes cut off on the way, so ask up to three times.
+    for (let tries = 1; ; tries++) {
+      const res = await r.fetch({ timeout: 90_000 }).catch(() => null);
+      const body = res?.ok() ? await res.text().catch(() => "") : "";
+      if (body.includes("[DONE]")) {
+        fresh.push(body);
+        writeFileSync(path, JSON.stringify(fresh, null, 1) + "\n");
+        return r.fulfill({ contentType: "text/event-stream", body });
+      }
+      console.log(`    answer ${tries} failed: ${res?.status() ?? "no reply"}, ${body.length} letters`);
+      if (tries === 3) return r.abort();
+      await new Promise((done) => setTimeout(done, 2000));
+    }
+  });
+  await edit(p, doc);
+  await btn(p, /^Ask AI/).click();
+  const yes = btn(p, "Agree and turn on AI");
+  await yes.waitFor();
+  if (agree) { await yes.click(); await p.getByLabel("Ask or say what to change").waitFor(); }
+  return yes;
+}
+const type = (p, words) => p.getByLabel("Ask or say what to change").fill(words);
+/** Sends what was typed and waits for the answer, or for a question in a window. */
+async function send(p) {
+  await btn(p, "Send").click();
+  await p.waitForTimeout(700);
+  await btn(p, "Send").or(p.getByRole("dialog")).first().waitFor({ timeout: 180_000 });
+  await p.waitForTimeout(900);
+  if (await p.getByRole("log").getByRole("alert").count()) throw new Error(await p.getByRole("log").getByRole("alert").innerText());
+  console.log("    AI:", (await p.getByRole("log").innerText()).replace(/\s+/g, " ").slice(-260));
+}
+const askBox = (p) => p.locator("form", { has: p.getByLabel("Ask or say what to change") }).locator("div").first();
+const undoAi = (p) => btn(p, "Undo these changes");
+
+const AI_SHOTS = {
+  async "ai-start"(p) {
+    const yes = await ai(p, "none", F.agreement, { agree: false });
+    await view(p, "ai-start", yes);
+    await btn(p, "Use another AI with my own key").click();
+    await p.waitForTimeout(300);
+    await view(p, "ai-own-key", p.getByRole("combobox", { name: "Service" }));
+  },
+  async "ai-rewrite"(p) {
+    await ai(p, "rewrite", F.agreement);
+    await type(p, "Rewrite section 2 in plain, friendly words");
+    await view(p, "ai-ask", askBox(p));
+    await send(p);
+    await view(p, "ai-rewrite", undoAi(p));
+  },
+  async "ai-summary"(p) {
+    await ai(p, "summary", F.report);
+    await view(p, "ai-ideas", btn(p, "Summarise this PDF"));
+    await type(p, "Summarise this PDF in three short points");
+    await send(p);
+    await view(p, "ai-summary", null);
+  },
+  async "ai-question"(p) {
+    await ai(p, "question", F.agreement);
+    await type(p, "What do I have to pay, and when?");
+    await send(p);
+    await view(p, "ai-question", p.getByRole("log").getByRole("button", { name: /^page 1$/i }).first());
+  },
+  async "ai-translate"(p) {
+    await ai(p, "translate", F.agreement);
+    await type(p, "Translate this page into Hindi");
+    await view(p, "ai-translate-ask", askBox(p));
+    await send(p);
+    await view(p, "ai-translate", undoAi(p));
+  },
+  async "ai-spelling"(p) {
+    await ai(p, "spelling", F.notice);
+    await view(p, "ai-spelling-before", btn(p, "Find and fix spelling mistakes on this page"));
+    await type(p, "Find and fix spelling mistakes on this page");
+    await send(p);
+    await view(p, "ai-spelling", null);
+  },
+  async "ai-fill"(p) {
+    await ai(p, "fill", F.form);
+    await type(p, "Tick the projector and parking boxes and set the date needed to 14 March 2027");
+    await view(p, "ai-fill-ask", askBox(p));
+    await send(p);
+    await view(p, "ai-fill", null);
+  },
+  async "ai-make-form"(p) {
+    await ai(p, "make-form", F.printed);
+    await type(p, "Make this a form people can fill in");
+    await send(p);
+    await view(p, "ai-make-form", null);
+  },
+  async "ai-redact"(p) {
+    await ai(p, "redact", F.agreement);
+    await type(p, "Mark the tenant's name, phone number and account number for removal");
+    await send(p);
+    await view(p, "ai-redact-marked", btn(p, "Remove for good…"));
+  },
+  async "ai-watermark"(p) {
+    await ai(p, "watermark", F.report);
+    await type(p, "Put a DRAFT watermark on every page");
+    await send(p);
+    await type(p, "Remove the watermark");
+    await view(p, "ai-watermark-before", askBox(p));
+    await send(p);
+    await view(p, "ai-watermark-gone", null);
+  },
+  async "ai-handwriting"(p) {
+    await ai(p, "handwriting", F.agreement);
+    await type(p, 'Circle the monthly rent in red and write "check this" next to it by hand');
+    await send(p);
+    await view(p, "ai-handwriting", await area(p, 180, 648, 300, 616), 4);
+  },
+  async "ai-pages"(p) {
+    await ai(p, "pages", F.report);
+    await type(p, "Add page numbers at the bottom, like Page 1 of 3");
+    await send(p);
+    await type(p, "Delete page 3");
+    await send(p);
+    await view(p, "ai-delete-page", p.getByRole("dialog").getByRole("button", { name: "Delete" }));
+  },
+  async "ai-resume"(p) {
+    await ai(p, "resume", F.resume);
+    await type(p, "Rewrite my profile in two short, confident sentences. Use only facts from this page.");
+    await view(p, "ai-resume-before", askBox(p));
+  },
+  async "forms-build"(p) {
+    await edit(p, F.printed);
+    await pick(p, "forms");
+    await view(p, "forms-find", btn(p, "Find fields automatically"));
+    await btn(p, "Find fields automatically").click();
+    await p.waitForTimeout(1500);
+    await view(p, "forms-found", null);
+    await p.getByRole("radio", { name: "Fill in" }).click();
+    await p.waitForTimeout(600);
+    await view(p, "forms-fill", p.getByRole("radio", { name: "Fill in" }));
+  },
+};
+
 const PHONE = {
   async "edit-on-phone"(p) {
     await edit(p, F.agreement);
@@ -581,6 +736,7 @@ const desk = { viewport: { width: 1240, height: 800 }, deviceScaleFactor: 2 };
 const jobs = [
   ...Object.entries(TOOLS).map(([id, run]) => ({ id, run, opts: { viewport: { width: 1100, height: 880 }, deviceScaleFactor: 2 } })),
   ...Object.entries(EDITOR_SHOTS).map(([id, run]) => ({ id, run, opts: desk })),
+  ...Object.entries(AI_SHOTS).map(([id, run]) => ({ id, run, opts: desk })),
   ...Object.entries(PHONE).map(([id, run]) => ({ id, run, opts: { ...devices["Pixel 7"], deviceScaleFactor: 2 } })),
 ].filter((j) => only.length === 0 || only.includes(j.id));
 

@@ -23,7 +23,8 @@ const guides = readdirSync(join(out, "blog")).filter((f) => f.endsWith(".html"))
   return { name: f.replace(".html", ""), title: decode(html.match(/<h1[^>]*>(.*?)<\/h1>/s)[1]), picture: pictures[1] ?? pictures[0] };
 });
 const pages = [
-  { name: "home", title: "Free PDF tools. We never see your files.", picture: "edit-pdf-toolbar" },
+  { name: "home", title: "Free AI PDF editor and PDF tools", picture: "ai-rewrite" },
+  { name: "ai-pdf-editor", title: "Free AI PDF editor", picture: "ai-rewrite" },
   { name: "guides", title: "PDF guides, step by step, with pictures", picture: "edit-text-type" },
   ...guides,
 ].filter((p) => !process.argv[2] || process.argv.slice(2).includes(p.name));

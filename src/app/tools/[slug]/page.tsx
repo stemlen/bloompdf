@@ -18,7 +18,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   // Only sends people on to the editor, so search engines should skip it.
-  if (slug === "edit-pdf") return { title: "PDF Editor", robots: { index: false }, alternates: { canonical: EDITOR } };
+  if (slug === "edit-pdf") return { title: "AI PDF Editor", robots: { index: false }, alternates: { canonical: EDITOR } };
   const tool = getToolBySlug(slug);
   if (!tool) return {};
   const { seoTitle, metaDescription, keywords } = getToolSeoData(slug, tool.name, tool.longDescription);

@@ -486,13 +486,13 @@ A cropped page is a different size from A4 or Letter. Choose "Fit" in the print 
     content: `
 ## If the form has no boxes
 
-Some forms are only a picture of a form. The tool tells you so. Use [Add text in the PDF editor](/blog/how-to-add-text-to-a-pdf) to type on top of the lines, then [sign it there](/blog/how-to-sign-a-pdf). You can still add a signature here.
+Some forms are only a picture of a form. The tool tells you so. Use [Add text in the AI PDF editor](/blog/how-to-add-text-to-a-pdf) to type on top of the lines, then [sign it there](/blog/how-to-sign-a-pdf). You can still add a signature here.
 
 ## Filling in a form while you edit
 
-If you also need to change the words of the document, fill in the form in the [PDF editor](/blog/how-to-edit-a-pdf). Click a box and type.
+If you also need to change the words of the document, fill in the form in the [AI PDF editor](/blog/how-to-edit-a-pdf). Click a box and type.
 
-![The same booking form open in the PDF editor, with a name typed in the first box](fill-form-editor)
+![The same booking form open in the AI PDF editor, with a name typed in the first box](fill-form-editor)
 
 ## What does Flatten form do?
 
@@ -507,7 +507,7 @@ Flatten turns your answers into ordinary page text, so nobody can change them by
     faqs: [
       ["Can I save a half-finished form?", "Yes. Leave Flatten form off, save the PDF, and open it here again later. Add your signature last, because it can't be moved once it's saved."],
       ["Is a typed signature accepted?", "For many everyday forms, yes. Some organisations ask for a drawn signature or one in ink, so check their instructions."],
-      ["Why can't I type in the form?", "It's probably a scan or a picture. Use Add text in the PDF editor."],
+      ["Why can't I type in the form?", "It's probably a scan or a picture. Use Add text in the AI PDF editor."],
       ["Are my answers sent anywhere?", "No. They stay in your browser until you save the file."],
     ],
   }),

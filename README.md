@@ -13,7 +13,7 @@ BloomPDF is a suite of 29 PDF tools built with **Next.js 15**, **React 19** and 
 | Intelligence | OCR (Tesseract.js, searchable PDF or plain text) |
 | Convert to PDF | JPG/PNG, Word (.docx), PowerPoint (.pptx), Excel (.xlsx), HTML, Markdown, Text |
 | Convert from PDF | JPG/PNG (single or ZIP), Word (.docx), PowerPoint (.pptx), Excel (.xlsx), PDF/A |
-| Edit | Rotate, Page numbers, Watermark, Crop, Edit PDF (separate app at editor.bloompdf.app) |
+| Edit | Rotate, Page numbers, Watermark, Crop, Edit PDF (the AI PDF editor, a separate app at editor.bloompdf.app) |
 | Security & forms | Fill & sign forms, Protect (AES-256/128), Unlock |
 
 ### How the "no server" conversions work

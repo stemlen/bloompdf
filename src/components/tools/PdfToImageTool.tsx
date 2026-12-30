@@ -5,13 +5,13 @@ import { ImageDown } from "lucide-react";
 import { pdfToImages } from "@/lib/pdfConvert";
 import { parsePageRange } from "@/lib/fileUtils";
 import {
-  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, RangeField, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob,
+  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, RemovedPages, RangeField, ResultCard, Section,
+  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob, usePageRemoval,
 } from "./kit";
 
 export function PdfToImageTool() {
   const [file, setFile] = useState<File | null>(null);
-  const [pages, setPages] = useState(0);
+  const pages = usePageRemoval(file);
   const [format, setFormat] = useState<"jpg" | "png">("jpg");
   const [dpi, setDpi] = useState(150);
   const [quality, setQuality] = useState(85);
@@ -23,7 +23,7 @@ export function PdfToImageTool() {
 
   const reset = () => {
     setFile(null);
-    setPages(0);
+    pages.reset();
     setSelected(new Set());
     setRange("");
     job.reset();
@@ -38,15 +38,39 @@ export function PdfToImageTool() {
     setRange([...n].sort((a, b) => a - b).join(", "));
   };
 
+  /** Page numbers move when a page goes, so the chosen ones move with them. */
+  const choose = (list: number[]) => {
+    setSelected(new Set(list));
+    setRange(list.join(", "));
+    if (!list.length) setScope("all");
+  };
+  const chosen = () => {
+    try {
+      return range.trim() ? parsePageRange(range, pages.count) : [];
+    } catch {
+      return [...selected].sort((a, b) => a - b);
+    }
+  };
+  const removePage = (page: number, place: number) => {
+    if (scope === "custom") choose(chosen().filter((p) => p !== place).map((p) => (p > place ? p - 1 : p)));
+    pages.remove(page);
+  };
+  const undoRemove = () => {
+    const back = pages.removed[pages.removed.length - 1];
+    const place = back - pages.removed.filter((p) => p < back).length;
+    if (scope === "custom") choose(chosen().map((p) => (p >= place ? p + 1 : p)));
+    pages.undo();
+  };
+
   const start = () => {
     if (!file) return;
     let list: number[];
     try {
-      list = scope === "all" ? parsePageRange("", pages) : parsePageRange(range, pages);
+      list = scope === "all" ? parsePageRange("", pages.count) : parsePageRange(range, pages.count);
     } catch (e) {
       return job.setError((e as Error).message);
     }
-    job.run((report) => pdfToImages(file, file.name, { format, dpi, quality: quality / 100, pages: list, zip }, report));
+    job.run(async (report) => pdfToImages(await pages.keptFile(), file.name, { format, dpi, quality: quality / 100, pages: list, zip }, report));
   };
 
   return (
@@ -60,7 +84,7 @@ export function PdfToImageTool() {
               {job.error && <div className="mt-4"><Notice tone="error" onDismiss={() => job.setError(null)}>{job.error}</Notice></div>}
             </div>
           ) : (
-            <PdfThumbs source={file} onCount={setPages} selected={scope === "custom" ? selected : undefined} onToggle={job.status === "idle" || job.status === "error" ? toggle : undefined} max={60} />
+            <PdfThumbs source={file} onCount={pages.setTotal} removed={pages.removed} onRemove={job.status === "idle" || job.status === "error" ? removePage : undefined} selected={scope === "custom" ? selected : undefined} onToggle={job.status === "idle" || job.status === "error" ? toggle : undefined} max={60} />
           )}
         </Stage>
       }
@@ -70,7 +94,7 @@ export function PdfToImageTool() {
           subtitle="Export pages as JPG or PNG"
           footer={
             file && job.status !== "done" ? (
-              <PrimaryButton onClick={start} disabled={!pages} loading={job.status === "working"} icon={<ImageDown className="w-5 h-5" />}>
+              <PrimaryButton onClick={start} disabled={!pages.count} loading={job.status === "working"} icon={<ImageDown className="w-5 h-5" />}>
                 {job.status === "working" ? "Exporting…" : `Convert to ${format.toUpperCase()}`}
               </PrimaryButton>
             ) : undefined
@@ -78,7 +102,8 @@ export function PdfToImageTool() {
         >
           {file && (
             <>
-              <FileRow name={file.name} size={file.size} meta={pages ? `${pages} pages` : "Reading…"} onRemove={job.status === "working" ? undefined : reset} />
+              <FileRow name={file.name} size={file.size} meta={pages.count ? `${pages.count} page${pages.count > 1 ? "s" : ""}` : "Reading…"} onRemove={job.status === "working" ? undefined : reset} />
+              <RemovedPages pages={pages} disabled={job.status === "working" || job.status === "done"} onUndo={undoRemove} />
               {job.status === "done" ? (
                 <ResultCard
                   outputs={job.outputs}

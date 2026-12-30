@@ -136,12 +136,12 @@ export const seoDataMap: Record<string, Omit<ToolSeoData, "howToSteps">> = {
   },
 
   "edit-pdf": {
-    seoTitle: "Free Online PDF Editor — Edit Text, Images & Annotations | BloomPDF",
+    seoTitle: "Free AI PDF Editor: Edit Text, Images and Pages | BloomPDF",
     metaDescription:
       "Edit PDF documents directly in your browser. Add text, draw shapes, insert signatures, highlight text, and annotate PDFs with BloomPDF. Free Acrobat alternative.",
     keywords: [
       "edit PDF online",
-      "free PDF editor",
+      "free AI PDF editor",
       "annotate PDF",
       "add text to PDF",
       "draw on PDF",
@@ -160,7 +160,7 @@ export const seoDataMap: Record<string, Omit<ToolSeoData, "howToSteps">> = {
       },
     ],
     competitorComparison: {
-      bloompdf: "Full-featured browser PDF editor. No watermark, no registration, 100% free.",
+      bloompdf: "Full-featured AI PDF editor in the browser. No watermark, no registration, 100% free.",
       ilovepdf: "Basic annotation features; heavy text editing requires paid account.",
       adobeAcrobat: "Editing text requires Adobe Acrobat Pro ($19.99/month).",
     },

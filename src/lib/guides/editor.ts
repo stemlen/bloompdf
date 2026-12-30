@@ -2,7 +2,7 @@ import { guide, type BlogPost } from "./types";
 
 const category = "Edit a PDF";
 
-/** Guides for the PDF editor at editor.bloompdf.app. */
+/** Guides for the AI PDF editor at editor.bloompdf.app. */
 export const editorGuides: BlogPost[] = [
   guide({
     slug: "how-to-edit-a-pdf",
@@ -10,12 +10,12 @@ export const editorGuides: BlogPost[] = [
     seoTitle: "How to Edit a PDF for Free (With Pictures)",
     description: "Change words, add pictures, sign, highlight and rearrange pages in a PDF. A step-by-step guide with pictures. Free, with no account and nothing to install.",
     category,
-    tags: ["edit pdf", "pdf editor", "free pdf editor", "edit pdf online"],
+    tags: ["edit pdf", "ai pdf editor", "free pdf editor", "edit pdf online"],
     relatedTools: ["edit-pdf", "pdf-forms", "organize-pdf", "compress-pdf"],
     tool: "edit-pdf",
-    answer: "Open the PDF in the BloomPDF editor, click the words you want to change and type. Use the toolbar to add text, pictures, highlights or a signature, then press Download. It is free, works in your web browser, and your file stays on your device.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor, click the words you want to change and type. Use the toolbar to add text, pictures, highlights or a signature, then press Download. It is free, works in your web browser, and your file stays on your device.",
     steps: [
-      ["Open your PDF", "Go to editor.bloompdf.app and press Choose a PDF, or drag the file into the box. No PDF to hand? Press Try it with a sample.", "edit-pdf-start", "The BloomPDF editor start page with the Choose a PDF button ringed"],
+      ["Open your PDF", "Go to editor.bloompdf.app and press Choose a PDF, or drag the file into the box. No PDF to hand? Press Try it with a sample.", "edit-pdf-start", "BloomPDF's AI PDF editor start page with the Choose a PDF button ringed"],
       ["Pick what you want to do", "The tools are in a row at the top, each with its name underneath. Edit text is already on, so you can click any line and type. Your pages are on the left, and settings for the tool you're using are on the right.", "edit-pdf-toolbar", "A PDF open in the editor, with the Edit text tool ringed in the toolbar"],
       ["Save your copy", "Press Download. You get a new PDF with your changes. The file you started with isn't touched.", "edit-pdf-download", "The edited PDF with the Download button ringed at the top right"],
     ],
@@ -38,6 +38,10 @@ Each job has its own short guide with pictures.
 | Make words clickable | Link | [Add a link to a PDF](/blog/how-to-add-a-link-to-a-pdf) |
 | Remove private details | Redact | [Redact a PDF](/blog/how-to-redact-a-pdf) |
 | Add pages from another file | Pages panel | [Insert pages into a PDF](/blog/how-to-insert-pages-into-a-pdf) |
+| Tell an AI what to change | Ask AI | [Edit a PDF with AI](/blog/how-to-edit-a-pdf-with-ai) |
+| Put it in another language | Ask AI | [Translate a PDF](/blog/how-to-translate-a-pdf) |
+| Make a form to fill in | Forms | [Make a fillable PDF](/blog/how-to-make-a-fillable-pdf-form) |
+| Take off a DRAFT stamp | Watermark | [Remove a watermark](/blog/how-to-remove-a-watermark-from-a-pdf) |
 | Edit a scan | Recognize Text | [Edit a scanned PDF](/blog/how-to-edit-a-scanned-pdf) |
 | Do it on a phone | All of them | [Edit a PDF on your phone](/blog/how-to-edit-a-pdf-on-your-phone) |
 
@@ -60,8 +64,8 @@ For small changes, edit the PDF. If you are rewriting whole pages, [turn it into
 - If you covered something private, use [Redact](/blog/how-to-redact-a-pdf). A drawn box only hides it.
 `,
     faqs: [
-      ["Can I edit a PDF for free?", "Yes. The BloomPDF editor is free, with no account, no watermark on your file and no trial that runs out."],
-      ["Is my PDF uploaded to a server?", "No. The page downloads the editor to your browser, and your browser does the work. Your PDF stays on your device."],
+      ["Can I edit a PDF for free?", "Yes. BloomPDF's AI PDF editor is free, with no account, no watermark on your file and no trial that runs out."],
+      ["Is my PDF uploaded to a server?", "No. The page downloads the editor to your browser, and your browser does the work. The one exception is Ask AI: if you turn it on and use it, the text of the pages it reads is sent to an AI service."],
       ["Do I need Adobe Acrobat to edit a PDF?", "No. Acrobat is one of many programs that can do it. Any PDF editor that can change existing text will work."],
       ["Why can't I click the text in my PDF?", "The page is probably a scan, which is a picture of text. Press Recognize Text (OCR) in the panel on the right first, then click the words. It reads one page at a time."],
       ["Can I edit a PDF that has a password?", "Yes, if you know the password. The editor asks for it when you open the file."],
@@ -76,7 +80,7 @@ For small changes, edit the PDF. If you are rewriting whole pages, [turn it into
     category,
     tags: ["edit pdf text", "change text in pdf", "edit pdf", "fix typo in pdf"],
     relatedTools: ["edit-pdf", "pdf-to-word", "ocr-pdf"],
-    answer: "Open the PDF in the BloomPDF editor and click the line you want to change. A box appears around it with a cursor inside. Type your change, press Enter, then press Download. The font, size and position stay as they were.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor and click the line you want to change. A box appears around it with a cursor inside. Type your change, press Enter, then press Download. The font, size and position stay as they were.",
     steps: [
       ["Click the line", "Open your PDF at editor.bloompdf.app. The Edit text tool is already on. Click the words you want to change, and a box appears around that line.", "edit-text-click", "The heading Trail report 2026 selected in the editor with a box around it"],
       ["Type your change", "Use the keyboard as you would in any document: click to move the cursor, or press Ctrl+A (⌘A on a Mac) to select the whole line and type over it.", "edit-text-type", "The heading now reads Trail report 2027 while it is being edited"],
@@ -119,7 +123,7 @@ If you need to rewrite paragraphs, move sections around or change every page, [c
     category,
     tags: ["add text to pdf", "type on pdf", "pdf text box", "write on pdf"],
     relatedTools: ["edit-pdf", "pdf-forms", "add-page-numbers"],
-    answer: "Open the PDF in the BloomPDF editor, choose Add text and click where the words should go. Type, then set the font, size and colour in the panel on the right. Click elsewhere to finish, and drag the box to move it. Press Download to save.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor, choose Add text and click where the words should go. Type, then set the font, size and colour in the panel on the right. Click elsewhere to finish, and drag the box to move it. Press Download to save.",
     steps: [
       ["Click where the text should go", "Open your PDF, choose Add text in the toolbar and click an empty spot. Start typing. Press Enter for a new line.", "add-text-box", "A new text box on a rental agreement, with two lines typed in it"],
       ["Make it match", "While the box is open, the panel on the right has the font, size, bold, colour, line spacing and lists. Pick the closest font and match the size of the text around it.", "add-text-style", "The Bold button ringed in the options panel while the text box is being edited"],
@@ -155,7 +159,7 @@ If you want the same words on every page, such as DRAFT, use a [watermark](/blog
     category,
     tags: ["change font in pdf", "pdf font size", "pdf text color", "edit pdf"],
     relatedTools: ["edit-pdf", "pdf-to-word"],
-    answer: "Click the line in the BloomPDF editor and select its words with Ctrl+A (⌘A on a Mac). In the panel on the right, choose a new font, size or colour, then press Enter. Press Download to save the PDF.",
+    answer: "Click the line in BloomPDF's AI PDF editor and select its words with Ctrl+A (⌘A on a Mac). In the panel on the right, choose a new font, size or colour, then press Enter. Press Download to save the PDF.",
     steps: [
       ["Select the line", "Open your PDF and click the text. Press Ctrl+A, or ⌘A on a Mac, to select the whole line. Its current font and size appear on the right.", "change-font-options", "A selected heading with the Font menu ringed in the options panel"],
       ["Choose the new look", "Pick a font from the list, change the size with the plus and minus buttons, and press a colour. You see the change on the page straight away.", "change-font-color", "The heading in blue Times New Roman, with the blue colour button ringed"],
@@ -194,7 +198,7 @@ Click any line with Edit text on. The Font menu on the right shows the font, or 
     category,
     tags: ["find and replace pdf", "search pdf", "replace text in pdf", "edit pdf"],
     relatedTools: ["edit-pdf", "ocr-pdf"],
-    answer: "Open the PDF in the BloomPDF editor and press Ctrl+F (⌘F on a Mac). Type the word to find and the word to put in its place, then press Replace for one match or Replace All for every page. Check the pages, then press Download.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor and press Ctrl+F (⌘F on a Mac). Type the word to find and the word to put in its place, then press Replace for one match or Replace All for every page. Check the pages, then press Download.",
     steps: [
       ["Find the word", "Press the magnifying glass at the top, or Ctrl+F. Type the word. The number of matches is shown beside it, and the arrows take you from one to the next.", "find-replace-find", "The Find and replace box with the word tenant typed in"],
       ["Type the new word", "Fill in the second box. Replace changes the match you're looking at. Replace All changes every one in the document.", "find-replace-replace", "The Replace All button ringed, with the new word renter filled in"],
@@ -233,7 +237,7 @@ Short words hide inside longer ones. Replacing "rent" would also change "current
     category,
     tags: ["add image to pdf", "insert picture pdf", "add logo to pdf", "edit pdf"],
     relatedTools: ["edit-pdf", "add-watermark", "jpg-to-pdf"],
-    answer: "Open the PDF in the BloomPDF editor and press Add image. Choose a picture, drag it to where it belongs and pull the bottom-right corner to resize it. Press Download to save the PDF with the picture in it.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor and press Add image. Choose a picture, drag it to where it belongs and pull the bottom-right corner to resize it. Press Download to save the PDF with the picture in it.",
     steps: [
       ["Press Add image", "Open your PDF, go to the page you want and press Add image in the toolbar. Choose a picture from your device. You can also drag a picture on to the page, or paste one.", "add-image-button", "The Add image button ringed in the toolbar"],
       ["Drag it into place", "Move the picture by dragging it. Pull the bottom-right corner to change its size, evenly in both directions so it doesn't stretch. The buttons beside it turn it or delete it.", "add-image-place", "A logo placed at the top right corner of a rental agreement"],
@@ -273,7 +277,7 @@ Large photos make large PDFs. Press the arrow beside Download and choose Smaller
     category,
     tags: ["replace image in pdf", "remove image from pdf", "delete picture pdf", "edit pdf"],
     relatedTools: ["edit-pdf", "pdf-to-jpg"],
-    answer: "Open the PDF in the BloomPDF editor and click the picture. Press Replace Image to put another one in the same place, or Delete to take it off the page. Deleted pictures go to a bin, so you can bring them back.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor and click the picture. Press Replace Image to put another one in the same place, or Delete to take it off the page. Deleted pictures go to a bin, so you can bring them back.",
     steps: [
       ["Click the picture", "Open your PDF and click the image. A blue frame appears around it, and its settings open on the right.", "replace-image-select", "A landscape picture selected in the editor, with the Replace Image button ringed"],
       ["Replace it", "Press Replace Image and choose the new picture. It takes the same position and size as the old one.", "replace-image-done", "The same page with a different landscape picture in the same place"],
@@ -309,7 +313,7 @@ After you delete a picture, the Removed Images list has a Download button that s
     category,
     tags: ["highlight pdf", "highlight text in pdf", "annotate pdf", "mark up pdf"],
     relatedTools: ["edit-pdf", "ocr-pdf"],
-    answer: "Open the PDF in the BloomPDF editor, choose Highlight and click a line of text to mark it. Drag instead to highlight freely, which also works on scans. Pick a colour on the right, then press Download.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor, choose Highlight and click a line of text to mark it. Drag instead to highlight freely, which also works on scans. Pick a colour on the right, then press Download.",
     steps: [
       ["Choose Highlight", "Open your PDF and press Highlight in the toolbar. Pick a colour and thickness on the right.", "highlight-tool", "The Highlight tool ringed in the toolbar, with colours in the panel on the right"],
       ["Click a line, or drag", "One click marks the whole line. For part of a line, or for a scan, hold the mouse button and drag across the words.", "highlight-done", "Two lines of a paragraph highlighted in yellow"],
@@ -341,7 +345,7 @@ Choose Erase and drag over it. Clear all drawings on this page removes every hig
     category,
     tags: ["draw on pdf", "add arrow to pdf", "add shapes to pdf", "annotate pdf"],
     relatedTools: ["edit-pdf", "add-watermark"],
-    answer: "Open the PDF in the BloomPDF editor and choose Draw. Pick the pen, line, arrow, rectangle or circle on the right, then drag on the page. Use Erase to rub out mistakes, and press Download to save.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor and choose Draw. Pick the pen, line, arrow, rectangle or circle on the right, then drag on the page. Use Erase to rub out mistakes, and press Download to save.",
     steps: [
       ["Pick a shape", "Open your PDF and press Draw. On the right, choose the freehand pen, a line, an arrow, a rectangle or a circle, then a colour and size.", "draw-shapes", "The Draw panel with the arrow shape ringed"],
       ["Drag on the page", "Hold the mouse button and drag. For an arrow, start at the tail and let go where it should point. For a box, drag from one corner to the opposite one.", "draw-done", "A red arrow pointing at the sun in a picture and a red box around a paragraph"],
@@ -376,7 +380,7 @@ A drawn box sits on top of the page. The words underneath are still in the file 
     category,
     tags: ["sign pdf", "electronic signature", "add signature to pdf", "esign pdf free"],
     relatedTools: ["edit-pdf", "pdf-forms", "protect-pdf"],
-    answer: "Open the PDF in the BloomPDF editor, choose Sign and press Create signature. Type your name, draw it or upload a photo of it, then click the page where it should go. Press Download and send the signed PDF back.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor, choose Sign and press Create signature. Type your name, draw it or upload a photo of it, then click the page where it should go. Press Download and send the signed PDF back.",
     steps: [
       ["Create your signature", "Open your PDF, press Sign, then Create signature. Draw with a mouse, finger or pen, or press Type and pick a handwriting style for your name. Upload takes a picture of your signature on paper.", "sign-create", "The Create signature window with the name Amara Osei typed in a handwriting style"],
       ["Save it to your list", "Press Save to library. Your signature appears on the right, ready to use on this and other documents in the same browser.", "sign-library", "The saved signature in the panel on the right"],
@@ -418,7 +422,7 @@ If the document also has boxes for your name and address, [Fill & Sign PDF](/blo
     category,
     tags: ["add link to pdf", "hyperlink pdf", "clickable pdf", "edit pdf"],
     relatedTools: ["edit-pdf"],
-    answer: "Open the PDF in the BloomPDF editor, click a line and select the words. Press Add Link to Selection, paste the web address in place of the https:// that's there, and press Save. Download the PDF, and the words will open that page when someone clicks them.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor, click a line and select the words. Press Add Link to Selection, paste the web address in place of the https:// that's there, and press Save. Download the PDF, and the words will open that page when someone clicks them.",
     steps: [
       ["Select the words", "Open your PDF and click the line. Drag over the words you want to link, or press Ctrl+A for the whole line. Then press Add Link to Selection on the right.", "link-select", "A selected name with the Add Link to Selection button ringed"],
       ["Paste the address", "The box already says https://. Press Ctrl+A (⌘A on a Mac) to select that, paste the full address over it, then press Save.", "link-address", "The New link URL box filled in with a web address"],
@@ -454,7 +458,7 @@ Clear the box first. For an email link, type mailto: and the address, such as ma
     category,
     tags: ["redact pdf", "black out text pdf", "remove sensitive information", "pdf privacy"],
     relatedTools: ["edit-pdf", "protect-pdf"],
-    answer: "Open the PDF in the BloomPDF editor, choose Redact and drag a box over each private detail. Press Remove marked content, then Remove for good. The words are taken out of the file, not just covered. Download it, then search the new file to check.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor, choose Redact and drag a box over each private detail. Press Remove marked content, then Remove for good. The words are taken out of the file, not just covered. Download it, then search the new file to check.",
     steps: [
       ["Mark what to remove", "Open your PDF and press Redact. Click a line, or drag a box over a word, number or picture. You can mark as many places as you like.", "redact-mark", "A phone number and an account number marked on a rental agreement"],
       ["Press Remove marked content", "The panel shows how many areas you marked. Click a mark if you want to take it off.", "redact-confirm", "The red Remove marked content button in the Redact panel"],
@@ -484,7 +488,7 @@ Redaction removes the letters themselves. We tested this: after redacting an acc
     faqs: [
       ["Can redacted text be recovered?", "Not from the file you download. The text under the marks is removed. Your original file still has it, so be careful which one you send."],
       ["Can I redact a scanned PDF?", "Yes. Drag a box over the area. The picture itself is changed there."],
-      ["Is my document uploaded?", "No. The work is done in your browser, which matters most for papers like these."],
+      ["Is my document uploaded?", "No. The Redact tool works in your browser, which matters most for papers like these. Don't use Ask AI on them, because the AI has to be sent the text."],
       ["Should I still keep the original?", "Yes. Keep it somewhere private, because redaction is permanent in the new file."],
     ],
   }),
@@ -497,7 +501,7 @@ Redaction removes the letters themselves. We tested this: after redacting an acc
     category,
     tags: ["remove pdf metadata", "pdf properties", "pdf privacy", "sanitize pdf"],
     relatedTools: ["edit-pdf", "protect-pdf"],
-    answer: "Open the PDF in the BloomPDF editor, choose Protect, then Clean. Press Strip metadata to remove details such as the author and program, or Sanitize document to remove scripts, attachments and comments as well. Press Download to save the clean copy.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor, choose Protect, then Clean. Press Strip metadata to remove details such as the author and program, or Sanitize document to remove scripts, attachments and comments as well. Press Download to save the clean copy.",
     steps: [
       ["Open Protect, then Clean", "Open your PDF and press Protect in the toolbar. The Inspect tab lists what the file contains. Go to the Clean tab to remove things.", "metadata-clean", "The Clean tab of the Protect panel with Strip metadata ringed"],
       ["Press Strip metadata", "This removes the title, author, program and dates stored in the file. Sanitize document goes further: it also takes out scripts, attached files, comments, highlights and pen drawings.", "metadata-done", "A message saying Metadata stripped"],
@@ -534,7 +538,7 @@ Neither button touches names in the text or faces in photos. Use [Redact](/blog/
     category,
     tags: ["insert pages into pdf", "add page to pdf", "add blank page pdf", "edit pdf"],
     relatedTools: ["edit-pdf", "merge-pdf", "organize-pdf"],
-    answer: "Open the PDF in the BloomPDF editor. In the Pages panel on the left, press the plus sign and choose Blank page at the end or Merge PDF. To put pages in the middle, use the small buttons between two pages. Drag a page to move it, then press Download.",
+    answer: "Open the PDF in BloomPDF's AI PDF editor. In the Pages panel on the left, press the plus sign and choose Blank page at the end or Merge PDF. To put pages in the middle, use the small buttons between two pages. Drag a page to move it, then press Download.",
     steps: [
       ["Add pages", "Open your PDF. Press the plus sign at the top of the Pages panel. Choose Blank page at the end, or Merge PDF to add every page of another file.", "insert-pages-add", "The plus menu in the Pages panel with Merge PDF ringed"],
       ["Or add them in the middle", "Move the mouse between two pages. Two small buttons appear: one adds a blank page there, the other inserts a PDF there."],
@@ -573,7 +577,7 @@ A PDF can hold pages of different sizes, so a Letter page and an A4 page can sit
     category,
     tags: ["edit scanned pdf", "ocr pdf editor", "scanned document", "edit pdf"],
     relatedTools: ["edit-pdf", "ocr-pdf", "scan-to-pdf", "pdf-to-word"],
-    answer: "Open the scan in the BloomPDF editor and press Recognize Text (OCR). After a few seconds the words become real text that you can click and change. It works best on clear, straight, printed pages. Check numbers and names, because recognition makes mistakes.",
+    answer: "Open the scan in BloomPDF's AI PDF editor and press Recognize Text (OCR). After a few seconds the words become real text that you can click and change. It works best on clear, straight, printed pages. Check numbers and names, because recognition makes mistakes.",
     steps: [
       ["Press Recognize Text", "Open your scan. In the panel on the right, press Recognize Text (OCR). The first time, your browser downloads the reading software, so you need to be online. It reads one page at a time.", "edit-scanned-ocr", "A scanned page of notes with the Recognize Text button ringed"],
       ["Wait for it to finish", "The page looks the same afterwards, but the words are now real text.", "edit-scanned-read", "The scanned page after its text has been read"],
@@ -650,11 +654,11 @@ Placing things exactly, long edits and sorting many pages. Your phone is best fo
     slug: "how-to-save-an-edited-pdf",
     title: "How to save an edited PDF, make it smaller or save it as Word",
     seoTitle: "Save an Edited PDF as PDF, Word or Smaller File",
-    description: "All the ways to save your work from the PDF editor: a normal PDF, a smaller one for email, Word, Excel, PowerPoint, pictures, Markdown and more.",
+    description: "All the ways to save your work from the AI PDF editor: a normal PDF, a smaller one for email, Word, Excel, PowerPoint, pictures, Markdown and more.",
     category,
     tags: ["save edited pdf", "download pdf", "export pdf", "pdf to word"],
     relatedTools: ["edit-pdf", "compress-pdf", "pdf-to-word"],
-    answer: "Press Download in the BloomPDF editor to save your changes as a PDF at full quality. Press the small arrow beside it for other choices: Smaller PDF for email, a Word document you can edit, or More formats for Excel, PowerPoint, pictures and text.",
+    answer: "Press Download in BloomPDF's AI PDF editor to save your changes as a PDF at full quality. Press the small arrow beside it for other choices: Smaller PDF for email, a Word document you can edit, or More formats for Excel, PowerPoint, pictures and text.",
     steps: [
       ["Open the download menu", "Press the arrow beside Download. PDF keeps full quality, the same as the main button. Word document gives you a .docx with the same layout.", "save-as-menu", "The download menu with Word document ringed"],
       ["Choose a smaller PDF", "Smaller PDF has three levels. A little smaller keeps pictures sharp for printing. Much smaller suits email. As small as possible lowers picture detail.", "save-as-smaller", "The three levels of Smaller PDF in the menu"],

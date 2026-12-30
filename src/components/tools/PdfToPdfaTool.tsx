@@ -5,26 +5,28 @@ import { Archive } from "lucide-react";
 import { pdfToPdfa, type PdfaReport } from "@/lib/pdfConvert";
 import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
 import {
-  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ResultCard, Section,
-  Segmented, Stage, UploadZone, Workspace, useJob,
+  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, RemovedPages, ResultCard, Section,
+  Segmented, Stage, UploadZone, Workspace, useJob, usePageRemoval,
 } from "./kit";
 
 export function PdfToPdfaTool() {
   const [file, setFile] = useState<File | null>(null);
   const [part, setPart] = useState<1 | 2 | 3>(2);
   const [report, setReport] = useState<PdfaReport | null>(null);
+  const pages = usePageRemoval(file);
   const job = useJob();
 
   const reset = () => {
     setFile(null);
     setReport(null);
+    pages.reset();
     job.reset();
   };
 
   const start = () => {
     if (!file) return;
     job.run(async (progress) => {
-      const r = await pdfToPdfa(file, { part }, progress);
+      const r = await pdfToPdfa(await pages.keptFile(), { part }, progress);
       setReport(r.report);
       return [{ name: `${baseName(file.name)}_pdfa-${part}b.pdf`, blob: bytesToBlob(r.bytes, MIME.pdf) }];
     });
@@ -41,7 +43,7 @@ export function PdfToPdfaTool() {
               {job.error && <div className="mt-4"><Notice tone="error" onDismiss={() => job.setError(null)}>{job.error}</Notice></div>}
             </div>
           ) : (
-            <PdfThumbs source={file} max={20} />
+            <PdfThumbs source={file} onCount={pages.setTotal} removed={pages.removed} onRemove={job.status === "idle" || job.status === "error" ? pages.remove : undefined} max={20} />
           )}
         </Stage>
       }
@@ -59,7 +61,8 @@ export function PdfToPdfaTool() {
         >
           {file && (
             <>
-              <FileRow name={file.name} size={file.size} onRemove={job.status === "working" ? undefined : reset} />
+              <FileRow name={file.name} size={file.size} meta={pages.count ? `${pages.count} page${pages.count > 1 ? "s" : ""}` : undefined} onRemove={job.status === "working" ? undefined : reset} />
+              <RemovedPages pages={pages} disabled={job.status === "working" || job.status === "done"} />
               {job.status === "done" ? (
                 <ResultCard outputs={job.outputs} onReset={reset} resetLabel="Convert another PDF" title={`PDF/A-${part}b ready`} description="Added an sRGB colour profile, archival XMP metadata and a document ID, and removed scripts.">
                   {report && report.removed.length > 0 && <Notice tone="info">Removed: {report.removed.join(", ")}.</Notice>}

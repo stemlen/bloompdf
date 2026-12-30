@@ -1,5 +1,5 @@
 /**
- * The PDF editor's converter and compressor, used by the tools on this site.
+ * The AI PDF editor's converter and compressor, used by the tools on this site.
  * The files in /engine are built from the editor by scripts/engine/build.mjs.
  * Everything runs in workers in this tab; nothing is uploaded.
  */
