@@ -1,5 +1,7 @@
+import { aiGuides } from "./guides/ai";
 import { bestGuides } from "./guides/best";
 import { convertGuides } from "./guides/convert";
+import { deviceGuides } from "./guides/devices";
 import { editorGuides } from "./guides/editor";
 import { pageGuides } from "./guides/pages";
 import type { BlogPost } from "./guides/types";
@@ -857,11 +859,21 @@ PDF accessibility isn't optional — it's a legal requirement in many jurisdicti
   },
 ];
 
-export const blogPosts: BlogPost[] = [...bestGuides, ...editorGuides, ...pageGuides, ...convertGuides, ...articles];
+export const blogPosts: BlogPost[] = [
+  ...bestGuides,
+  ...aiGuides,
+  // Their pictures were taken again for the new toolbar.
+  ...editorGuides.map((g) => ({ updated: "2026-12-25", ...g })),
+  ...deviceGuides,
+  ...pageGuides,
+  ...convertGuides,
+  ...articles,
+];
 
 /** Order of the groups on the Guides page. */
 export const guideCategories = [
   "Choose a PDF editor",
+  "Use AI on a PDF",
   "Edit a PDF",
   "Arrange pages",
   "Shrink or repair",

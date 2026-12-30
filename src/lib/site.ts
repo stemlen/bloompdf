@@ -10,7 +10,7 @@ export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace
 export const shareImage = (name: string) => `${SITE}/og/${name}.jpg`;
 
 /** Titles, canonical address and share card for one page. */
-export function pageMetadata({ path, title, description, image = "home", imageAlt, article, keywords }: { path: string; title: string; description: string; image?: string; imageAlt?: string; article?: { published: string; author: string }; keywords?: string[] }): Metadata {
+export function pageMetadata({ path, title, description, image = "home", imageAlt, article, keywords }: { path: string; title: string; description: string; image?: string; imageAlt?: string; article?: { published: string; modified?: string; author: string }; keywords?: string[] }): Metadata {
   const url = `${SITE}${path}`;
   const images = [{ url: shareImage(image), width: 1200, height: 630, alt: imageAlt ?? title }];
   return {
@@ -25,7 +25,7 @@ export function pageMetadata({ path, title, description, image = "home", imageAl
       siteName: "BloomPDF",
       locale: "en_US",
       images,
-      ...(article ? { type: "article", publishedTime: article.published, modifiedTime: article.published, authors: [article.author] } : { type: "website" }),
+      ...(article ? { type: "article", publishedTime: article.published, modifiedTime: article.modified ?? article.published, authors: [article.author] } : { type: "website" }),
     },
     twitter: { card: "summary_large_image", title, description, images },
   };

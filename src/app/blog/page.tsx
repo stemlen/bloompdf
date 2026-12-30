@@ -7,12 +7,12 @@ import { jsonLd, pageMetadata, SITE } from "@/lib/site";
 
 export const metadata = pageMetadata({
   path: "/blog",
-  title: "PDF Guides: How to Edit, Convert and Sign PDFs",
-  description: "Step-by-step guides with pictures for every PDF job: edit text, sign, redact, merge, compress and convert. Plus the best PDF editors of 2027, compared.",
+  title: "PDF Guides: Edit PDFs With AI, Convert and Sign",
+  description: "Step-by-step guides with pictures for every PDF job: edit with AI, sign, redact, merge, compress and convert. Plus the best PDF editors of 2027.",
   image: "guides",
 });
 
-const picture = (post: BlogPost) => post.steps?.[1]?.image ?? post.steps?.find((s) => s.image)?.image;
+const picture = (post: BlogPost) => post.steps?.[1]?.image ?? post.steps?.find((s) => s.image)?.image ?? post.content.match(/^!\[.+\]\((.+)\)$/m)?.[1];
 
 function Card({ post, image, large }: { post: BlogPost; image: string; large?: boolean }) {
   const [width, height] = imageSize(image);
@@ -27,9 +27,9 @@ function Card({ post, image, large }: { post: BlogPost; image: string; large?: b
 }
 
 export default function BlogPage() {
-  const best = getBlogPostBySlug("best-pdf-editors-2027")!;
   const pillar = getBlogPostBySlug("how-to-edit-a-pdf")!;
-  const groups = guideCategories.map((name) => ({ name, id: headingId(name), posts: blogPosts.filter((p) => p.category === name && p !== best && p !== pillar) })).filter((g) => g.posts.length);
+  const ai = getBlogPostBySlug("how-to-edit-a-pdf-with-ai")!;
+  const groups = guideCategories.map((name) => ({ name, id: headingId(name), posts: blogPosts.filter((p) => p.category === name && p !== pillar && p !== ai) })).filter((g) => g.posts.length);
   const schema = {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -57,8 +57,8 @@ export default function BlogPage() {
         </nav>
 
         <div className="grid gap-10 border-t border-border py-12 md:grid-cols-2 lg:gap-14">
+          <Card post={ai} image="ai-rewrite" large />
           <Card post={pillar} image="edit-pdf-toolbar" large />
-          <Card post={best} image="edit-text-type" large />
         </div>
 
         {groups.map((g) => (
@@ -66,7 +66,7 @@ export default function BlogPage() {
             <h2 id={`${g.id}-title`} className="h2">
               {g.name}
             </h2>
-            {g.name === "Edit a PDF" ? (
+            {["Use AI on a PDF", "Edit a PDF"].includes(g.name) ? (
               <ul className="mt-8 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
                 {g.posts.map((post) => (
                   <li key={post.slug}>

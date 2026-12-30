@@ -8,13 +8,14 @@ export const dynamic = "force-static";
 export function GET() {
   const text = `# BloomPDF
 
-> Free, open-source PDF tools and a PDF editor that run in the web browser. Files are processed on the visitor's own device and are not uploaded. No account, no watermark, no daily limit. Files can be up to 100 MB each.
+> A free AI PDF editor and open-source PDF tools that run in the web browser. Files are processed on the visitor's own device and are not uploaded. No account and no watermark. Files can be up to 100 MB each. The editor's AI is optional: when it is used, the text of the pages it reads is sent to an AI service, and it has a daily free limit.
 
 BloomPDF is made by Stemlen Private Limited. The source code is at https://github.com/stemlen/bloompdf under the MIT licence.
 
-## PDF editor
+## AI PDF editor
 
-- [BloomPDF editor](${EDITOR}): change existing text, add text and pictures, highlight, draw, sign, add links, redact, arrange pages, read scans, and save as PDF, Word and other formats
+- [About the AI PDF editor](${SITE}/ai-pdf-editor): what it does, what it costs (nothing) and what is sent where
+- [Open the AI PDF editor](${EDITOR}): tell the AI what to change (rewrite, translate, fill in forms, summarise, answer questions), or change existing text, add text and pictures, highlight, draw, sign, add links, redact, arrange pages, read scans, and save as PDF, Word and other formats
 
 ## Tools
 

@@ -35,6 +35,86 @@
     1600,
     1005
   ],
+  "ai-ask": [
+    1600,
+    1032
+  ],
+  "ai-delete-page": [
+    1360,
+    850
+  ],
+  "ai-fill": [
+    1360,
+    850
+  ],
+  "ai-fill-ask": [
+    1600,
+    1032
+  ],
+  "ai-handwriting": [
+    1110,
+    716
+  ],
+  "ai-ideas": [
+    1600,
+    1032
+  ],
+  "ai-make-form": [
+    1600,
+    1032
+  ],
+  "ai-own-key": [
+    1600,
+    1032
+  ],
+  "ai-question": [
+    1600,
+    1032
+  ],
+  "ai-redact-marked": [
+    1360,
+    850
+  ],
+  "ai-resume-before": [
+    1600,
+    1032
+  ],
+  "ai-rewrite": [
+    1360,
+    850
+  ],
+  "ai-spelling": [
+    1600,
+    1032
+  ],
+  "ai-spelling-before": [
+    1600,
+    1032
+  ],
+  "ai-start": [
+    1600,
+    1032
+  ],
+  "ai-summary": [
+    1600,
+    1032
+  ],
+  "ai-translate": [
+    1360,
+    850
+  ],
+  "ai-translate-ask": [
+    1600,
+    1032
+  ],
+  "ai-watermark-before": [
+    1600,
+    1032
+  ],
+  "ai-watermark-gone": [
+    1600,
+    1032
+  ],
   "change-font-color": [
     1600,
     1032
@@ -156,6 +236,18 @@
     1032
   ],
   "find-replace-replace": [
+    1600,
+    1032
+  ],
+  "forms-fill": [
+    1600,
+    1032
+  ],
+  "forms-find": [
+    1600,
+    1032
+  ],
+  "forms-found": [
     1600,
     1032
   ],

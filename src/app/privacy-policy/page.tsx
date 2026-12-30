@@ -6,17 +6,17 @@ import { ArrowRight } from "lucide-react";
 export const metadata = pageMetadata({
   path: "/privacy-policy",
   title: "Privacy Policy | BloomPDF",
-  description: "Your PDFs never leave your device. This policy explains that, and what we do collect when you visit: analytics, cookies and advertising.",
+  description: "Your PDF files stay on your device. This policy explains that, what the optional AI is sent, and what we collect when you visit: analytics, cookies and ads.",
 });
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = "August 27, 2026";
+  const lastUpdated = "December 25, 2026";
 
   return (
     <div>
       {/* ═══ HERO ═══ */}
       <PageHeader title="Privacy policy" eyebrow={`Last updated ${lastUpdated}`}>
-        Your documents never leave your device. This page explains what that means, and what we do collect when you visit the site.
+        Your files stay on your device. The one exception is Ask AI in the editor, which is sent text only if you use it. This page explains both, and what we collect when you visit the site.
       </PageHeader>
 
       {/* ═══ CONTENT ═══ */}
@@ -33,7 +33,7 @@ export default function PrivacyPolicyPage() {
               <strong className="text-foreground">Stemlen Private Limited</strong> (CIN: U62011TS2026PTC210559), collects, uses, and protects information when you use our website and PDF tools. By using BloomPDF, you agree to the practices described in this policy.
             </p>
             <p className="text-[17px] text-muted-foreground ">
-              BloomPDF is fundamentally different from traditional online PDF tools. All PDF processing operations — including merging, splitting, compressing, converting, OCR, editing, and encrypting — are executed <strong className="text-foreground">entirely within your web browser</strong> using WebAssembly and client-side JavaScript. Your files are never uploaded to, stored on, or transmitted through any of our servers.
+              BloomPDF is fundamentally different from traditional online PDF tools. All PDF processing operations — including merging, splitting, compressing, converting, OCR, editing, and encrypting — are executed <strong className="text-foreground">entirely within your web browser</strong> using WebAssembly and client-side JavaScript. Your files are never uploaded to or stored on our servers. Ask AI, an optional part of our AI PDF editor, is the one feature that sends text from a document. It is off until you turn it on, and section 3.3 explains it.
             </p>
           </section>
 
@@ -48,9 +48,9 @@ export default function PrivacyPolicyPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {[
                 { title: "Your PDF Files", desc: "Your documents are processed locally in your browser memory. We never receive, store, cache, or have access to any file you load into BloomPDF." },
-                { title: "Document Contents", desc: "The text, images, metadata, and structure of your PDFs remain exclusively on your device. No content is ever transmitted to our infrastructure." },
+                { title: "Document Contents", desc: "The text, images, metadata, and structure of your PDFs remain exclusively on your device. The only exception is text you choose to send with Ask AI (section 3.3)." },
                 { title: "Personal Accounts", desc: "BloomPDF does not require user registration, login, or account creation. We do not collect names, email addresses, or passwords through the tool." },
-                { title: "File History", desc: "We do not maintain any history of documents you have processed. Once you close the browser tab, all data associated with your session is permanently discarded." },
+                { title: "File History", desc: "We do not maintain any history of documents you have processed. The tools forget your file when you close the tab. The editor keeps an open file in your own browser until you close it, so a reload doesn't lose your work." },
               ].map((item) => (
                 <div
                   key={item.title}
@@ -71,7 +71,7 @@ export default function PrivacyPolicyPage() {
                 3. Information We DO Collect
               </h2>
             <p className="text-[17px] text-muted-foreground ">
-              While we do not collect any document data, we do use certain services to improve the website experience and sustain the platform financially:
+              We do not collect your PDF files. We do use certain services to improve the website experience and sustain the platform financially:
             </p>
 
             <div className="space-y-6 mt-4">
@@ -136,6 +136,22 @@ export default function PrivacyPolicyPage() {
                   </li>
                 </ul>
               </div>
+
+              {/* Ask AI */}
+              <div id="ask-ai" className="scroll-mt-24 border border-border rounded-xl p-6 space-y-3">
+                <h3 className="text-[19px] font-bold text-foreground">
+                  3.3 Ask AI in the AI PDF editor
+                </h3>
+                <p className="text-[17px] text-muted-foreground ">
+                  The editor at editor.bloompdf.app has an optional AI. It is off until you agree to turn it on, and nothing is sent until you ask it something. When you do:
+                </p>
+                <ul className="list-disc pl-6 space-y-1 text-[17px] text-muted-foreground">
+                  <li>Your question, the conversation so far and the text of the pages the AI reads pass through our server to <strong>Sarvam AI</strong>, a company in India. The PDF file itself is not sent.</li>
+                  <li>We do not keep that text. Sarvam AI can keep it and use it to improve its AI, so please don&apos;t use the AI for private documents.</li>
+                  <li>To share the free daily amount fairly, we count use with a code made from your network address and the date. The code can&apos;t be turned back into your address, and it is deleted within two days of your last request.</li>
+                  <li>If you use your own key for another AI service, your key is kept in your browser. Your key and the text go directly from your browser to that service, under its own privacy policy, and not to us.</li>
+                </ul>
+              </div>
             </div>
           </section>
 
@@ -178,12 +194,17 @@ export default function PrivacyPolicyPage() {
                     <td className="p-4 text-muted-foreground">Store your favorited and recently used tools for convenience</td>
                     <td className="p-4 text-muted-foreground">Persistent (localStorage)</td>
                   </tr>
+                  <tr>
+                    <td className="p-4 font-medium text-foreground">Editor: open file, saved signatures, AI key</td>
+                    <td className="p-4 text-muted-foreground">Bring your work back after a reload, and remember signatures and an AI key you chose to save. Kept in your browser only</td>
+                    <td className="p-4 text-muted-foreground">Until you close the file, delete them or clear your browser data</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
 
             <p className="text-[17px] text-muted-foreground ">
-              You can clear cookies and local storage at any time through your browser settings. Doing so will reset your theme preference and tool favorites but will not affect any documents, as no document data is ever stored.
+              You can clear cookies and local storage at any time through your browser settings. Doing so will reset your theme preference and tool favorites. In the editor, it also removes a file you have open, saved signatures and a saved AI key, so download your work first.
             </p>
           </section>
 
@@ -215,7 +236,7 @@ export default function PrivacyPolicyPage() {
                 for independent security review and auditing by anyone.
               </li>
               <li>
-                <strong className="text-foreground">No Data Retention:</strong> Since documents are processed locally, there is zero data retention on our end. When you close the browser tab, all processed data is permanently and irreversibly discarded from memory.
+                <strong className="text-foreground">No Data Retention:</strong> Since documents are processed locally, we keep no copy of them. Text you send with Ask AI is passed on and not kept by us (see section 3.3 for what Sarvam AI may keep).
               </li>
             </ul>
           </section>

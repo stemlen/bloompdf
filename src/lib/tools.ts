@@ -541,7 +541,7 @@ export const tools: Tool[] = [
     slug: "edit-pdf",
     name: "Edit PDF",
     shortName: "Edit",
-    description: "Change text, add pictures and draw. Opens the PDF editor",
+    description: "Change text and pictures, or ask the AI to. Opens the AI PDF editor",
     longDescription:
       "Open your PDF in our editor to add text, images, draw shapes, highlight, and annotate freely.",
     categoryId: "edit",

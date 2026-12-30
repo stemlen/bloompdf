@@ -7,17 +7,19 @@ import { FileStart } from "@/components/landing/FileStart";
 import { ToolDirectory } from "@/components/landing/ToolDirectory";
 import { Showcase } from "@/components/landing/Showcase";
 import { getBlogPostBySlug } from "@/lib/blogPosts";
-import { pageMetadata } from "@/lib/site";
+import { imageSize } from "@/lib/markdown";
+import { EDITOR, pageMetadata } from "@/lib/site";
 
 export const metadata: Metadata = pageMetadata({
   path: "/",
-  title: "BloomPDF: Free PDF Editor and Tools, No Upload",
-  description: "Edit, merge, compress, convert and sign PDFs with free, open-source tools in your browser. No account, no watermark, and your files stay on your device.",
+  title: "Free AI PDF Editor and PDF Tools | BloomPDF",
+  description: "Edit a PDF by clicking or by telling the AI what to change. Free tools to merge, compress, convert and sign PDFs in your browser. No account, no watermark.",
 });
 
 const EDIT_GUIDES: [slug: string, label: string][] = [
+  ["how-to-edit-a-pdf-with-ai", "Edit with AI"],
+  ["how-to-translate-a-pdf", "Translate a PDF"],
   ["how-to-edit-text-in-a-pdf", "Change text"],
-  ["how-to-add-an-image-to-a-pdf", "Add a picture"],
   ["how-to-sign-a-pdf", "Sign it"],
   ["how-to-redact-a-pdf", "Black out private details"],
   ["how-to-edit-a-scanned-pdf", "Edit a scan"],
@@ -37,11 +39,11 @@ const QUICK: [slug: string, label: string][] = [
 const FAQ = [
   {
     q: "Is it really free?",
-    a: "Yes. There's no paid plan, no account, no daily limit and no watermark on your files. The code is open source, so anyone can check it. The website may show ads to cover its costs.",
+    a: "Yes. There's no paid plan, no account and no watermark on your files. Only the AI in the editor has a daily limit. The code is open source, so anyone can check it. The website may show ads to cover its costs.",
   },
   {
     q: "What happens to my files?",
-    a: "They stay on your device. Your browser opens the file, makes the change and saves the result to your downloads. We never receive a copy. We do count page visits with Google Analytics, but that never includes your files, their names or what's in them.",
+    a: "They stay on your device. Your browser opens the file, makes the change and saves the result to your downloads. We never receive a copy. There's one exception: if you use Ask AI in the editor, the text of the pages it reads is sent to an AI service, and the editor asks you first. We do count page visits with Google Analytics, but that never includes your files, their names or what's in them.",
   },
   {
     q: "How big can a file be?",
@@ -57,7 +59,7 @@ const FAQ = [
   },
   {
     q: "Can I change the words in a PDF?",
-    a: "Yes. Use the PDF editor, which opens at editor.bloompdf.app. The tools on this page work on whole files and pages.",
+    a: "Yes. Use the AI PDF editor, which opens at editor.bloompdf.app. Click a line and type, or tell the AI what to change. The tools on this page work on whole files and pages.",
   },
   {
     q: "Why does reading a scan take longer the first time?",
@@ -70,8 +72,8 @@ function Hero() {
     <section className="wrap pb-14 pt-10 sm:pb-20 sm:pt-16">
       <div className="grid items-center gap-10 lg:grid-cols-[5fr_6fr] lg:gap-16">
         <div>
-          <h1 className="text-[2.625rem] font-bold leading-[1.06] tracking-[-0.025em] sm:text-[3.75rem]">Free PDF tools. We never see your files.</h1>
-          <p className="lede mt-5 max-w-[44ch]">Join, shrink, convert, sign or lock a PDF right in your browser. Nothing to install, and no account to make.</p>
+          <h1 className="text-[2.625rem] font-bold leading-[1.06] tracking-[-0.025em] sm:text-[3.75rem]">Free AI PDF editor and PDF tools</h1>
+          <p className="lede mt-5 max-w-[44ch]">Edit, join, shrink, convert or sign a PDF right in your browser. Nothing to install, and no account to make.</p>
         </div>
         <FileStart />
       </div>
@@ -119,6 +121,7 @@ function Privacy() {
             Where your file goes
           </h2>
           <p className="lede mt-4">Nowhere. PDFs often hold bank details, contracts and ID. With BloomPDF, your own device does the work, so there&apos;s no copy for us to keep, lose or look at.</p>
+          <p className="mt-4 text-[17px] text-muted-foreground">The one exception is Ask AI in the editor. If you use it, the text of the pages it reads is sent to an AI service. It&apos;s off until you turn it on.</p>
           <p className="mt-5">
             <Link href="/privacy-policy" className="link">
               Read the privacy policy
@@ -138,7 +141,7 @@ function Privacy() {
           </div>
           <div>
             <h3 className="mb-3 font-semibold">BloomPDF</h3>
-            <Step strong title="Your device" text="The file is opened, changed and saved here. It isn't uploaded at any point." />
+            <Step strong title="Your device" text="The file is opened, changed and saved here. It isn't uploaded." />
           </div>
         </div>
       </div>
@@ -147,15 +150,24 @@ function Privacy() {
 }
 
 function Editor() {
+  const [width, height] = imageSize("ai-rewrite");
   return (
-    <section className="border-t border-border py-16 sm:py-20" aria-labelledby="editor-title">
-      <div className="wrap flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+    <section className="border-t border-border bg-muted py-16 sm:py-20" aria-labelledby="editor-title">
+      <div className="wrap grid items-center gap-10 lg:grid-cols-[5fr_7fr] lg:gap-14">
         <div>
           <h2 id="editor-title" className="h2">
-            Need to change the words themselves?
+            Change the words with the AI PDF editor
           </h2>
-          <p className="lede mt-2 max-w-[56ch]">The BloomPDF editor lets you rewrite text, add pictures and draw on the page.</p>
-          <ul className="mt-5 flex max-w-[640px] flex-wrap gap-x-6 gap-y-1" aria-label="Editing guides">
+          <p className="lede mt-3">Click any text and type. Or tell the AI what to do, such as &ldquo;translate this page&rdquo; or &ldquo;fill in this form&rdquo;.</p>
+          <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href={EDITOR} className="btn-primary h-14 px-7 text-[18px]">
+              Open the AI PDF editor
+            </a>
+            <Link href="/ai-pdf-editor" className="link">
+              What it can do
+            </Link>
+          </div>
+          <ul className="mt-7 grid grid-cols-2 gap-x-6" aria-label="Editing guides">
             {EDIT_GUIDES.map(([slug, label]) => (
               <li key={slug}>
                 <Link href={`/blog/${slug}`} title={getBlogPostBySlug(slug)?.title} className="link inline-block py-1.5">
@@ -165,9 +177,8 @@ function Editor() {
             ))}
           </ul>
         </div>
-        <a href="https://editor.bloompdf.app/" className="btn-secondary h-14 flex-shrink-0 px-7 text-[18px]">
-          Open the PDF editor
-        </a>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/guides/ai-rewrite.webp" alt="A rental agreement in the editor, where the AI has rewritten one section in plain words" width={width} height={height} loading="lazy" decoding="async" className="h-auto w-full rounded-lg border border-border" />
       </div>
     </section>
   );
@@ -215,10 +226,10 @@ export default function HomePage() {
   return (
     <>
       <Hero />
+      <Editor />
       <ToolDirectory />
       <Showcase />
       <Privacy />
-      <Editor />
       <Questions />
     </>
   );

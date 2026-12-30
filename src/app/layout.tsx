@@ -9,10 +9,10 @@ import { ThemeProvider } from "@/components/providers/theme-provider";
 export const metadata: Metadata = {
   metadataBase: new URL("https://bloompdf.app"),
   title: {
-    default: "BloomPDF: Free PDF Editor and Tools, No Upload",
+    default: "Free AI PDF Editor and PDF Tools | BloomPDF",
     template: "%s | BloomPDF",
   },
-  description: "Edit, merge, compress, convert and sign PDFs with free, open-source tools in your browser. No account, no watermark, and your files stay on your device.",
+  description: "Edit a PDF by clicking or by telling the AI what to change. Free tools to merge, compress, convert and sign PDFs in your browser. No account, no watermark.",
   authors: [{ name: "BloomPDF Team & Stemlen", url: "https://bloompdf.app" }],
   creator: "BloomPDF",
   publisher: "BloomPDF",
@@ -58,7 +58,7 @@ export default function RootLayout({
     "name": "BloomPDF",
     "url": "https://bloompdf.app",
     "logo": "https://bloompdf.app/logo.png",
-    "description": "100% Free & Open Source Online PDF Editor & Document Processing Platform.",
+    "description": "Maker of a free, open-source AI PDF editor and PDF tools that run in the browser.",
     "sameAs": [
       "https://bloompdf.app",
       "https://github.com/stemlen/bloompdf",
@@ -70,7 +70,7 @@ export default function RootLayout({
     "@type": "WebSite",
     "name": "BloomPDF",
     "url": "https://bloompdf.app",
-    "description": "Free, open-source PDF tools that run in your browser.",
+    "description": "A free AI PDF editor and open-source PDF tools that run in your browser.",
   };
 
   const softwareAppSchema = {
@@ -87,7 +87,7 @@ export default function RootLayout({
     "isAccessibleForFree": true,
     "license": "https://opensource.org/licenses/MIT",
     "codeRepository": "https://github.com/stemlen/bloompdf",
-    "description": "100% Free & Open Source in-browser PDF Editor and conversion toolkit with zero file uploads.",
+    "description": "Free, open-source PDF tools and an AI PDF editor that run in the browser. Files are not uploaded. Only the optional AI is sent the text of the pages it reads.",
   };
 
   return (

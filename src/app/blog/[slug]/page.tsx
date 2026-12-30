@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: post.description,
     keywords: post.tags,
     image: slug,
-    article: { published: post.date, author: post.author },
+    article: { published: post.date, modified: post.updated, author: post.author },
   });
 }
 
@@ -40,7 +40,7 @@ export default async function BlogPostPage({ params }: Props) {
   const relatedTools = post.relatedTools.map(getToolBySlug).filter((t) => t !== undefined);
   const contents = post.steps ? [] : headings(post.content);
   // The editor guides open the editor. Every other guide opens its tool.
-  const start = post.tool && post.tool !== "edit-pdf" ? { href: `/tools/${post.tool}`, label: `Open ${getToolBySlug(post.tool)?.name}` } : post.answer ? { href: EDITOR, label: "Open the PDF editor" } : null;
+  const start = post.tool && post.tool !== "edit-pdf" ? { href: `/tools/${post.tool}`, label: `Open ${getToolBySlug(post.tool)?.name}` } : post.answer ? { href: EDITOR, label: "Open the AI PDF editor" } : null;
 
   const organization = { "@type": "Organization", name: "BloomPDF", url: SITE, logo: { "@type": "ImageObject", url: `${SITE}/logo.png` } };
   const graph: object[] = [
@@ -51,7 +51,7 @@ export default async function BlogPostPage({ params }: Props) {
       abstract: post.answer,
       image: shareImage(slug),
       datePublished: post.date,
-      dateModified: post.date,
+      dateModified: post.updated ?? post.date,
       inLanguage: "en",
       keywords: post.tags.join(", "),
       author: { "@type": "Organization", name: post.author, url: `${SITE}/about` },
@@ -73,7 +73,7 @@ export default async function BlogPostPage({ params }: Props) {
       name: post.title,
       description: post.answer,
       image: shareImage(slug),
-      tool: { "@type": "HowToTool", name: post.tool && post.tool !== "edit-pdf" ? `BloomPDF ${getToolBySlug(post.tool)?.name}` : "BloomPDF editor" },
+      tool: { "@type": "HowToTool", name: post.tool && post.tool !== "edit-pdf" ? `BloomPDF ${getToolBySlug(post.tool)?.name}` : "BloomPDF AI PDF editor" },
       estimatedCost: { "@type": "MonetaryAmount", currency: "USD", value: "0" },
       step: post.steps.map((s, i) => ({
         "@type": "HowToStep",
@@ -88,7 +88,7 @@ export default async function BlogPostPage({ params }: Props) {
   if (post.faqs) graph.push({ "@type": "FAQPage", mainEntity: post.faqs.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) });
   if (post.compared) graph.push({ "@type": "ItemList", name: post.title, itemListElement: post.compared.map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, url: c.url })) });
 
-  const date = new Date(post.date).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+  const date = new Date(post.updated ?? post.date).toLocaleDateString("en-GB", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
 
   return (
     <>
@@ -107,7 +107,7 @@ export default async function BlogPostPage({ params }: Props) {
             </a>
           )}
           <p className="text-[16px] text-muted-foreground">
-            By the {post.author.replace(/^The /, "")}, <time dateTime={post.date}>{date}</time>. <span className="whitespace-nowrap">{post.readTime}.</span>
+            By the {post.author.replace(/^The /, "")}, {post.updated && "updated "}<time dateTime={post.updated ?? post.date}>{date}</time>. <span className="whitespace-nowrap">{post.readTime}.</span>
           </p>
         </div>
 

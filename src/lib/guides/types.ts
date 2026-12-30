@@ -18,6 +18,8 @@ export interface BlogPost {
   seoTitle?: string;
   description: string;
   date: string; // ISO date string
+  /** Day the guide was last changed, if later than `date`. */
+  updated?: string;
   author: string;
   readTime: string;
   category: string;
@@ -37,6 +39,8 @@ export interface BlogPost {
 type Step = [title: string, text: string, image?: string, alt?: string];
 
 export interface GuideInput extends Omit<BlogPost, "date" | "author" | "readTime" | "steps" | "faqs"> {
+  date?: string;
+  updated?: string;
   steps?: Step[];
   faqs: [question: string, answer: string][];
 }
@@ -46,7 +50,7 @@ export function guide({ steps, faqs, ...g }: GuideInput): BlogPost {
   const words = [g.answer, g.content, ...(steps ?? []).flat(), ...faqs.flat()].join(" ").split(/\s+/).length;
   return {
     ...g,
-    date: "2026-12-24",
+    date: g.date ?? "2026-12-24",
     author: "BloomPDF Team",
     readTime: `${Math.max(2, Math.round(words / 220))} min read`,
     steps: steps?.map(([title, text, image, alt]) => ({ title, text, image, alt })),

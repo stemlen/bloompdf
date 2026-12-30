@@ -76,6 +76,30 @@ test("structured data is valid and matches the page", () => {
   }
 });
 
+test("our editor is called the AI PDF editor, and pages about it say what the AI is sent", () => {
+  const wrong: string[] = [];
+  for (const [path, html] of indexed) {
+    const text = decode(html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " "));
+    for (const m of text.matchAll(/(?:BloomPDF|Open the|in the|our) PDF editor\b|BloomPDF editor\b/gi)) wrong.push(`${path}: ${text.slice(m.index - 20, m.index + 40)}`);
+  }
+  expect(wrong).toEqual([]);
+  for (const path of ["/", "/ai-pdf-editor", "/privacy-policy", "/blog/is-it-safe-to-use-ai-on-a-pdf"]) expect(pages.get(path), path).toMatch(/text of the pages (it|the AI) reads/);
+  for (const g of blogPosts.filter((p) => p.category === "Use AI on a PDF")) expect(pages.get(`/blog/${g.slug}`), g.slug).toMatch(/sent|Sarvam|is-it-safe-to-use-ai-on-a-pdf/);
+});
+
+test("the AI PDF editor page is accessible, fits a phone and opens the editor", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await page.goto("/ai-pdf-editor");
+    await page.evaluate((t) => localStorage.setItem("theme", t), theme);
+    await page.reload();
+    const { violations } = await new AxeBuilder({ page }).analyze();
+    expect(violations.map((v) => `${theme}: ${v.id} ${v.nodes[0].target}`)).toEqual([]);
+  }
+  await expect(page.getByRole("link", { name: "Open the AI PDF editor" })).toHaveAttribute("href", "https://editor.bloompdf.app/");
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(376);
+});
+
 test("every link inside the site works", () => {
   const broken = new Set<string>();
   for (const [path, html] of indexed) {
@@ -104,7 +128,7 @@ test("sitemap, feed and llms.txt list every page that exists", () => {
 for (const theme of ["light", "dark"] as const) {
   test(`guides are accessible (${theme})`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem("theme", t), theme);
-    for (const slug of ["best-pdf-editors-2027", "how-to-edit-a-pdf", "how-to-edit-a-pdf-on-your-phone"]) {
+    for (const slug of ["best-ai-pdf-editors-2027", "how-to-edit-a-pdf-with-ai", "how-to-edit-a-pdf", "how-to-edit-a-pdf-on-your-phone"]) {
       await page.goto(`/blog/${slug}`);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.map((v) => `${slug}: ${v.id} ${v.nodes[0].target}`)).toEqual([]);
@@ -114,7 +138,7 @@ for (const theme of ["light", "dark"] as const) {
 
 test("guide fits a phone and its pictures load", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  for (const slug of ["best-pdf-editors-2027", "how-to-edit-a-pdf", "how-to-edit-a-pdf-on-your-phone", "how-to-convert-markdown-to-pdf"]) {
+  for (const slug of ["best-ai-pdf-editors-2027", "ai-prompts-for-pdf-editing", "how-to-edit-a-pdf", "how-to-edit-a-pdf-on-your-phone", "how-to-convert-markdown-to-pdf"]) {
     await page.goto(`/blog/${slug}`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth), slug).toBeLessThanOrEqual(376);
     for (const img of await page.locator("main img").all()) {

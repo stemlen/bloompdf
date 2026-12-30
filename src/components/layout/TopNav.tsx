@@ -111,7 +111,7 @@ export function TopNav() {
             <ChevronDown className={cn("h-4 w-4 transition-transform", menu && "rotate-180")} aria-hidden />
           </button>
           <a href={EDITOR_URL} className={item}>
-            PDF editor
+            AI PDF editor
           </a>
           {PAGES.map((p) => (
             <Link key={p.href} href={p.href} aria-current={pathname === p.href ? "page" : undefined} className={cn(item, pathname === p.href && "text-primary")}>
@@ -151,7 +151,7 @@ export function TopNav() {
         <div className="fixed inset-x-0 bottom-0 top-[69px] overflow-y-auto bg-background lg:hidden">
           <div className="wrap space-y-8 py-6">
             <nav className="grid grid-cols-2 gap-x-6" aria-label="Pages">
-              {[{ href: "/", label: "Home" }, { href: EDITOR_URL, label: "PDF editor" }, ...PAGES].map((p) => (
+              {[{ href: "/", label: "Home" }, { href: EDITOR_URL, label: "AI PDF editor" }, ...PAGES].map((p) => (
                 <Link key={p.href} href={p.href} onClick={() => setMobile(false)} className="flex h-12 items-center border-b border-border text-[18px] font-semibold">
                   {p.label}
                 </Link>

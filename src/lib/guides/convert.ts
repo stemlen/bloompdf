@@ -41,7 +41,7 @@ Phone photos are large. Ten of them can make a 40 MB file. [Compress the PDF](/b
 `,
     faqs: [
       ["Can I put several photos in one PDF?", "Yes, up to 30 at a time. Each one gets its own page."],
-      ["Can I put two photos on one page?", "Not with this tool. Add them to a page in the PDF editor with Add image."],
+      ["Can I put two photos on one page?", "Not with this tool. Add them to a page in the AI PDF editor with Add image."],
       ["Will my photos lose quality?", "Not in a way you would notice. If you need a small file, compress it afterwards."],
     ],
   }),
@@ -356,7 +356,7 @@ This tool saves whole pages. To take out one picture, open the PDF in the editor
 - **Pictures** in their places, at full quality.
 - **Form answers** as ordinary text. The empty boxes themselves aren't kept.
 
-This is the same converter as in the PDF editor. If you want to change the PDF first, use the Word choice in the editor's [download menu](/blog/how-to-save-an-edited-pdf).
+This is the same converter as in the AI PDF editor. If you want to change the PDF first, use the Word choice in the editor's [download menu](/blog/how-to-save-an-edited-pdf).
 
 ## Why it's never perfect
 
@@ -407,7 +407,7 @@ The slides are pictures, so you can't click into the text. You have two choices:
 1. [Edit the PDF first](/blog/how-to-edit-text-in-a-pdf), then convert it.
 2. Copy the words from the speaker notes into a new text box.
 
-The PDF editor also has a PowerPoint choice under [More formats](/blog/how-to-save-an-edited-pdf). It rebuilds the text so you can edit it, but the layout may shift.
+The AI PDF editor also has a PowerPoint choice under [More formats](/blog/how-to-save-an-edited-pdf). It rebuilds the text so you can edit it, but the layout may shift.
 
 ## Tall pages on wide slides
 
