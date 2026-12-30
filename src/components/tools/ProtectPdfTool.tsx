@@ -6,8 +6,8 @@ import { protectPDF } from "@/lib/protectPdf";
 import { baseName, bytesToBlob, MIME } from "@/lib/fileUtils";
 import { cn } from "@/lib/utils";
 import {
-  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, ResultCard, Section,
-  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob,
+  FileRow, Notice, Panel, PdfThumbs, PrimaryButton, ProgressCard, RemovedPages, ResultCard, Section,
+  Segmented, Stage, Toggle, UploadZone, Workspace, inputClass, useJob, usePageRemoval,
 } from "./kit";
 
 function scorePassword(p: string) {
@@ -29,6 +29,7 @@ export function ProtectPdfTool() {
   const [perms, setPerms] = useState({ print: true, copy: true, modify: true, annotate: true, forms: true });
   const [restrict, setRestrict] = useState(false);
   const [ownerPw, setOwnerPw] = useState("");
+  const pages = usePageRemoval(file);
   const job = useJob();
 
   const score = useMemo(() => scorePassword(pw), [pw]);
@@ -42,6 +43,7 @@ export function ProtectPdfTool() {
     setPw("");
     setPw2("");
     setOwnerPw("");
+    pages.reset();
     job.reset();
   };
 
@@ -49,7 +51,7 @@ export function ProtectPdfTool() {
     if (!file || !canGo) return;
     job.run(async (report) => {
       report(30, "Encrypting document");
-      const bytes = await protectPDF(file, {
+      const bytes = await protectPDF(await pages.keptFile(), {
         userPassword: pw,
         ownerPassword: restrict ? ownerPw : pw,
         algorithm,
@@ -75,7 +77,7 @@ export function ProtectPdfTool() {
               {job.error && <div className="mt-4"><Notice tone="error" onDismiss={() => job.setError(null)}>{job.error}</Notice></div>}
             </div>
           ) : (
-            <PdfThumbs source={file} max={12} />
+            <PdfThumbs source={file} onCount={pages.setTotal} removed={pages.removed} onRemove={job.status === "idle" || job.status === "error" ? pages.remove : undefined} max={12} />
           )}
         </Stage>
       }
@@ -93,7 +95,8 @@ export function ProtectPdfTool() {
         >
           {file && (
             <>
-              <FileRow name={file.name} size={file.size} onRemove={job.status === "working" ? undefined : reset} />
+              <FileRow name={file.name} size={file.size} meta={pages.count ? `${pages.count} page${pages.count > 1 ? "s" : ""}` : undefined} onRemove={job.status === "working" ? undefined : reset} />
+              <RemovedPages pages={pages} disabled={job.status === "working" || job.status === "done"} />
               {job.status === "done" ? (
                 <ResultCard
                   title="PDF protected"

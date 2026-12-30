@@ -1,3 +1,3 @@
-Built from github.com/stemlen/bloom-pdf-editor at 23ee72cfa109038b577120f7687abb0c09890c9e
+Built from github.com/stemlen/bloom-pdf-editor at 6495e64b17cb0acdf9897095cfa47c8d2072ad54
 by scripts/engine/build.mjs. Don't edit these files: change the editor, then run
 "npm run engine:update".
