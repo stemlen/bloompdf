@@ -402,7 +402,7 @@ test("compress uses the full engine, and shrinks scans", async ({ page }) => {
   const notes: string[] = [];
   page.on("console", (m) => { if (/\[(Compress|fonts|docx|engine)\]/.test(m.text())) notes.push(m.text()); });
   const missing: string[] = [];
-  page.on("response", (r) => { if (r.url().includes("/engine/") && !r.ok()) missing.push(r.url()); });
+  page.on("response", (r) => { if (r.url().includes("/engine/") && r.status() >= 400) missing.push(`${r.status()} ${r.url()}`); });
   const pdf = await scan();
   await openTool(page, "compress-pdf");
   await upload(page, [file("scan.pdf", pdf)] as never);

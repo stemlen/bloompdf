@@ -1,41 +1,58 @@
-/** Turns a PDF into a Word file with the PDF editor's own converter, away from the page. */
+/**
+ * Turns a PDF into a Word file with the PDF editor's own function, in the page
+ * as the editor does: some of its drawing doesn't work in a worker.
+ */
 import { exportDocx } from "@/engine/export/docx";
 import { prepareForExport } from "@/engine/export/docx/prepare";
 import { interpretPage } from "@/engine/content/interpreter";
 import { getPageContentBytes } from "@/engine/parser/parser";
 import { PDFDict, PDFName, PDFRef, PDFStream, type PDFDocumentData } from "@/engine/types";
+import { pdfToDocx } from "@/lib/pdf-to-docx";
 import { openPlain } from "./open";
 
-self.onmessage = async ({ data }: MessageEvent<{ bytes: Uint8Array; title: string }>) => {
-  try {
-    const doc = await openPlain(data.bytes);
-    const pages = doc.pages.map((_, i) => i);
-    self.postMessage({ progress: 0.1 });
-    await prepareForExport(doc, pages);
-    let words = 0;
-    for (const i of pages) words += showRecognisedText(doc, i);
-    const out = await exportDocx(doc, { pages, title: data.title, onPage: (done, total) => self.postMessage({ progress: 0.1 + (0.85 * done) / total }) });
-    self.postMessage({ out, pages: pages.length, pagesWithoutText: pages.length - words }, { transfer: [out.buffer as ArrayBuffer] });
-  } catch (e) {
-    self.postMessage({ error: e instanceof Error ? e.message : String(e) });
-  }
-};
+export interface WordFile {
+  out: Uint8Array;
+  pages: number;
+  /** Pages with nothing but pictures. */
+  pagesWithoutText: number;
+}
+
+/** `keep` holds page numbers from 0; without it every page is converted. */
+export async function toWord(bytes: Uint8Array, title: string, keep: number[] | undefined, onProgress: (fraction: number) => void): Promise<WordFile> {
+  const { doc, locked } = await openPlain(bytes.slice());
+  const pages = (keep ?? doc.pages.map((_, i) => i)).filter((i) => i < doc.pages.length);
+  onProgress(0.05);
+  await prepareForExport(doc, pages);
+  const found = pages.map((i) => showRecognisedText(doc, i));
+  const pagesWithoutText = found.filter((f) => f === "none").length;
+
+  const out = locked || found.includes("recognised")
+    ? await exportDocx(doc, {
+        pages,
+        title,
+        onPage: async (done, total) => {
+          onProgress(0.1 + (0.85 * done) / total);
+          await new Promise((r) => setTimeout(r, 0));
+        },
+      })
+    : await pdfToDocx(bytes, { pages, title, onStage: (_, percent) => onProgress(Math.max(0.05, percent / 100)) });
+  return { out, pages: pages.length, pagesWithoutText };
+}
 
 /**
  * A scan that went through OCR is a picture with invisible words over it. The
  * editor keeps it that way; here people want to change the words, so they
- * become ordinary text and the picture of the page goes. Returns 1 if the page
- * has any text.
+ * become ordinary text and the picture of the page goes. Says what the page has.
  */
-function showRecognisedText(doc: PDFDocumentData, index: number): 0 | 1 {
+function showRecognisedText(doc: PDFDocumentData, index: number): "none" | "text" | "recognised" {
   const page = doc.pages[index];
   const bytes = getPageContentBytes(page, doc.objects);
   const { displayList, textRuns } = interpretPage(bytes, page, doc.objects);
   const written = textRuns.filter((r) => r.text.trim());
   const area = page.mediaBox.width * page.mediaBox.height;
   const scans = displayList.filter((d) => d.type === "image" && Math.abs(d.ctm.a * d.ctm.d - d.ctm.b * d.ctm.c) > area * 0.5);
-  if (!written.length) return 0;
-  if (!scans.length || !written.every((r) => r.invisible)) return 1;
+  if (!written.length) return "none";
+  if (!scans.length || !written.every((r) => r.invisible)) return "text";
 
   const content = Array.from(bytes, (b) => String.fromCharCode(b)).join("").replace(/(^|[\s\]>)])[37]\s+Tr(?=\s|$)/g, "$10 Tr");
   const resources = copyDict(page.resources);
@@ -68,7 +85,7 @@ function showRecognisedText(doc: PDFDocumentData, index: number): 0 | 1 {
   page.dict.set("Resources", resources);
   page.contentRefs = [ref];
   page.resources = resources;
-  return 1;
+  return "recognised";
 }
 
 function copyDict(from: PDFDict): PDFDict {

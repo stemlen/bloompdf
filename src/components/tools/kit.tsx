@@ -636,6 +636,8 @@ export function usePageRemoval(file: File | null) {
   return {
     /** Pages that are left. */
     count: total ? total - removed.length : 0,
+    /** Their places in the chosen file, from 0. Undefined when nothing was removed. */
+    kept: removed.length ? Array.from({ length: total }, (_, i) => i).filter((i) => !removed.includes(i + 1)) : undefined,
     removed,
     setTotal,
     remove: (n: number) => setRemoved((r) => (r.includes(n) || r.length + 1 >= total ? r : [...r, n])),

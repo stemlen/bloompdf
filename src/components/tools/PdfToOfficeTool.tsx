@@ -59,15 +59,15 @@ export function PdfToOfficeTool({ target }: { target: Target }) {
     const out = `${baseName(file.name)}.${meta.ext}`;
     setWarning(null);
     job.run(async (report) => {
-      const source = await pages.keptFile();
       if (target === "word") {
-        const r = await pdfToWord(source, baseName(file.name), report);
+        const r = await pdfToWord(file, baseName(file.name), report, pages.kept);
         if (r.pagesWithoutText) {
           const all = r.pagesWithoutText === r.pages;
           setWarning(`${all ? "This PDF is" : r.pagesWithoutText === 1 ? "One page is" : `${r.pagesWithoutText} pages are`} only a picture, so there are no words to edit${all ? "" : " there"}. Run OCR PDF on it first, then convert that file.`);
         }
         return [{ name: out, blob: r.blob }];
       }
+      const source = await pages.keptFile();
       if (target === "excel") {
         const r = await pdfToXlsx(source, { singleSheet: single, detectNumbers: numbers, onlyTables }, report);
         if (onlyTables && !r.tables) setWarning("We didn't find a clear table, so all the text is in rows. Check the columns before you use them.");
