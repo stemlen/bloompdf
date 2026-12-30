@@ -10,7 +10,7 @@
  *   EDITOR_REPO=../editor EDITOR_REF=main npm run engine:update
  */
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
@@ -35,10 +35,13 @@ try {
 
   const esbuild = createRequire(join(editor, "package.json"))("esbuild");
   const src = join(editor, "src");
+  // Folders the editor serves, such as /fonts. The engine reads some while it works.
+  const served = readdirSync(join(editor, "public"), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name);
+  const ownFiles = new RegExp(`(['"\`])/(${served.join("|")})/`, "g");
   rmSync(out, { recursive: true, force: true });
   await esbuild.build({
     entryPoints: {
-      "word.worker": join(here, "word.worker.ts"),
+      word: join(here, "word.ts"),
       compress: join(here, "compress.ts"),
       "compress.worker": join(src, "workers/compress/compress.worker.ts"),
       "picture.worker": join(src, "workers/compress/picture.worker.ts"),
@@ -65,7 +68,7 @@ try {
               loader: "ts",
               contents: (await readFile(path, "utf8"))
                 .replace(/new URL\('\.\/(\w+\.worker)\.ts', import\.meta\.url\)/g, "new URL('./$1.js', import.meta.url)")
-                .replace(/(['"`])\/(codecs|fonts)\//g, "$1/engine/$2/"),
+                .replace(ownFiles, "$1/engine/$2/"),
             }
           : undefined);
         // Node's own crypto is only a fallback for browsers' crypto.
@@ -75,19 +78,18 @@ try {
     }],
   });
 
-  // A missed address wouldn't fail loudly: the engine would use weaker fallbacks.
+  // Missing files don't fail loudly: the engine goes on with weaker fallbacks. So
+  // every folder it can read from is copied, and an unknown one stops the build.
   const built = readdirSync(out).filter((f) => f.endsWith(".js")).map((f) => readFileSync(join(out, f), "utf8")).join("\n");
-  const missed = built.match(/\w+\.worker\.ts|["'`]\/(codecs|fonts)\//g);
+  const missed = built.match(/\w+\.worker\.ts/g);
   if (missed) throw new Error(`Addresses still point at the editor: ${[...new Set(missed)].join(", ")}`);
-
-  mkdirSync(join(out, "codecs"));
-  for (const f of ["jbig2.wasm", "openjpeg.wasm", "mozjpeg_enc.wasm"]) cpSync(join(editor, "public/codecs", f), join(out, "codecs", f));
-  // Letter widths of Word's usual fonts, to keep lines breaking where they did.
-  mkdirSync(join(out, "fonts"));
-  for (const family of ["sans", "serif", "mono", "carlito", "caladea"]) {
-    for (const style of ["", "-bold", "-italic", "-bolditalic"]) cpSync(join(editor, "public/fonts", `${family}${style}.ttf`), join(out, "fonts", `${family}${style}.ttf`));
+  const used = new Set([...built.matchAll(/["'`]\/engine\/([\w-]+)\//g)].map((m) => m[1]));
+  const known = { codecs: ["jbig2.wasm", "openjpeg.wasm", "mozjpeg_enc.wasm"], fonts: null, harfbuzz: null };
+  for (const folder of used) {
+    if (!(folder in known)) throw new Error(`The engine now reads from /${folder}. Add it to the folders copied here.`);
+    const names = known[folder] ?? readdirSync(join(editor, "public", folder));
+    for (const f of names) cpSync(join(editor, "public", folder, f), join(out, folder, f), { recursive: true });
   }
-  cpSync(join(editor, "public/fonts/LICENSE.txt"), join(out, "fonts/LICENSE.txt"));
   if (existsSync(join(editor, "LICENSE"))) writeFileSync(join(out, "LICENSE.txt"), readFileSync(join(editor, "LICENSE")));
   writeFileSync(join(out, "SOURCE.txt"), `Built from github.com/stemlen/bloom-pdf-editor at ${commit}\nby scripts/engine/build.mjs. Don't edit these files: change the editor, then run\n"npm run engine:update".\n`);
   console.log(`Built public/engine from ${commit.slice(0, 7)}`);

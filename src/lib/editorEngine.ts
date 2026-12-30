@@ -1,7 +1,7 @@
 /**
  * The AI PDF editor's converter and compressor, used by the tools on this site.
  * The files in /engine are built from the editor by scripts/engine/build.mjs.
- * Everything runs in workers in this tab; nothing is uploaded.
+ * Everything runs in this tab; nothing is uploaded.
  */
 import { MIME } from "./fileUtils";
 
@@ -34,15 +34,16 @@ export interface WordResult {
   pagesWithoutText: number;
 }
 
-export async function pdfToWord(file: Blob, title: string, onProgress: Progress): Promise<WordResult> {
+interface WordModule {
+  toWord(bytes: Uint8Array, title: string, keep: number[] | undefined, onProgress: (fraction: number) => void): Promise<{ out: Uint8Array; pages: number; pagesWithoutText: number }>;
+}
+
+/** `keep` holds the pages to convert, from 0; all of them by default. */
+export async function pdfToWord(file: Blob, title: string, onProgress: Progress, keep?: number[]): Promise<WordResult> {
   onProgress(3, "Opening the PDF");
-  const bytes = await bytesOf(file);
-  type Reply = { progress?: number; error?: string; out?: Uint8Array; pages: number; pagesWithoutText: number };
-  return inWorker<WordResult>("word.worker", { bytes, title }, [bytes.buffer], (data: Reply, done, fail) => {
-    if (data.error) fail(new Error(data.error));
-    else if (data.out) done({ blob: new Blob([data.out as BlobPart], { type: MIME.docx }), pages: data.pages, pagesWithoutText: data.pagesWithoutText });
-    else if (data.progress) onProgress(data.progress * 100, "Rebuilding the pages");
-  });
+  const { toWord } = (await import(/* webpackIgnore: true */ `${location.origin}/engine/word.js`)) as WordModule;
+  const { out, pages, pagesWithoutText } = await toWord(await bytesOf(file), title, keep, (f) => onProgress(f * 100, "Rebuilding the pages"));
+  return { blob: new Blob([out as BlobPart], { type: MIME.docx }), pages, pagesWithoutText };
 }
 
 // ─── Tables ──────────────────────────────────────────────────────────────────
