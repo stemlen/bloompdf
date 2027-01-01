@@ -894,6 +894,25 @@ export function getGuideForTool(tool: string): BlogPost | undefined {
   return blogPosts.find((post) => post.tool === tool);
 }
 
+/** More guides for a tool page. Those that few other guides lead to come first, so each can be found. */
+export function getMoreGuidesForTool(tool: string, limit = 4): BlogPost[] {
+  const main = getGuideForTool(tool);
+  return blogPosts
+    .filter((post) => post !== main && post.relatedTools.includes(tool))
+    .sort((a, b) => linksTo(a.slug) - linksTo(b.slug))
+    .slice(0, limit);
+}
+
+let counts: Map<string, number> | undefined;
+/** How many guides name this one under "related". */
+function linksTo(slug: string): number {
+  if (!counts) {
+    counts = new Map();
+    for (const post of blogPosts) for (const r of getRelatedPosts(post.slug)) counts.set(r.slug, (counts.get(r.slug) ?? 0) + 1);
+  }
+  return counts.get(slug) ?? 0;
+}
+
 /** Guides that share a tool or a subject come first, then the same group. */
 export function getRelatedPosts(currentSlug: string, limit = 4): BlogPost[] {
   const current = getBlogPostBySlug(currentSlug);

@@ -114,6 +114,16 @@ test("every link inside the site works", () => {
   expect([...broken]).toEqual([]);
 });
 
+test("every page can be reached from at least three others", () => {
+  const links = new Map<string, number>();
+  for (const [from, html] of indexed) {
+    for (const to of new Set([...html.matchAll(/<a[^>]+href="(\/[^"#]*)/g)].map((m) => m[1]))) if (to !== from) links.set(to, (links.get(to) ?? 0) + 1);
+  }
+  expect(indexed.map(([p]) => p).filter((p) => (links.get(p) ?? 0) < 3)).toEqual([]);
+  const all = pages.get("/all-pages")!;
+  expect(indexed.map(([p]) => p).filter((p) => p !== "/all-pages" && !all.includes(`href="${p}"`))).toEqual([]);
+});
+
 test("sitemap, feed and llms.txt list every page that exists", () => {
   const map = [...readFileSync(join(out, "sitemap.xml"), "utf8").matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1].replace("https://bloompdf.app", "") || "/");
   expect([...map].sort()).toEqual(indexed.map(([p]) => p).sort());

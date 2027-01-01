@@ -18,6 +18,7 @@ const LINK_COLUMNS = [
       { label: "Edit a PDF with AI", href: "/blog/how-to-edit-a-pdf-with-ai" },
       { label: "Best PDF editors 2027", href: "/blog/best-pdf-editors-2027" },
       { label: "Common questions", href: "/#faq" },
+      { label: "All pages", href: "/all-pages" },
       { label: "Source code", href: "https://github.com/stemlen/bloompdf" },
     ],
   },

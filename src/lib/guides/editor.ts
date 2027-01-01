@@ -532,8 +532,9 @@ Neither button touches names in the text or faces in photos. Use [Redact](/blog/
 
   guide({
     slug: "how-to-insert-pages-into-a-pdf",
-    title: "How to insert pages into a PDF",
-    seoTitle: "How to Insert or Add Pages to a PDF",
+    title: "How to add pages to a PDF",
+    seoTitle: "How to Add Pages to a PDF (Insert Anywhere)",
+    updated: "2027-01-01",
     description: "Add a blank page or pages from another PDF exactly where you need them, then move, turn or delete pages. Free, in your browser, with step-by-step pictures.",
     category,
     tags: ["insert pages into pdf", "add page to pdf", "add blank page pdf", "edit pdf"],
