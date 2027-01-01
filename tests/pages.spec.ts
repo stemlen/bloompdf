@@ -7,7 +7,7 @@ const out = join(__dirname, "..", "out");
 const toolSlugs = readdirSync(join(out, "tools")).filter((f) => f.endsWith(".html")).map((f) => f.replace(".html", ""));
 const blogSlugs = readdirSync(join(out, "blog")).filter((f) => f.endsWith(".html")).map((f) => f.replace(".html", ""));
 
-const ROUTES = ["/", "/about", "/contact", "/blog", "/privacy-policy", "/terms-and-conditions", "/this-page-does-not-exist", ...blogSlugs.map((s) => `/blog/${s}`), ...toolSlugs.filter((s) => s !== "edit-pdf").map((s) => `/tools/${s}`)];
+const ROUTES = ["/", "/all-pages", "/about", "/contact", "/blog", "/privacy-policy", "/terms-and-conditions", "/this-page-does-not-exist", ...blogSlugs.map((s) => `/blog/${s}`), ...toolSlugs.filter((s) => s !== "edit-pdf").map((s) => `/tools/${s}`)];
 
 const shotDir = join(__dirname, "..", "test-results", "shots");
 

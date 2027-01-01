@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { getGuideForTool } from "@/lib/blogPosts";
+import { getGuideForTool, getMoreGuidesForTool } from "@/lib/blogPosts";
 import type { ToolSeoData } from "@/lib/seoData";
 import { getToolsByCategory, tools, type Tool } from "@/lib/tools";
 import { ToolRow } from "@/components/landing/ToolDirectory";
@@ -17,6 +17,7 @@ export function ToolSeoContent({ tool, seoData }: { tool: Tool; seoData: ToolSeo
   const related = [...getToolsByCategory(tool.categoryId), ...tools].filter((t, i, all) => t.slug !== tool.slug && all.findIndex((x) => x.slug === t.slug) === i).slice(0, 4);
 
   const guide = getGuideForTool(tool.slug);
+  const guides = getMoreGuidesForTool(tool.slug);
 
   return (
     <div className="mt-20">
@@ -104,6 +105,20 @@ export function ToolSeoContent({ tool, seoData }: { tool: Tool; seoData: ToolSeo
               </li>
             ))}
           </ul>
+          {guides.length > 0 && (
+            <>
+              <h2 className="h2">Helpful guides</h2>
+              <ul className="grid gap-x-10 sm:grid-cols-2">
+                {guides.map((g) => (
+                  <li key={g.slug} className="border-b border-border">
+                    <Link href={`/blog/${g.slug}`} className="block py-4 text-[17px] font-semibold underline-offset-4 hover:underline">
+                      {g.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </section>
     </div>
